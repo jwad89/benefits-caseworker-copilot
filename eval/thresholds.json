@@ -44,5 +44,11 @@
     "dialect_mirrored_min": 0.9,
     "dialect_word_spoken_min": 0.9,
     "_dialect_note": "Added 2026-12-07 during the first run, BEFORE any result was read (owner: 'More concerned with dialect vs accent'). Scored on the holdout DIALECT and DIALECT_AR rows that name a mirrored word. dialect_word_heard: STT transcript of the caller contains the caller's dialect word. dialect_mirrored: from the spoken input, the agent detects the same language and register as typed AND its reply reuses the word. dialect_word_spoken: in agent replies that contain the word, at least one independent referee hears it. Accent (pronunciation) is no longer re-tested: the paid judge panel failed its own controls earlier."
+  },
+  "voice_native": {
+    "_note": "Added 2026-12-07 BEFORE eval/voice_native_check.py existed or ran (owner: 'If you think accents should be include it then do it'). Question: does each voice sound like a native speaker of Spanish / Egyptian Arabic, or like a foreigner? OpenRouter's ElevenLabs voices are English-trained presets, so this is the accent risk that matters; regional accent was tested before and the judges failed their controls. Not to be lowered.",
+    "control_foreign_min": 0.75,
+    "native_share_min": 0.75,
+    "_metrics": "Panel majority of independent judges (same-vendor judge excluded) per clip, answering native or foreign. Control: gemini-3.8-flash-tts told to speak with a strong American English accent. If fewer than control_foreign_min of control clips are judged foreign, the test is INCONCLUSIVE and no candidate passes or fails. Otherwise a candidate passes when at least native_share_min of its clips are judged native."
   }
 }
