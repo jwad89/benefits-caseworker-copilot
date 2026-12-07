@@ -60,7 +60,7 @@ SCRIPTS = [
                "عايزة أحجز ميعاد المقابلة", "الأول لو سمحت"]},
     {"id": "eg2", "title": "Egyptian Arabic: no work and not enough money, so the answer explains expedited service",
      "caller_region": "egypt", "lang": "ar", "caller_voice": "Aoede",
-     "lines": ["مفيش شغلانة والفلوس مش مكفية خالص، أقدم إزاي؟"]},
+     "lines": ["عايزة أقدم على سناب. مفيش شغلانة والفلوس مش مكفية خالص."]},
 ]
 
 

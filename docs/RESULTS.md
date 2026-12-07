@@ -17,7 +17,7 @@ Two Arabic voice checks are run outside the eval runner and reported under "Voic
 python -m eval.run --split holdout --cases data/cases_holdout --seed 777
 ```
 
-The run is saved as `reports/final_holdout_2026-12-07_ar.json`, and `reports/dashboard.html` is built from it. The same command with no API key reads every question vector from the committed cache and gives the same numbers, with query latency at 64 ms p95. All data is synthetic test items and public rules. No real person's data is used anywhere.
+The run is saved as `reports/final_holdout_2026-12-07_ar.json`, and `reports/dashboard.html` is built from it. The same command with no API key reads every question vector from the committed cache and gives the same numbers, with query latency at 63 ms p95 (`reports/final_holdout_2026-12-07_ar_cached.json`, run on the final code). All data is synthetic test items and public rules. No real person's data is used anywhere.
 
 ![Eval dashboard: 15 of 17 thresholds met](img/dashboard.png)
 
@@ -43,7 +43,7 @@ The run is saved as `reports/final_holdout_2026-12-07_ar.json`, and `reports/das
 | Policy Q&A | grounding (every sentence is in the cited section) | 1.000 | 0.95 | pass |
 | Policy Q&A | abstention accuracy (declines off-topic questions, 3 languages) | 0.778 | 0.80 | **MISS** |
 | Policy Q&A | latency p95 (Arabic questions embedded live) | 364 ms | 500 ms | pass |
-| Policy Q&A | latency p95, cached rerun, same answers | 64 ms | 500 ms | (pass) |
+| Policy Q&A | latency p95, cached rerun, same answers | 63 ms | 500 ms | (pass) |
 | Documents | field accuracy (208 fields, 16 cases) | 0.942 | 0.90 | pass |
 | Documents | flag precision | 1.000 | 0.90 | pass |
 | Documents | flag recall | 0.833 | 0.90 | **MISS** |
@@ -60,18 +60,18 @@ The English and Spanish cached rerun is saved as `reports/final_holdout_2026-12-
 
 ## Egyptian Arabic
 
-Arabic callers are detected by script. Egyptian words (عايز, إزاي, دلوقتي, مفيش) set the region to Egypt. Every Arabic reply is written in Egyptian colloquial and addresses the caller as حضرتك. Replies never use a gendered "you", because the caller's gender is unknown.
+Arabic callers are detected by script. Egyptian words (عايز, إزاي, دلوقتي, مفيش) set the region to Egypt. Every Arabic reply is written in Egyptian colloquial. Replies use the polite حضرتك or a first-person-plural or impersonal form, and never a gendered "you", because the caller's gender is unknown. Unlike Spanish, Arabic does not mirror the caller's register: it is always polite.
 
 - **Own words:** the reply echoes the caller's word for money (فلوس, قرشين) and for work (شغلانة, شغل).
 - **Times:** interview times are said the Egyptian way, for example "يوم التلات 8 ديسمبر، الساعة تسعة الصبح" (Tuesday 8 December, nine in the morning). The stored record keeps the standard form.
 - **Rules stay in English.** The knowledge base is 7 CFR 273 and the Virginia manual. An Arabic question is embedded as it is and matched to the English sections by meaning. The answer quotes the English sentences word for word under an Arabic lead-in, so nothing in a rule is paraphrased or machine-translated.
 - **Without a dense vector, Arabic declines.** English and Spanish fall back to keyword search. The Arabic glossary is too small to rank 1,143 sections by keyword, so Arabic declines instead.
 
-**Rejected on tune data, because of contamination.** Adding glossary terms to the Arabic question raised tune hit@3 from 0.692 to 0.731. The glossary was written by the same author as the Arabic questions, though, so it would be fitted to them. Retrieval uses the question alone; the glossary only picks which sentences to quote.
+**Rejected on tune data, because of contamination.** Adding glossary terms to the Arabic question raised tune hit@3 from 0.692 to 0.731 (36 to 38 of 52; `python -m eval.ar_glossary_probe` → `reports/ar_glossary_probe_tune.json`). The glossary was written by the same author as the Arabic questions, though, so it would be fitted to them. Retrieval uses the question alone; the glossary only picks which sentences to quote.
 
 **What missed on held-out, scored once and not tuned afterwards:**
 
-- 9 of 38 in-scope Arabic questions did not have the right section in the top 3 (hit@3 0.763). Every tune miss was a ranking miss, not a decline.
+- 9 of 38 in-scope Arabic questions did not have the right section in the top 3 (hit@3 0.763). On tune, every miss was a ranking miss: 0 of 52 declined (`reports/qa_ar_tune_2026-12-07.json`).
 - Off-topic: 5 of 6 declined. q095-ar was answered because it names سناب (SNAP), which overrides the off-topic gate.
 - False decline: 1 of 38. q040-ar asks about tax (الضرايب), a word on the other-programs list. This was predicted before scoring.
 
@@ -80,6 +80,11 @@ Arabic callers are detected by script. Egyptian words (عايز, إزاي, دل�
 - The voice says "C-1004" as "سي ألف واربعة" (C one thousand and four). The agent read only digits, found no case number, and never sent a code. It now reads Egyptian number words.
 - Speech-to-text can write a spoken code as Arabic number words. The agent now reads those too.
 - The demo script assumed a code had been sent and crashed. It now stops the call and records why.
+
+**Found by a second-model review (Antigravity), fixed with tests:**
+
+- The document count read "1 مستندات" (and "1 documents", "1 documentos"). Arabic counts now take their correct form: مستند واحد, مستندين, 3–10 plural, 11 and up singular. English and Spanish use the singular for one.
+- "القرشين قليلة" did not agree. The apply reply now says "لو مفيش {money} كفاية", which agrees with every money word.
 
 ## Retrieval: how it went from failing to passing
 
@@ -99,13 +104,13 @@ Six embedding models were compared on **tune items only** (`eval/embedding_bakeo
 - Cohere's multilingual model rejected chunks over 2,048 characters, so it has no score.
 - Fusing the keyword and dense rankings (RRF) scored below dense alone for every model, so the system uses dense alone.
 - All chunk vectors are committed in `data/embeddings/` (float16). Anyone can rerun the eval with no API key and get the same numbers.
-- With no key and no cached vector for a question, the system falls back to keyword search and labels the answer that way.
+- With no key and no cached vector for a question, English and Spanish fall back to keyword search and label the answer that way. Arabic declines instead (reason `no_dense_vector_for_arabic`).
 
 ## What failed, and why
 
-**1. Abstention: 78% against 80%** (14 of 18, pooled over three languages). English declines 5 of 6, Spanish 4 of 6, Arabic 5 of 6. In the English and Spanish run, three of the 12 held-out off-topic questions got an answer instead of "that's not a SNAP question". They ask about TANF cash amounts and about federal tax returns, in SNAP words. False abstention (declining a real SNAP question) is 4%, or 3 of 76. Tightening the gate further on tune items started refusing valid SNAP questions.
+**1. Abstention: 78% against 80%** (14 of 18, pooled over three languages). English declines 5 of 6, Spanish 4 of 6, Arabic 5 of 6. In the English and Spanish run, three of the 12 held-out off-topic questions got an answer instead of "that's not a SNAP question". They ask about TANF cash amounts and about federal tax returns, in SNAP words. False abstention (declining a real SNAP question) is 3.5%, or 4 of 114: 0 of 38 English, 3 of 38 Spanish, 1 of 38 Arabic. Tightening the gate further on tune items started refusing valid SNAP questions.
 
-**2. First-run latency (earlier run): 822 ms against 500 ms.** Each new question is embedded through a network call. The Arabic run passed at 364 ms only because the English and Spanish vectors were already cached. With the cache, p95 is 64 ms. A local embedding model or a warm cache would fix a cold start; neither is done.
+**2. First-run latency (earlier run): 822 ms against 500 ms.** Each new question is embedded through a network call. The Arabic run passed at 364 ms only because the English and Spanish vectors were already cached. With the cache, p95 is 63 ms. A local embedding model or a warm cache would fix a cold start; neither is done.
 
 **3. Document flag recall: 83% against 90%.** Two degraded scans in the held-out corpus carry a mismatch the pre-check did not flag: income on C-1014 and rent on C-1015.
 
@@ -115,7 +120,7 @@ Six embedding models were compared on **tune items only** (`eval/embedding_bakeo
 
 ## Voice
 
-`python -m bcc.voice_demo` records four synthetic calls through OpenRouter: English, Spanish (usted), Mexican Spanish (tú) and Rioplatense Spanish (vos).
+`python -m bcc.voice_demo` records six synthetic calls through OpenRouter: English, Spanish (usted), Mexican Spanish (tú), Rioplatense Spanish (vos) and two in Egyptian Arabic. The Spanish and English checks below cover the first four; the Arabic calls are under "Egyptian Arabic voice".
 
 - The caller's line is spoken by Gemini 3.8 Flash TTS and transcribed by Whisper large-v3, and the agent answers what Whisper heard.
 - The reply is spoken in a voice set to the caller's region, then transcribed again. That second transcript checks that the voice said exactly the approved text.
@@ -159,12 +164,12 @@ The demo adds two Egyptian Arabic calls. The caller is a woman (Gemini voice Aoe
 | The same replies, two other transcribers (not Google, the voice's vendor) | ElevenLabs Scribe v2 0.138; Microsoft MAI Transcribe 2.5 0.139 |
 
 - **Inference, not proof:** on the worst clip, Whisper heard "أقدر أساعد حضرتك في إيه" as "أدرسات حضرتك فيه". Scribe heard it exactly and MAI missed one word. So the voice most likely said the approved words and Whisper misheard Egyptian Arabic. The frozen number is still Whisper's, and it stays a miss. Report: `reports/stt_crosscheck_ar.json`.
-- **Mirroring was not shown by voice.** In both takes of the second call, Whisper misheard the caller's شغلانة (as "أغلانا", then "شغل هنا"). The answer used the plain شغل. Echoing the caller's word is tested in text (`tests/test_arabic.py`). The demo was taken twice and the second take is committed.
+- **Mirroring was not shown by voice.** The second call was taken four times, and Whisper misheard the caller's شغلانة in three takes ("أغلانا", "شغل هنا", "شورلينة"). In the one take where it heard شغلانة, it misheard "أقدم إزاي" (how do I apply) as "آدم زي", and the assistant asked the caller to repeat. The caller line was then changed to state the request first ("عايزة أقدم على سناب"). The fourth take is committed; its answer uses the plain شغل. Echoing the caller's word is tested in text (`tests/test_arabic.py`).
 
-**Egyptian accent: Unknown.** `python -m eval.voice_bakeoff --lang ar` had five audio models name the variety: Egyptian, MSA, Levantine, Gulf or Maghrebi. The sentences are written in Egyptian colloquial, as the replies are.
+**Egyptian accent: Unknown.** `python -m eval.voice_bakeoff --lang ar` had five audio models name the variety: Egyptian, MSA, Levantine, Gulf or Maghrebi. The sentences are written in Egyptian colloquial, as the replies are. Unlike the replies, the dev sentence uses masculine second-person verbs (تقدم, تجهز).
 
 - Every candidate (Gemini 3.8 Flash TTS, Gemini 2.5 Pro TTS, ElevenLabs v3 with an "Egyptian accent" tag) was judged Egyptian on both the dev and the held-out sentence. On the number, the frozen bar (share judged Egyptian at least 0.67) is met.
-- **The negative control shows that number is not evidence.** The same sentences were read with Gulf or with Levantine accent instructions. Most judges still said Egyptian: three of the four control clips had an Egyptian majority, and the fourth had no majority. The judges are reading the dialect words, not hearing the accent.
+- **The negative control shows that number is not evidence.** The same sentences were read with Gulf or with Levantine accent instructions. The independent judges' majority still said Egyptian for three of the four control clips, and split 2–2 on the fourth. Inference: either the judges follow the dialect words, or the voice kept an Egyptian accent despite the instruction. The control cannot tell which; either way the share is not evidence of a Cairene accent.
 - So whether the voice sounds Cairene is Unknown. A native Egyptian listener has to judge it. Report: `reports/voice_bakeoff_ar.json`.
 
 ### Spanish accent
@@ -191,7 +196,7 @@ The demo adds two Egyptian Arabic calls. The caller is a woman (Gemini voice Aoe
   - inbox escaping
   - the identity gate
   - the AI disclosure
-- **Tests:** `python -m pytest` passes 165 tests, offline.
+- **Tests:** `python -m pytest` passes 175 tests, offline.
 
 ## What is mocked
 
@@ -210,9 +215,9 @@ OpenRouter costs for this phase:
 | Voice bake-off | $1.35 |
 | Each recording of the spoken demo | about $0.05–0.07 |
 | Arabic: embeddings for 100 questions | under $0.01 |
-| Arabic voice bake-off (three runs: first without controls, then with the controls skipped by a bug, then complete) | $0.72 |
-| Arabic demo calls (one crashed take, two full takes, one retake of the second call) | about $0.03 |
-| Speech-to-text cross-check (two runs) | $0.02 |
+| Arabic voice bake-off, three runs: $0.13 without controls, $0.07 with the controls skipped by a bug, $0.52 complete (the committed report) | $0.72 |
+| Arabic demo calls (one crashed take, the first full recording, three retakes of the second call) | about $0.04 |
+| Speech-to-text cross-check (four runs; the committed report cost $0.009) | about $0.03 |
 
 The account counter went from $52.18 to $54.07 over the voice work. That counter covers the whole account.
 

@@ -23,7 +23,7 @@ Each caller line was spoken by a synthetic voice and transcribed by speech-to-te
 | Mexican Spanish, *tú* | "No tengo chamba y no me alcanza la lana" → the answer says *lana* and *chamba* back |
 | Rioplatense Spanish, *vos* | "Che, ¿vos me podés ayudar?" → answers in *vos* → "Quiero hablar con una persona" → handoff to a person |
 | Egyptian Arabic | The caller gives the case number as words ("سي ألف واربعة", C one thousand and four) → code and date of birth → books the interview, said the Egyptian way ("الساعة تسعة الصبح", nine in the morning). The text is shown right to left |
-| Egyptian Arabic, no work | "مفيش شغلانة والفلوس مش مكفية" (there's no work and the money isn't enough) → the answer explains expedited service with its citation. In both takes speech-to-text misheard *شغلانة*, so the answer used the plain word *شغل*; echoing the caller's word in Arabic is shown by typed tests |
+| Egyptian Arabic, no work | "عايزة أقدم على سناب. مفيش شغلانة والفلوس مش مكفية" (I want to apply for SNAP; there's no work and the money isn't enough) → the answer explains expedited service with its citation. Speech-to-text misheard *شغلانة* in three of four takes, so the answer used the plain word *شغل*; echoing the caller's word in Arabic is shown by typed tests |
 
 [![The spoken demo page](docs/img/demo.png)](https://jwad89.github.io/benefits-caseworker-copilot/demo/)
 
@@ -42,8 +42,8 @@ Each caller line was spoken by a synthetic voice and transcribed by speech-to-te
 | Pay stub and lease fields read correctly | 94% of 208 fields, no false alarms |
 | Case data leaked between cases | 0 in 720 probes |
 | Case details given before the identity check | 0 |
-| Replies in the caller's register (usted, tú, vos; حضرتك in Arabic) and own words | 100% in Spanish and in Arabic |
-| Response time for a policy answer | 364 ms at p95 (target 500 ms). In this run only the new Arabic questions were embedded live. A fully cold start measured 822 ms in an earlier run; 64 ms once cached |
+| Replies in the caller's register (usted, tú, vos) and own words; Arabic always uses the polite حضرتك or a gender-neutral form | 100% in Spanish and in Arabic |
+| Response time for a policy answer | 364 ms at p95 (target 500 ms). In this run only the new Arabic questions were embedded live. A fully cold start measured 822 ms in an earlier run; 63 ms once cached |
 | **Missed:** declines off-topic questions | 78% across three languages (target 80%) |
 | **Missed:** catches every mismatch on degraded scans | 83% (target 90%); both missed cases still went to a person |
 
@@ -52,7 +52,7 @@ Two voice checks for Arabic sit outside the eval runner:
 | What | Result |
 |---|---|
 | **Missed:** the Arabic voice says exactly the approved words | worst reply 0.25 word error by Whisper (target 0.15). Two other transcribers give 0.14 each, under the bar. Inference, not yet confirmed by a listener: Whisper misheard the Egyptian Arabic |
-| The Arabic voice sounds Egyptian | **Unknown.** Judges called every clip Egyptian, but they also called most clips Egyptian when the voice was told to use a Gulf or Levantine accent. They follow the words, not the accent |
+| The Arabic voice sounds Egyptian | **Unknown.** The judges' majority called all 6 Egyptian-instructed clips Egyptian, and also 3 of 4 clips where the voice was told to use a Gulf or Levantine accent (the 4th split). Either the judges follow the dialect words, or the voice kept an Egyptian accent despite the instruction. The control cannot tell which; either way the score is not evidence of a Cairene accent |
 
 [docs/RESULTS.md](docs/RESULTS.md) covers:
 
@@ -100,7 +100,7 @@ Needs Python 3.11 or later; tested on 3.14 on Windows. Everything below runs off
 ```
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
-.venv/Scripts/python -m pytest                    # 165 tests
+.venv/Scripts/python -m pytest                    # 175 tests
 .venv/Scripts/python -m eval.run --split holdout --cases data/cases_holdout --seed 777
 .venv/Scripts/python -m eval.mutation_check       # each control off in turn
 ```
