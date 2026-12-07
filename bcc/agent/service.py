@@ -101,17 +101,17 @@ MESSAGES = {
               "with the basic information?",
         "es_usted": "Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o "
                     "fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su "
-                    "fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora tiene muy poco {money} o está sin {job}, pida "
+                    "fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora le falta {money} o está sin {job}, pida "
                     "servicio acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
                     "¿Quiere empezar con la información básica?",
         "es_tu": "Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. "
                  "La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de "
-                 "solicitud (7 CFR 273.2(c)(1)). Si ahora tienes muy poca {money} o estás sin {job}, pide servicio "
+                 "solicitud (7 CFR 273.2(c)(1)). Si ahora te falta {money} o estás sin {job}, pide servicio "
                  "acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
                  "¿Quieres empezar con la información básica?",
         "es_vos": "Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. "
                   "La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de "
-                  "solicitud (7 CFR 273.2(c)(1)). Si ahora tenés muy poca {money} o estás sin {job}, pedí servicio "
+                  "solicitud (7 CFR 273.2(c)(1)). Si ahora te falta {money} o estás sin {job}, pedí servicio "
                   "acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
                   "¿Querés empezar con la información básica?",
     },

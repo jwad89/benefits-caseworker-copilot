@@ -143,3 +143,27 @@ def test_mock_adapter_maps_elevenlabs_tools(tmp_path):
 def test_intent_words_match_whole_words(text, intent):
     from bcc.agent.service import intent_of
     assert intent_of(text) == intent
+
+
+def test_example_elevenlabs_config_declares_exactly_the_adapters_tools():
+    import json
+    from pathlib import Path
+    from bcc.agent.adapter import SYSTEM_TOOLS, WEBHOOK_TOOLS
+    cfg = json.loads((Path(__file__).resolve().parents[1] / "deploy/elevenlabs/agent_config.example.json")
+                     .read_text(encoding="utf-8"))
+    tools = cfg["conversation_config"]["agent"]["prompt"]["tools"]
+    assert {t["name"] for t in tools if t["type"] == "system"} == SYSTEM_TOOLS
+    assert {t["name"] for t in tools if t["type"] == "webhook"} == WEBHOOK_TOOLS
+    assert all(".invalid/" in t["api_schema"]["url"] for t in tools if t["type"] == "webhook")
+
+
+@pytest.mark.parametrize("text,phrase", [
+    ("Ayúdame a solicitar, no tengo dinero", "te falta dinero"),       # masculine noun
+    ("Oye, no me alcanza la lana, ¿cómo solicito?", "te falta lana"),   # feminine noun
+    ("Disculpe, ¿cómo solicito? No tengo dinero", "le falta dinero"),
+])
+def test_money_word_agrees_in_gender(tmp_path, text, phrase):
+    from bcc.agent.service import ApplicantAgent, CaseDirectory
+    agent = ApplicantAgent(CaseDirectory({}), tmp_path / "a.jsonl")
+    reply = agent.turn(agent.start(), text).text
+    assert phrase in reply and "poca dinero" not in reply

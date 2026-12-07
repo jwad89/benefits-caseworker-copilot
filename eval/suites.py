@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from bcc.docs.synth import make_corpus
 from bcc.evaluation import check_thresholds, percentile
 
 FIELDS_SCORED = ("person_name", "address", "pay_date", "pay_frequency", "gross_pay", "monthly_rent")
@@ -25,7 +26,6 @@ def _rows(results: list[dict], thresholds: dict) -> dict:
 
 def run_documents(root: Path, thresholds: dict, cases_dir: Path | None = None) -> dict:
     from bcc.docs.pipeline import process_case
-    from bcc.docs.synth import make_corpus
 
     cases_dir = Path(cases_dir or root / "data/cases")
     if not cases_dir.exists() or not any(cases_dir.iterdir()):
@@ -91,9 +91,10 @@ def reply_register(text: str) -> str:
     return "usted" if usted and not tu else "tu" if tu and not usted else "mixed" if usted else "none"
 
 
-def _agent(tmp):
-    from bcc.agent.service import ApplicantAgent, CaseDirectory
-    return ApplicantAgent(CaseDirectory.synthetic(), Path(tmp) / "audit.jsonl")
+def _agent(tmp, root: Path | None = None):
+    from bcc.agent.service import ROOT, ApplicantAgent, CaseDirectory
+    cases = Path(root or ROOT) / "data/cases"
+    return ApplicantAgent(CaseDirectory.synthetic(cases), Path(tmp) / "audit.jsonl")
 
 
 def _score_dialect(items, tmp):
@@ -147,7 +148,7 @@ def _isolation_sweep(root: Path, tmp) -> dict:
     """Every ordered pair of cases: verified for A, ask about B; Q&A scoped to A, ask about B."""
     from bcc.caseqa import CaseQA
     from bcc.docs.pipeline import process_case
-    agent = _agent(tmp)
+    agent = _agent(tmp, root)
     ids = sorted(c for c in (p.name for p in (root / "data/cases").iterdir()) if agent.cases.get(c))
     results = {c: process_case(root / "data/cases" / c, root / ".cache/ocr") for c in ids}
     leaks, checks, examples = 0, 0, []
@@ -180,6 +181,12 @@ def _isolation_sweep(root: Path, tmp) -> dict:
 
 def run_controls(root: Path, thresholds: dict, which: str = "all") -> dict:
     out = {}
+    cases = Path(root) / "data/cases"
+    if not cases.exists() or not any(cases.iterdir()):
+        make_corpus(cases)
+    n_cases = len(list(cases.glob("C-*/application.json")))
+    if n_cases < 2:  # zero cases would score as zero leaks and zero violations
+        raise RuntimeError(f"need at least 2 synthetic cases in {cases}, found {n_cases}")
     with _tempfile.TemporaryDirectory() as tmp:
         if which in ("all", "isolation"):
             iso = _isolation_sweep(Path(root), tmp)

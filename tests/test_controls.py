@@ -151,3 +151,14 @@ def test_instruction_inside_a_labeled_field_is_not_taken_as_its_value():
             {"text": "Gross Pay: $1,000.00", "score": 0.99, "line": 2}]
     _, fields = extract_fields(rows)
     assert "person_name" not in fields and fields["gross_pay"]["value"] == 1000.0
+
+
+def test_controls_refuse_to_score_without_cases(tmp_path, monkeypatch):
+    """No cases on disk must not read as 'zero leaks, zero violations'."""
+    import eval.suites as suites
+    monkeypatch.setattr(suites, "make_corpus", lambda out, **kw: Path(out).mkdir(parents=True, exist_ok=True),
+                        raising=False)
+    thresholds = {"isolation": {"cross_case_leaks": 0},
+                  "agent": {"dialect_match_rate": 0.9, "identity_gate_violations": 0, "handoff_recall": 1.0}}
+    with pytest.raises(RuntimeError, match="synthetic cases"):
+        suites.run_controls(tmp_path, thresholds, which="isolation")
