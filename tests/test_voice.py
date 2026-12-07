@@ -27,3 +27,23 @@ def test_verdict_excludes_same_vendor_judges_and_needs_a_majority():
     assert verdict(labels, "google/gemini-3.8-flash-tts") == "chile"      # gemini's vote dropped
     split = {"gpt-audio": "chile", "qwen-omni": "mexico", "mimo": "caribe", "muse": "neutral", "gemini": "chile"}
     assert verdict(split, "elevenlabs/eleven-v3") == "no_majority"
+
+
+def test_spoken_text_expands_abbreviations_and_drops_citations():
+    from bcc.voice_demo import spoken
+    s = spoken("Done: your interview is Tue Dec 8, 9:00 AM. If you miss it (7 CFR 273.2(e)(3)).")
+    assert "Tuesday, December 8, 9 a.m." in s and "CFR" not in s
+    assert spoken("2) Wed Dec 9, 1:30 PM.") == "2) Wednesday, December 9, 1:30 p.m."
+    assert spoken("martes 8 de diciembre, 9:00 a. m. (7 CFR 273.2(e)(3))") == "martes 8 de diciembre, 9:00 a. m."
+
+
+def test_wer_treats_ordinals_and_am_pm_spellings_alike():
+    assert wer("Tuesday, December 8, 9 a.m.", "Tuesday, December 8th, 9 AM") == 0.0
+
+
+def test_wer_compares_case_ids_digit_by_digit():
+    # STT writes the spoken ID 'C-1002' as 'C-1. 1-0-0-2': same digits, so no error.
+    assert wer("your case C-1002 is pending", "your case C-1. 1-0-0-2 is pending") > 0  # extra '1'
+    assert wer("your case C-1002 is pending", "your case C 1-0-0-2 is pending") == 0.0
+    assert wer("su caso C-1004", "su caso C-1004") == 0.0
+    assert wer("case C-1002", "case C-1003") > 0

@@ -16,6 +16,8 @@ All audio here is synthetic speech generated from synthetic test text.
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 
 from .agent.dialect import Style
@@ -60,10 +62,15 @@ TTS_MODEL = "google/gemini-3.8-flash-tts"
 TTS_VOICE = "Kore"
 
 
+# A public-benefits agent must say the approved text and nothing else. Without this line the
+# Rioplatense voice once added '¿eh?' to a reply (caught by transcribing the audio back).
+EXACT = "Read the text exactly as written: do not add, drop or change any word, and add no fillers."
+
+
 def instructions_for(region: str, register: str) -> str:
     if region == "en":
-        return ("Speak in clear American English. " + TONE["neutral"])
-    return f"Speak Spanish as {ACCENTS[region]}. {TONE.get(register, TONE['usted'])}"
+        return f"Speak in clear American English. {TONE['neutral']} {EXACT}"
+    return f"Speak Spanish as {ACCENTS[region]}. {TONE.get(register, TONE['usted'])} {EXACT}"
 
 
 def profile_for(style: Style, model: str = TTS_MODEL, voice: str = TTS_VOICE) -> VoiceProfile:
@@ -77,3 +84,28 @@ def speak(client: OpenRouterClient, text: str, profile: VoiceProfile) -> bytes:
     audio, _ = client.speech(profile.model, text, voice=profile.voice, fmt=profile.fmt,
                              instructions=profile.instructions)
     return audio
+
+
+NUMBERS = {"10": "diez", "30": "treinta"}
+
+
+def _words(t: str) -> list[str]:
+    t = unicodedata.normalize("NFKD", t.lower())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    t = re.sub(r"\b([ap])\.?\s?m\b\.?", r"\1m", t)          # 'a.m.', 'a. m.', 'AM' -> 'am'
+    t = re.sub(r"\b(\d+)(?:st|nd|rd|th)\b", r"\1", t)        # '8th' -> '8'
+    t = re.sub(r"\b(\d{1,2}):00\b", r"\1", t)                # '9:00' -> '9'
+    t = re.sub(r"\b([a-z])[\s.\-]*(?=\d)", r"\1 ", t)        # 'c-1002' -> 'c 1002'
+    t = re.sub(r"\d{3,}", lambda m: " ".join(m.group()), t)  # IDs compare digit by digit
+    return [NUMBERS.get(w, w) for w in re.findall(r"[a-z0-9]+", t)]
+
+
+def wer(ref: str, hyp: str) -> float:
+    """Word error rate of `hyp` against `ref`, ignoring case, accents and punctuation."""
+    r, h = _words(ref), _words(hyp)
+    d = list(range(len(h) + 1))
+    for i in range(1, len(r) + 1):
+        prev, d[0] = d[0], i
+        for j in range(1, len(h) + 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (r[i - 1] != h[j - 1]))
+    return round(d[len(h)] / max(1, len(r)), 3)

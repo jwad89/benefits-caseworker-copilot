@@ -18,13 +18,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
-import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bcc.openrouter import OpenRouterClient
-from bcc.voice import ACCENTS, TONE
+from bcc.voice import ACCENTS, TONE, wer
 
 ROOT = Path(__file__).resolve().parents[1]
 REGIONS = ["rioplatense", "mexico", "caribe", "chile", "centroamerica", "neutral"]
@@ -54,25 +52,6 @@ def vendor(model: str) -> str:
 PROMPT = ("You will hear one short clip of Spanish speech. Ignore the words; judge only the speaker's "
           "accent. Which accent is it? Answer with exactly one word from this list: " + ", ".join(LABELS) + ".")
 STT = "openai/whisper-large-v3"
-
-
-NUMBERS = {"10": "diez", "30": "treinta"}
-
-
-def _norm(t: str) -> list[str]:
-    t = unicodedata.normalize("NFKD", t.lower())
-    t = "".join(c for c in t if not unicodedata.combining(c))
-    return [NUMBERS.get(w, w) for w in re.findall(r"[a-z0-9]+", t)]
-
-
-def wer(ref: str, hyp: str) -> float:
-    r, h = _norm(ref), _norm(hyp)
-    d = list(range(len(h) + 1))
-    for i in range(1, len(r) + 1):
-        prev, d[0] = d[0], i
-        for j in range(1, len(h) + 1):
-            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (r[i - 1] != h[j - 1]))
-    return round(d[len(h)] / max(1, len(r)), 3)
 
 
 def parse_label(answer: str) -> str:
