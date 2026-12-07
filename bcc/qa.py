@@ -12,8 +12,10 @@ It abstains when:
     on the test set).
 
 Retrieval: with a dense index (bcc/dense.py) the question is embedded as-is, in
-English or Spanish, and ranked by meaning. Without one (no cached vector and no
-API key) it falls back to BM25 keyword search over a glossary translation.
+English, Spanish or Arabic, and ranked by meaning. Without one (no cached vector
+and no API key) English and Spanish fall back to BM25 keyword search over a
+glossary translation; Arabic declines instead, because its glossary is too small
+to rank 1,143 rule sections by keyword.
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ from .citations import parse_citation
 from .evaluation import Answer, Claim
 from .kb.build import KnowledgeBase
 from .kb.index import tokenize
-from .lang import detect_language, fold, translate_query
+from .lang import detect_language, fold, translate_query, translate_query_ar
 from .synonyms import expand
 
 # Tuned on eval/dev_questions.jsonl only (see tests/test_dev_calibration.py).
@@ -42,9 +44,14 @@ MIN_DENSE_SCORE = 0.60
 OTHER_PROGRAMS = re.compile(
     r"\b(medicaid|medicare|wic|tanf cash|chip|section 8|unemployment (insurance )?claim|"
     r"seccion 8|vale de vivienda|irs|tax return|taxes|impuestos|weather|clima|immigration lawyer|abogado de inmigracion|"
-    r"green card|bank hours|horario del banco|lottery|loteria)\b")
+    r"green card|bank hours|horario del banco|lottery|loteria)\b|"
+    # The same list in Arabic, term by term (folded spelling: ة->ه, ى->ي, no hamza on alef).
+    + fold(r"ميديكيد|ميديكير|كاش.{0,25}tanf|tanf.{0,25}كاش|سكشن 8|إعانة البطالة|طلب بطالة|"
+           r"إقرار ضريبي|الإقرار الضريبي|ضرايب|ضرائب|الطقس|طقس|محامي هجرة|جرين كارد|مواعيد البنك|"
+           r"البنك بيقفل|البنك بيفتح|يانصيب|لوتري"))
 SNAP_WORDS = re.compile(r"\b(snap|food stamps?|estampillas|cupones de comida|ebt|"
-                        r"food assistance|asistencia alimentaria|beneficios de comida)\b")
+                        r"food assistance|asistencia alimentaria|beneficios de comida)\b|"
+                        + fold(r"سناب|فود ستامب|كوبونات الأكل|كوبونات أكل"))
 
 # Core SNAP vocabulary from 7 CFR 273 (written from the regulation's own terms,
 # not from test items). A question that, after translation and plain-language
@@ -66,10 +73,13 @@ ABSTAIN_TEXT = {
     "es": "Solo puedo responder preguntas sobre las reglas de SNAP (7 CFR Parte 273 y el manual de "
           "SNAP de Virginia). No encontré una respuesta confiable a esta pregunta y no voy a "
           "adivinar. Un trabajador del caso le puede ayudar.",
+    "ar": "أنا بجاوب بس على أسئلة عن قواعد سناب في 7 CFR Part 273 ودليل سناب بتاع فيرجينيا. ملقتش إجابة "
+          "مضمونة للسؤال ده، ومش هخمن. موظف القضية يقدر يساعد حضرتك.",
 }
 NO_VERSION_TEXT = {
     "en": "None of my sources were in force on that date, so I cannot answer as of then.",
     "es": "Ninguna de mis fuentes estaba vigente en esa fecha, así que no puedo responder para esa fecha.",
+    "ar": "مفيش مصدر من مصادري كان ساري في التاريخ ده، فمقدرش أجاوب على حسب التاريخ ده.",
 }
 
 
@@ -82,8 +92,17 @@ class PolicyQA:
             return {"cfr", "va"}
         return {s for s, m in self.kb.manifest.items() if m["effective_from"] <= as_of}
 
+    @staticmethod
+    def english_terms(question: str, lang: str) -> str:
+        """The question in the rules' English vocabulary: glossary terms for Spanish and Arabic."""
+        if lang == "es":
+            return translate_query(question)
+        if lang == "ar":
+            return translate_query_ar(question)
+        return question
+
     def retrieve(self, question: str, lang: str, sources: set) -> tuple[list, list]:
-        query_text = translate_query(question) if lang == "es" else question
+        query_text = self.english_terms(question, lang)
         query = tokenize(query_text)
         expanded = tokenize(expand(query_text))
         allowed = [i for i, c in enumerate(self.kb.chunks) if c["source"] in sources]
@@ -121,15 +140,20 @@ class PolicyQA:
             if qvec is not None:
                 allowed = [i for i, c in enumerate(self.kb.chunks) if c["source"] in sources]
                 hits, mode = self.dense.search(qvec, k=self.top_k, allowed=allowed), "dense"
-        query_text = translate_query(question) if lang == "es" else question
-        if not DOMAIN_TERMS & set(tokenize(expand(query_text))):
+        if lang == "ar" and mode != "dense":
+            return Answer(ABSTAIN_TEXT[lang], abstained=True, lang=lang,
+                          meta={"reason": "no_dense_vector_for_arabic", "links": []})
+        query_text = self.english_terms(question, lang)
+        # Arabic is gated by the dense floor alone: its glossary was written by the author of
+        # the Arabic test questions, so a keyword gate built on it would be fitted to them.
+        if lang != "ar" and not DOMAIN_TERMS & set(tokenize(expand(query_text))):
             return Answer(ABSTAIN_TEXT[lang], abstained=True, lang=lang,
                           meta={"reason": "not_a_snap_question", "links": []})
         top = hits[0] if hits else None
         coverage = 0.0
         in_vocab = (sum(t in self.kb.index.idf for t in set(query)) / len(set(query))) if query else 0.0
         vocab_floor = MIN_IN_VOCABULARY
-        if lang == "es":
+        if lang in ("es", "ar"):
             # Words the glossary could not translate can never match English rule
             # text, so they are left out of coverage; the vocabulary gate uses a
             # lower floor measured before they are dropped.
@@ -164,11 +188,14 @@ class PolicyQA:
                   "scores": [round(s, 3) for _, s in hits], "coverage": round(coverage, 3),
                   "retrieval": mode,
                   "latency_ms": round((time.perf_counter() - start) * 1000, 3),
-                  "translated_query": " ".join(query) if lang == "es" else None})
+                  "translated_query": " ".join(query) if lang in ("es", "ar") else None})
 
     @staticmethod
     def compose(claims: list, chunks: list, lang: str) -> str:
-        if lang == "es":
+        if lang == "ar":
+            head = ("دي القواعد زي ما هي مكتوبة (منقولة بالنص بالإنجليزي؛ موظف القضية هو اللي بيأكد "
+                    "إزاي بتنطبق على قضية حضرتك):")
+        elif lang == "es":
             head = ("Esto es lo que dicen las reglas (citado textualmente en inglés; un trabajador "
                     "del caso confirma cómo aplica a su caso):")
         else:

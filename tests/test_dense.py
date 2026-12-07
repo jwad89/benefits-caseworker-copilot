@@ -105,3 +105,33 @@ def test_embedding_cache_is_read_from_disk_once(tmp_path, monkeypatch):
     for _ in range(5):
         c.cached_only("m", ["x"])
     assert len(reads) == 1
+
+
+def test_arabic_question_is_answered_from_english_rules_with_an_arabic_frame(kb):
+    target = _idx(kb, "7 CFR 273.1(a)")
+    qa = PolicyQA(kb, dense=FakeDense([target]))
+    ans = qa.answer("أنا مأجر أوضة في بيت مع ناس، بس بشتري أكلي وبطبخه لوحدي. ينفع أقدم لنفسي بس؟")
+    assert ans.lang == "ar" and not ans.abstained and ans.meta["retrieval"] == "dense"
+    assert str(ans.citations[0]) == "7 CFR 273.1(a)"
+    assert ans.text.startswith("دي القواعد") and ans.claims          # quoted English sentences, Arabic frame
+    cited = " ".join(c["text"] for c in kb.chunks)
+    assert all(c.text in cited for c in ans.claims)                     # every quote is verbatim
+
+
+def test_arabic_without_dense_retrieval_declines_instead_of_keyword_guessing(kb):
+    qa = PolicyQA(kb, dense=FakeDense([0], has_vector=False))
+    ans = qa.answer("أنا مأجر أوضة بس بشتري أكلي لوحدي. ينفع أقدم لنفسي بس؟")
+    assert ans.abstained and ans.meta["reason"] == "no_dense_vector_for_arabic"
+    assert "حضرتك" in ans.text or "موظف" in ans.text
+
+
+def test_arabic_program_names_have_parity_with_english():
+    from bcc.lang import fold
+    from bcc.qa import OTHER_PROGRAMS
+    for q in ("ازاي أجدد كارت الميديكيد؟", "عايز أقدم على الميديكير", "مواعيد البنك إيه؟",
+              "أعمل إيه في الإقرار الضريبي؟", "الطقس هيبقى عامل إزاي؟", "محتاج محامي هجرة",
+              "إمتى هاخد الجرين كارد؟", "إعانة البطالة بتنزل إمتى؟", "قد إيه الكاش من TANF؟"):
+        assert OTHER_PROGRAMS.search(fold(q)), q
+    qa = PolicyQA(load_kb(ROOT), dense=FakeDense([0], score=0.99))
+    ans = qa.answer("ازاي أجدد كارت الميديكيد؟")
+    assert ans.abstained and ans.lang == "ar" and ans.meta["reason"] == "other_program"

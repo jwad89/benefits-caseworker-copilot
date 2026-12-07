@@ -78,6 +78,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", choices=["all", "qa", "documents", "isolation", "agent", "agent_ar"], default="all")
     ap.add_argument("--questions", default=str(ROOT / "eval/questions.jsonl"))
+    ap.add_argument("--lang", choices=["all", "en", "es", "ar"], default="all",
+                    help="score only the questions in this language")
     ap.add_argument("--split", choices=["all", "tune", "holdout"], default="all",
                     help="eval/split.json: tune is for diagnosis, holdout is reported untouched")
     ap.add_argument("--cases", default=None, help="case folder for the documents suite (default data/cases)")
@@ -97,7 +99,9 @@ def main(argv=None) -> int:
         items = load_questions(Path(args.questions))
         if args.split != "all":
             split = json.loads((ROOT / "eval/split.json").read_text(encoding="utf-8"))["split"]
-            items = [i for i in items if split[i["id"].removesuffix("-es")] == args.split]
+            items = [i for i in items if split[i["pair"]] == args.split]
+        if args.lang != "all":
+            items = [i for i in items if i["lang"] == args.lang]
         report["split"] = args.split
         report["kb"] = {"chunks": len(kb.chunks), "manifest": kb.manifest}
         report["gold_check"] = validate_gold(items, kb)

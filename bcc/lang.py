@@ -172,3 +172,81 @@ def translate_query(text: str) -> str:
         elif word not in _ES_STOP_FOLDED:
             out.append(word)
     return " ".join(out)
+
+
+# --- Arabic -----------------------------------------------------------------
+# Arabic (mostly Egyptian) words -> the English terms the rules use. Used only to choose which
+# rule sentences to quote and to search by keyword; dense retrieval ranks the Arabic question as
+# written. Written 2026-12-07 by the author of the Arabic test questions, so it is NOT
+# independent of them; it was checked on tune items only (see docs/RESULTS.md).
+AR_GLOSSARY_RAW: dict[str, str] = {
+    # people and households
+    "أسرة": "household", "أسر": "household", "عيلة": "household family", "بيت": "home household",
+    "ساكن": "live", "ساكنة": "live", "عايش": "live", "عايشة": "live", "أوضة": "room boarder",
+    "نزيل": "boarder", "أكل": "food", "وجبات": "meals", "وجبة": "meal", "بطبخ": "prepare meals",
+    "يطبخ": "prepare meals", "بيطبخ": "prepare meals", "طبخ": "prepare meals", "بشتري": "purchase food",
+    "يشتري": "purchase food", "بيشتري": "purchase food", "جوز": "spouse", "جوزي": "spouse",
+    "زوج": "spouse", "الزوج": "spouse", "مرات": "spouse", "ابن": "child", "ابني": "child",
+    "بنت": "child", "بنتي": "child", "طفل": "child", "طفلة": "child", "عيال": "children",
+    "رضيع": "child", "أب": "parent", "أم": "parent", "مامتها": "parent", "والدتي": "parent elderly",
+    "جدو": "elderly", "كبار": "elderly adults", "سنة": "age years", "إعاقة": "disabled disability",
+    "عيان": "sick", "طالب": "student", "طالبة": "student", "طلبة": "student", "جامعة": "higher education",
+    "كلية": "college higher education", "متفرغ": "full-time", "دوام": "time", "ممرضة": "attendant",
+    "بتراعي": "care attendant", "متقدم": "applicant", "متقدمة": "applicant", "عميل": "client",
+    "عميلة": "client", "رب": "head", "رعاية": "care foster", "بديلة": "foster", "صحابي": "friends",
+    # application process
+    "طلب": "application", "أقدم": "apply application", "تقديم": "application filing",
+    "التقديم": "application filing", "قدمت": "filed application", "مقابلة": "interview",
+    "تليفون": "telephone", "بالتليفون": "telephone", "ميعاد": "date appointment", "مهلة": "time period",
+    "تجديد": "recertification", "أجدد": "recertification", "نجدد": "recertification",
+    "شهادة": "certification", "إثبات": "verification", "إثباتات": "verification", "ورق": "documents",
+    "ورقة": "document", "مستندات": "documents", "هوية": "identity", "كارنيه": "identity document",
+    "مرور": "motor vehicle", "رفض": "denial deny", "أرفضها": "deny", "موافقة": "approval",
+    "اتوافق": "approved", "مستعجلة": "expedited", "مستعجل": "expedited", "أسرع": "expedited",
+    "يوم": "day", "أيام": "days", "أسحب": "withdraw", "تسحب": "withdraw", "إشعار": "notice",
+    "جواب": "notice letter", "فاتتني": "missed", "فاتها": "missed", "فايت": "missed", "قرار": "decision",
+    "متعاونة": "cooperate", "بوستة": "mail", "فاكس": "fax", "مكتب": "office agency", "مقاطعة": "county",
+    "صندوق": "drop box", "فيرجينيا": "virginia", "أبلغ": "report", "تبلغ": "report", "بلغت": "reported",
+    "الإبلاغ": "reporting", "تغيير": "change", "اتقللت": "reduced hours", "كارت": "ebt card",
+    "المساعدة": "benefits", "مساعدة": "benefits", "سناب": "snap",
+    # money
+    "دخل": "income", "مرتب": "wages earned income", "مرتبه": "wages earned income",
+    "مرتبها": "wages earned income", "كشف": "statement", "كشوف": "statements", "شغل": "work employment",
+    "بشتغل": "work employment", "بيشتغل": "work employment", "إضراب": "strike", "نقابة": "union strike",
+    "فلوس": "money income", "بنك": "bank resources", "حساب": "account", "توفير": "savings resources",
+    "تحويش": "savings resources", "تحويشة": "savings resources", "رصيد": "balance resources",
+    "عربية": "vehicle", "عربيتين": "vehicle", "ملكي": "home property", "ممتلكات": "property resources",
+    "اتنازلت": "transferred", "قرض": "loan", "سلفة": "loan", "خيرية": "charity", "هدية": "gift",
+    "دراسي": "educational", "مؤجل": "deferred", "معاش": "pension", "شيك": "payment check",
+    "شيكات": "payments", "سوشيال": "social security", "سيكيوريتي": "social security",
+    "بطالة": "unemployment compensation", "ضرايب": "tax", "ضريبي": "tax", "إعفاء": "credit",
+    "محلفين": "jury", "تأمين": "insurance", "إجازة": "vacation", "إجازات": "vacation",
+    "اترفدت": "terminated", "ساعات": "hours", "أسبوع": "weekly week", "شهر": "month",
+    "شهري": "monthly", "متطوع": "volunteer", "مصروف": "stipend allowance", "معيشة": "living",
+    "إيجار": "rent shelter", "سكن": "shelter housing", "موتيل": "shelter homeless", "مليش": "homeless",
+    "كهربا": "utility electricity", "فاتورة": "utility bill", "تكاليف": "costs", "خصم": "deduction",
+    "أخصم": "deduction", "القياسي": "standard", "طبي": "medical", "الطبية": "medical",
+    "طبية": "medical", "أدوية": "medical", "دوا": "medical", "إيصالات": "receipts", "حضانة": "dependent care",
+    "بالعيال": "dependent care", "الفقر": "poverty", "الإجمالي": "gross", "أقصى": "maximum",
+    "حد": "limit", "قيمة": "value equity", "مبلغ": "amount", "دولار": "dollars",
+}
+AR_GLOSSARY = {fold(k): v for k, v in AR_GLOSSARY_RAW.items()}
+_AR_PREFIXES = ("وال", "بال", "فال", "لل", "ال", "و", "ب", "ف", "ل")
+_AR_SUFFIXES = ("هم", "ها", "نا", "ه", "ي", "ك")
+
+
+def translate_query_ar(text: str) -> str:
+    """Arabic words -> English rule terms, with the attached prefixes and pronoun endings
+    removed when the whole word is not in the glossary. Unknown Arabic words are dropped;
+    Latin words and numbers ('SSI', '401(k)', '20') are kept."""
+    out = []
+    for word in re.findall("[a-z0-9]+|[ء-ي]+", fold(text)):   # "الـSSI" -> "ال", "ssi"
+        if word.isascii():
+            out.append(word)
+            continue
+        options = [word] + [word[len(p):] for p in _AR_PREFIXES if word.startswith(p) and len(word) - len(p) >= 2]
+        options += [o[: -len(s)] for o in list(options) for s in _AR_SUFFIXES if o.endswith(s) and len(o) - len(s) >= 2]
+        hit = next((AR_GLOSSARY[o] for o in options if o in AR_GLOSSARY), None)
+        if hit:
+            out.append(hit)
+    return " ".join(out)
