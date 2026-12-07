@@ -72,11 +72,17 @@ def parse_manual_part(pdf: str | Path) -> list[ManualChunk]:
     # 1. table of contents: pages whose page number is roman ("i", "ii")
     toc: dict[str, dict] = {}
     current = None
+    pending = ""  # a TOC item whose title wrapped before its page numbers
     for _, _, _, page_no, lines in pages:
         if not page_no or page_no.isdigit():
             continue
         for line in lines:
             if _NOISE.match(line) or _HEADER.match(line):
+                continue
+            if pending:
+                line, pending = pending + " " + line.strip(), ""
+            elif current and _HEAD_ITEM.match(line) and not _TOC_ITEM.match(line):
+                pending = line.rstrip()
                 continue
             m = _TOC_CHAPTER.match(line)
             if m:
@@ -91,7 +97,11 @@ def parse_manual_part(pdf: str | Path) -> list[ManualChunk]:
     chunks: list[ManualChunk] = []
     open_chunk: ManualChunk | None = None
     chapter = None
-    next_untocd = 1  # next expected item number in a chapter whose TOC lists no items
+    # Chapters whose TOC lists no items: follow the printed numbers. A "1." after an
+    # item opens a nested list that stays inside that item until the outer
+    # numbering resumes (XI.F.3 holds its own 1-7 before XI.F.4 continues).
+    next_untocd = 1
+    next_sub = None
     for number, date, _, page_no, lines in pages:
         if not page_no or not page_no.isdigit():
             continue
@@ -102,17 +112,22 @@ def parse_manual_part(pdf: str | Path) -> list[ManualChunk]:
             m = _HEAD_CHAPTER.match(line)
             if m and m.group(1) in toc and _key(m.group(2)).startswith(_key(toc[m.group(1)]["title"])[:12]):
                 chapter = m.group(1)
-                next_untocd = 1
+                next_untocd, next_sub = 1, None
                 new = (Citation("va", part, (chapter,)), m.group(2))
             else:
                 m = _HEAD_ITEM.match(line)
                 items = toc[chapter]["items"] if chapter else {}
                 if m and items and m.group(1) in items and _key(m.group(2)).startswith(_key(items[m.group(1)])[:12]):
                     new = (Citation("va", part, (chapter, m.group(1))), m.group(2))
-                elif (m and chapter and not items and int(m.group(1)) == next_untocd
-                        and _title_like(m.group(2))):
-                    next_untocd += 1
-                    new = (Citation("va", part, (chapter, m.group(1))), m.group(2))
+                elif m and chapter and not items and _title_like(m.group(2)):
+                    n = int(m.group(1))
+                    if next_sub is not None and n == next_sub:
+                        next_sub += 1          # nested list item: stays in the open chunk
+                    elif n == next_untocd:
+                        next_untocd, next_sub = n + 1, None
+                        new = (Citation("va", part, (chapter, m.group(1))), m.group(2))
+                    elif n == 1 and next_untocd > 1:
+                        next_sub = 2           # a nested list begins inside the open item
             if new:
                 citation, title = new
                 open_chunk = ManualChunk(citation, title.strip(), number, date or "",

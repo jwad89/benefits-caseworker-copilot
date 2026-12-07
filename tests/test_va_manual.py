@@ -36,3 +36,19 @@ def test_no_header_or_footer_noise_in_text():
     for c in _by_id("ii").values():
         assert "VIRGINIA DEPARTMENT" not in c.text
         assert "TRANSMITTAL #" not in c.text
+
+
+def test_wrapped_toc_title_is_still_a_heading():
+    chunks = _by_id("vi")
+    assert "VA SNAP Manual VI.A.6" in chunks
+    assert chunks["VA SNAP Manual VI.A.6"].title.startswith("Household Membership of Those Frequently")
+    assert "frequently" not in chunks["VA SNAP Manual VI.A.5"].text.lower()[-400:]
+
+
+def test_nested_sublist_does_not_shift_item_numbers():
+    chunks = _by_id("xi")
+    assert chunks["VA SNAP Manual XI.F.3"].title.startswith("In-Kind Benefits")
+    assert "GR Vendor Payments" in chunks["VA SNAP Manual XI.F.3"].text
+    assert chunks["VA SNAP Manual XI.F.4"].title.startswith("Infrequent or Irregular Income")
+    assert chunks["VA SNAP Manual XI.F.5"].title == "Loans"
+    assert chunks["VA SNAP Manual XI.F.17"].title.startswith("Legally Obligated Child Support")
