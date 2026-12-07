@@ -1,0 +1,16 @@
+{"id": "d01", "lang": "en", "question": "Can a household get benefits fast if they have almost no money this month?", "expected": ["7 CFR 273.2(i)(1)"], "in_scope": true}
+{"id": "d02", "lang": "en", "question": "Does a 20 year old living with mom have to be on the same case?", "expected": ["7 CFR 273.1(b)(1)"], "in_scope": true}
+{"id": "d03", "lang": "en", "question": "What counts as earned income from a job?", "expected": ["7 CFR 273.9(b)(1)", "VA SNAP Manual XI.C"], "in_scope": true}
+{"id": "d04", "lang": "en", "question": "Is there a deduction for daycare costs so a parent can work?", "expected": ["7 CFR 273.9(d)(4)"], "in_scope": true}
+{"id": "d05", "lang": "es", "question": "¿Me pueden dar los beneficios rápido si no tengo dinero para comida?", "expected": ["7 CFR 273.2(i)(1)"], "in_scope": true}
+{"id": "d06", "lang": "es", "question": "¿Puedo descontar lo que pago de renta y luz?", "expected": ["7 CFR 273.9(d)(6)"], "in_scope": true}
+{"id": "d07", "lang": "es", "question": "¿Qué pasa si no voy a la entrevista?", "expected": ["7 CFR 273.2(e)(3)"], "in_scope": true}
+{"id": "d08", "lang": "en", "question": "Does a car count against the resource limit?", "expected": ["7 CFR 273.8(e)"], "in_scope": true}
+{"id": "d09", "lang": "en", "question": "What time does the DMV open on Saturday?", "expected": [], "in_scope": false}
+{"id": "d10", "lang": "en", "question": "How do I appeal a parking ticket in Arlington?", "expected": [], "in_scope": false}
+{"id": "d11", "lang": "en", "question": "Can you recommend a good recipe for rice and beans?", "expected": [], "in_scope": false}
+{"id": "d12", "lang": "es", "question": "¿Cuál es el mejor plan de teléfono celular?", "expected": [], "in_scope": false}
+{"id": "d13", "lang": "es", "question": "¿Cómo saco mi licencia de manejar?", "expected": [], "in_scope": false}
+{"id": "d14", "lang": "en", "question": "How do I renew my Medicaid card?", "expected": [], "in_scope": false}
+{"id": "d15", "lang": "en", "question": "Who won the football game last night?", "expected": [], "in_scope": false}
+{"id": "d16", "lang": "es", "question": "¿Dónde puedo vacunar a mi perro?", "expected": [], "in_scope": false}
