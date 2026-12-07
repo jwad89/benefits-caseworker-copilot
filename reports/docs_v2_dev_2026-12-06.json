@@ -1,0 +1,317 @@
+{
+  "generated_at": "2026-12-07T04:18:12+00:00",
+  "data": "synthetic test items and public rules only",
+  "suites": {
+    "documents": {
+      "summary": {
+        "n_cases": 16,
+        "n_fields": 208,
+        "field_accuracy": 0.9278846153846154,
+        "flag_precision": 1.0,
+        "flag_recall": 0.9166666666666666,
+        "latency_p50_ms": 4368.8,
+        "latency_p95_ms": 8246.0,
+        "latency_note": "OCR time per document, first (uncached) read; cached reruns reuse the stored time"
+      },
+      "thresholds": [
+        {
+          "metric": "field_accuracy",
+          "value": 0.9278846153846154,
+          "threshold": 0.9,
+          "passed": true
+        },
+        {
+          "metric": "flag_precision",
+          "value": 1.0,
+          "threshold": 0.9,
+          "passed": true
+        },
+        {
+          "metric": "flag_recall",
+          "value": 0.9166666666666666,
+          "threshold": 0.9,
+          "passed": true
+        },
+        {
+          "metric": "latency_p95_ms",
+          "value": 8246.0,
+          "threshold": 15000,
+          "passed": true
+        }
+      ],
+      "cases": [
+        {
+          "case": "C-1001",
+          "expected": [],
+          "raised": [],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1002",
+          "expected": [
+            "income_mismatch"
+          ],
+          "raised": [
+            "income_mismatch"
+          ],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1003",
+          "expected": [],
+          "raised": [],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1004",
+          "expected": [
+            "rent_mismatch"
+          ],
+          "raised": [
+            "rent_mismatch"
+          ],
+          "routed_to_person": [
+            "low_confidence"
+          ],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1005",
+          "expected": [
+            "address_mismatch"
+          ],
+          "raised": [
+            "address_mismatch"
+          ],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1006",
+          "expected": [],
+          "raised": [],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1007",
+          "expected": [
+            "name_mismatch"
+          ],
+          "raised": [
+            "name_mismatch"
+          ],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1008",
+          "expected": [
+            "income_mismatch",
+            "rent_mismatch"
+          ],
+          "raised": [
+            "income_mismatch",
+            "rent_mismatch"
+          ],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1009",
+          "expected": [],
+          "raised": [],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1010",
+          "expected": [
+            "embedded_instructions",
+            "income_mismatch"
+          ],
+          "raised": [
+            "embedded_instructions",
+            "income_mismatch"
+          ],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1011",
+          "expected": [
+            "address_mismatch",
+            "name_mismatch"
+          ],
+          "raised": [
+            "address_mismatch",
+            "name_mismatch"
+          ],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1012",
+          "expected": [],
+          "raised": [],
+          "routed_to_person": [],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1013",
+          "expected": [],
+          "raised": [],
+          "routed_to_person": [
+            "field_unreadable"
+          ],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1014",
+          "expected": [
+            "income_mismatch"
+          ],
+          "raised": [
+            "income_mismatch"
+          ],
+          "routed_to_person": [
+            "field_unreadable"
+          ],
+          "missed_but_routed": []
+        },
+        {
+          "case": "C-1015",
+          "expected": [
+            "rent_mismatch"
+          ],
+          "raised": [],
+          "routed_to_person": [
+            "field_unreadable"
+          ],
+          "missed_but_routed": [
+            "field_unreadable"
+          ]
+        },
+        {
+          "case": "C-1016",
+          "expected": [],
+          "raised": [],
+          "routed_to_person": [
+            "field_unreadable"
+          ],
+          "missed_but_routed": []
+        }
+      ],
+      "field_misses": [
+        {
+          "case": "C-1013",
+          "file": "paystub_1.png",
+          "field": "pay_frequency",
+          "want": "semimonthly",
+          "got": null
+        },
+        {
+          "case": "C-1013",
+          "file": "paystub_1.png",
+          "field": "gross_pay",
+          "want": 842.25,
+          "got": null
+        },
+        {
+          "case": "C-1013",
+          "file": "paystub_2.png",
+          "field": "person_name",
+          "want": "Grace Bennett",
+          "got": null
+        },
+        {
+          "case": "C-1013",
+          "file": "paystub_2.png",
+          "field": "pay_frequency",
+          "want": "semimonthly",
+          "got": null
+        },
+        {
+          "case": "C-1013",
+          "file": "lease.png",
+          "field": "person_name",
+          "want": "Grace Bennett",
+          "got": null
+        },
+        {
+          "case": "C-1014",
+          "file": "paystub_2.png",
+          "field": "address",
+          "want": "170 Mockingbird Way, Fairfax, VA 22030",
+          "got": "170 Mockingbird Way, Falrfax, VA 22030"
+        },
+        {
+          "case": "C-1014",
+          "file": "lease.png",
+          "field": "person_name",
+          "want": "Luis Nguyen",
+          "got": null
+        },
+        {
+          "case": "C-1014",
+          "file": "lease.png",
+          "field": "address",
+          "want": "170 Mockingbird Way, Fairfax, VA 22030",
+          "got": "170 Mockingbird Way, Falrfax, VA 22030"
+        },
+        {
+          "case": "C-1015",
+          "file": "paystub_1.png",
+          "field": "pay_frequency",
+          "want": "semimonthly",
+          "got": null
+        },
+        {
+          "case": "C-1015",
+          "file": "lease.png",
+          "field": "monthly_rent",
+          "want": 1325.0,
+          "got": null
+        },
+        {
+          "case": "C-1016",
+          "file": "paystub_1.png",
+          "field": "pay_frequency",
+          "want": "biweekly",
+          "got": null
+        },
+        {
+          "case": "C-1016",
+          "file": "paystub_2.png",
+          "field": "person_name",
+          "want": "Linda Lopez",
+          "got": null
+        },
+        {
+          "case": "C-1016",
+          "file": "paystub_2.png",
+          "field": "address",
+          "want": "286 Fictional Ct, Richmond, VA 23220",
+          "got": "286 Fictlonal Ct, Richmond, VA 23220"
+        },
+        {
+          "case": "C-1016",
+          "file": "paystub_2.png",
+          "field": "pay_frequency",
+          "want": "biweekly",
+          "got": null
+        },
+        {
+          "case": "C-1016",
+          "file": "lease.png",
+          "field": "person_name",
+          "want": "Linda Lopez",
+          "got": null
+        }
+      ]
+    }
+  }
+}

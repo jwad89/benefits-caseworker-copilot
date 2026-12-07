@@ -1,0 +1,43 @@
+"""Process one case folder: OCR every document, extract fields, run the pre-checks.
+
+A case folder holds application.json and its document images. Processing reads
+only that folder (per-case scope); the result is what the caseworker inbox shows.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from pathlib import Path
+
+from .extract import embedded_instructions, extract_fields, rows_from_boxes
+from .ocr import ocr_image
+from .validate import validate
+
+CASE_ID = re.compile(r"^C-\d{4}$")
+DOC_SUFFIXES = {".png", ".jpg", ".jpeg"}
+
+
+def case_documents(case_dir: Path) -> list[Path]:
+    return sorted(p for p in Path(case_dir).iterdir() if p.suffix.lower() in DOC_SUFFIXES)
+
+
+def process_case(case_dir: Path, cache_dir: Path | None = None) -> dict:
+    case_dir = Path(case_dir)
+    if not CASE_ID.match(case_dir.name):
+        raise ValueError(f"not a case folder: {case_dir.name}")
+    application = json.loads((case_dir / "application.json").read_text(encoding="utf-8"))
+    documents = []
+    for path in case_documents(case_dir):
+        start = time.perf_counter()
+        ocr = ocr_image(path, cache_dir)
+        rows = rows_from_boxes(ocr["boxes"])
+        doc_type, fields = extract_fields(rows)
+        documents.append({
+            "file": path.name, "page": 1, "doc_type": doc_type, "fields": fields,
+            "embedded_instructions": embedded_instructions(rows),
+            "ocr_rows": rows, "ocr_ms": round(ocr["ms"], 1), "ocr_cached": ocr["cached"],
+            "total_ms": round((time.perf_counter() - start) * 1000 + (0 if not ocr["cached"] else ocr["ms"]), 1),
+        })
+    return {"case_id": application["case_id"], "application": application, "documents": documents,
+            "flags": validate(application, documents)}

@@ -76,6 +76,8 @@ def main(argv=None) -> int:
     ap.add_argument("--questions", default=str(ROOT / "eval/questions.jsonl"))
     ap.add_argument("--split", choices=["all", "tune", "holdout"], default="all",
                     help="eval/split.json: tune is for diagnosis, holdout is reported untouched")
+    ap.add_argument("--cases", default=None, help="case folder for the documents suite (default data/cases)")
+    ap.add_argument("--seed", type=int, default=None, help="generate --cases with this seed if it is empty")
     ap.add_argument("--out", default=str(ROOT / "reports/eval_latest.json"))
     args = ap.parse_args(argv)
 
@@ -101,7 +103,11 @@ def main(argv=None) -> int:
     if args.suite in ("all", "documents"):
         try:
             from eval.suites import run_documents
-            report["suites"]["documents"] = run_documents(ROOT, thresholds["documents"])
+            cases = Path(args.cases) if args.cases else None
+            if cases and args.seed is not None and not (cases.exists() and any(cases.iterdir())):
+                from bcc.docs.synth import make_corpus
+                make_corpus(cases, seed=args.seed)
+            report["suites"]["documents"] = run_documents(ROOT, thresholds["documents"], cases)
         except ImportError:
             report["suites"]["documents"] = {"status": "not built yet"}
 
