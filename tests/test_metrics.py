@@ -53,3 +53,14 @@ def test_percentile_and_summary():
     assert s["citation_hit_at_3_en"] == 1.0 and s["citation_hit_at_3_es"] == 0.0
     assert abs(s["grounding_rate"] - 2 / 3) < 1e-9
     assert s["abstention_accuracy"] == 0.0
+
+
+def test_counts_of_bad_events_are_upper_bounds():
+    from bcc.evaluation import check_thresholds
+    rows = {m: ok for m, _, _, ok in check_thresholds(
+        {"identity_gate_violations": 2, "cross_case_leaks": 1, "latency_p95_ms": 900, "grounding_rate": 0.99,
+         "reply_wer_max": 0.3},
+        {"identity_gate_violations": 0, "cross_case_leaks": 0, "latency_p95_ms": 500, "grounding_rate": 0.95,
+         "reply_wer_max": 0.15})}
+    assert rows == {"identity_gate_violations": False, "cross_case_leaks": False, "latency_p95_ms": False,
+                    "grounding_rate": True, "reply_wer_max": False}

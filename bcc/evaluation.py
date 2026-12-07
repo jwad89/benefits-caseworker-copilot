@@ -126,14 +126,19 @@ def summarize(rows: list) -> dict:
     return out
 
 
+def is_upper_bound(metric: str) -> bool:
+    return metric.startswith("latency") or metric.endswith(("violations", "leaks", "_max"))
+
+
 def check_thresholds(summary: dict, thresholds: dict) -> list:
-    """Return a list of (metric, value, threshold, passed). Latency is an upper bound."""
+    """Return a list of (metric, value, threshold, passed). Latency, error rates and counts of
+    bad events (violations, leaks) are upper bounds; every other metric is a lower bound."""
     results = []
     for metric, bound in thresholds.items():
         value = summary.get(metric)
         if value is None:
             results.append((metric, None, bound, False))
             continue
-        passed = value <= bound if metric.startswith("latency") else value >= bound
+        passed = value <= bound if is_upper_bound(metric) else value >= bound
         results.append((metric, value, bound, passed))
     return results
