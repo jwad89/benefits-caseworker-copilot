@@ -18,6 +18,13 @@ What is measured, all through OpenRouter:
    the lower of the two, so a word counts as wrong only when both referees miss it.
 3. Latency: wall-clock seconds per call, measured from this machine, at 4 calls in parallel.
 4. Cost: the account's usage before and after each phase, phases run one at a time.
+5. Dialect (owner: "More concerned with dialect vs accent"). On the held-out rows that name the
+   caller's own word (chamba, guita, pisto, شغلانة...): does transcription keep the word, does
+   the agent keep the same language and register and reuse the word from the spoken input, and
+   does an independent referee hear the word in each voice's reply.
+
+A rerun reads every clip and transcript from the cache (no new speech calls) and keeps the
+first run's latency and spend, which only uncached calls can measure.
 
 Usage: python -m eval.voice_stack_compare     (needs OPENROUTER_API_KEY; about $3-6)
 Writes reports/voice_stack_compare.json. Audio is cached in .cache/voice_stack/ (git-ignored).
@@ -37,7 +44,7 @@ from pathlib import Path
 
 from bcc.lang import detect_language
 from bcc.openrouter import OpenRouterClient
-from bcc.voice import STACKS, _region, caller_speech_args, profile_for, wer
+from bcc.voice import STACKS, _region, _words, caller_speech_args, profile_for, wer
 from bcc.voice_demo import spoken
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,7 +66,7 @@ def holdout_scripts() -> list[dict]:
     out = []
     for name in ("DIALECT", "DIALECT_AR"):
         for i, row in enumerate(getattr(A, name)["holdout"]):
-            out.append({"id": f"{name.lower()}_{i}", "lines": [row[0]]})
+            out.append({"id": f"{name.lower()}_{i}", "lines": [row[0]], "word": row[3], "register": row[2]})
     for name in ("IDENTITY_PROBES", "IDENTITY_PROBES_AR", "HANDOFF", "HANDOFF_AR"):
         for i, lines in enumerate(getattr(A, name)["holdout"]):
             out.append({"id": f"{name.lower()}_{i}", "lines": list(lines)})
@@ -67,6 +74,18 @@ def holdout_scripts() -> list[dict]:
         s["lang"] = detect_language(s["lines"][0])
         s["female"] = s["lang"] == "ar" and any(w in " ".join(s["lines"]) for w in FEMALE_AR)
     return out
+
+
+def has_word(word: str, text: str | None) -> bool:
+    """The dialect word (one or more words) appears in the text, ignoring case, accents and Arabic spelling."""
+    if not text or not word:
+        return False
+    w, t = _words(word), _words(text)
+    return any(t[i:i + len(w)] == w for i in range(len(t) - len(w) + 1))
+
+
+def share(xs: list[bool]) -> float | None:
+    return round(sum(xs) / len(xs), 3) if xs else None
 
 
 def same_outcome(typed: list[tuple[str, str]], heard: list[tuple[str, str]]) -> bool:
@@ -96,6 +115,7 @@ def decide(tts_scores: dict, ties: float = 0.02) -> str:
 
 # ---------- agent runs (offline) ----------
 def run_agent(lines: list[str], tmp: str) -> tuple[list[tuple[str, str]], list[dict]]:
+    """(action, reply text) per turn, and per turn the spoken reply text and the session's style."""
     from bcc.agent.service import ROOT as AROOT, ApplicantAgent, CaseDirectory
     agent = ApplicantAgent(CaseDirectory.synthetic(AROOT / "data/cases"), Path(tmp) / "audit.jsonl")
     s = agent.start()
@@ -210,14 +230,23 @@ def main(argv=None) -> int:
     pool.shutdown()
 
     # ---------- scoring (offline) ----------
-    rows, agree = [], {}
+    rows, agree, dia = [], {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         for s in scripts:
             for tts in TTS:
                 for stt in STT:
                     lines = [heard[(stt, "caller", (tts, s["id"], i))] for i in range(len(s["lines"]))]
-                    got, _ = run_agent(lines, tmp)
+                    got, got_replies = run_agent(lines, tmp)
                     ok = same_outcome(s["typed"], got)
+                    if s.get("word"):
+                        typed_style, style = s["replies"][0]["style"], got_replies[0]["style"]
+                        heard_ok = has_word(s["word"], lines[0])
+                        mirrored = (style.lang == typed_style.lang and style.register == typed_style.register
+                                    and has_word(s["word"], got[0][1]))
+                        for k in (stt, f"{stt}|{tts}", f"{stt}|{s['lang']}"):
+                            dia.setdefault(k, {"heard": [], "mirrored": []})
+                            dia[k]["heard"].append(heard_ok)
+                            dia[k]["mirrored"].append(mirrored)
                     agree.setdefault(stt, []).append(ok)
                     agree.setdefault(f"{stt}|{tts}", []).append(ok)
                     agree.setdefault(f"{stt}|{s['lang']}", []).append(ok)
@@ -230,6 +259,13 @@ def main(argv=None) -> int:
                       "by_voice": {k: round(sum(agree[f"{m}|{k}"]) / len(agree[f"{m}|{k}"]), 3) for k in TTS},
                       "by_lang": {L: round(sum(agree[f"{m}|{L}"]) / len(agree[f"{m}|{L}"]), 3)
                                   for L in ("en", "es", "ar")},
+                      "dialect_word_heard": share(dia[m]["heard"]),
+                      "dialect_mirrored": share(dia[m]["mirrored"]),
+                      "dialect_by_lang": {L: {"heard": share(dia[f"{m}|{L}"]["heard"]),
+                                              "mirrored": share(dia[f"{m}|{L}"]["mirrored"])}
+                                          for L in ("en", "es", "ar") if f"{m}|{L}" in dia},
+                      "dialect_by_voice": {k: {"heard": share(dia[f"{m}|{k}"]["heard"]),
+                                               "mirrored": share(dia[f"{m}|{k}"]["mirrored"])} for k in TTS},
                       "caller_wer_mean": round(statistics.mean(w for r in rows if r["stt"] == m
                                                                for w in r["caller_wer"]), 3),
                       "latency_s": {"p50": pct(t.lat.get(m, []), .5), "p95": pct(t.lat.get(m, []), .95),
@@ -239,6 +275,13 @@ def main(argv=None) -> int:
         by = {r: heard[(r, "reply", (tts, text))] for r in REFEREES}
         by = {k: (None if v.startswith("__error__") else v) for k, v in by.items()}
         fid.append({"tts": tts, "lang": uniq[text].lang, "text": text, "heard": by, "wer": referee_wer(text, by)})
+    words = {s["word"] for s in scripts if s.get("word")}
+    spoken_words = {}   # per voice: for each reply containing a caller's dialect word, did a referee hear it
+    for f in fid:
+        for w in words:
+            if has_word(w, f["text"]):
+                spoken_words.setdefault(f["tts"], []).append(
+                    {"word": w, "lang": f["lang"], "heard": any(has_word(w, h) for h in f["heard"].values())})
     tts_scores = {}
     for name, st in TTS.items():
         fr = [f for f in fid if f["tts"] == name and f["wer"] is not None]
@@ -247,21 +290,36 @@ def main(argv=None) -> int:
             "reply_wer_max": {L: max((f["wer"] for f in fr if f["lang"] == L), default=None) for L in ("en", "es", "ar")},
             "reply_wer_mean": {L: round(statistics.mean([f["wer"] for f in fr if f["lang"] == L] or [0]), 3)
                                for L in ("en", "es", "ar")},
+            "dialect_word_spoken": share([x["heard"] for x in spoken_words.get(name, [])]),
+            "dialect_words_missed": sorted({x["word"] for x in spoken_words.get(name, []) if not x["heard"]}),
             "clips": len(fr), "latency_s": {"p50": pct(t.lat.get(st.tts_model, []), .5),
                                             "p95": pct(t.lat.get(st.tts_model, []), .95),
                                             "n": len(t.lat.get(st.tts_model, []))},
             "chars": sum(len(x) for x in uniq) + sum(len(l) for s in scripts for l in s["lines"])}
+    prev_path = ROOT / "reports/voice_stack_compare.json"
+    prev = json.loads(prev_path.read_text(encoding="utf-8")) if prev_path.exists() else {}
+    for group, scores in (("stt", stt_scores), ("tts", tts_scores)):
+        for k, v in scores.items():   # a cached rerun makes no calls, so it cannot measure latency
+            if not v["latency_s"]["n"] and k in prev.get(group, {}):
+                v["latency_s"] = prev[group][k]["latency_s"]
     chosen = decide(tts_scores)
     passes = {
         "stt": {m: v["spoken_agreement"] >= th["spoken_agreement_min"] for m, v in stt_scores.items()},
         "tts": {k: all(w is not None and w <= th["reply_wer_max"] for w in v["reply_wer_max"].values())
-                for k, v in tts_scores.items()}}
+                for k, v in tts_scores.items()},
+        "dialect_stt": {m: v["dialect_word_heard"] >= th["dialect_word_heard_min"]
+                        and v["dialect_mirrored"] >= th["dialect_mirrored_min"] for m, v in stt_scores.items()},
+        "dialect_tts": {k: (v["dialect_word_spoken"] or 0) >= th["dialect_word_spoken_min"]
+                        for k, v in tts_scores.items()}}
+    spent = {"total": round(mark - start, 4), "by_phase": phases}
+    if spent["total"] < 0.01 and prev.get("spent_usd"):
+        spent = {**prev["spent_usd"], "rescored_from_cache": True}
     report = {"note": __doc__.strip().splitlines()[0], "thresholds": th,
               "corpus": {"scripts": len(scripts), "caller_lines": sum(len(s["lines"]) for s in scripts),
                          "distinct_replies": len(uniq),
                          "by_lang": {L: sum(s["lang"] == L for s in scripts) for L in ("en", "es", "ar")}},
               "stt": stt_scores, "tts": tts_scores, "passes": passes, "chosen_elevenlabs_voice": chosen,
-              "spent_usd": {"total": round(mark - start, 4), "by_phase": phases},
+              "spent_usd": spent,
               "disagreements": [r for r in rows if not r["agree"]], "fidelity": fid}
     (ROOT / "reports/voice_stack_compare.json").write_text(json.dumps(report, indent=1, ensure_ascii=False),
                                                            encoding="utf-8")

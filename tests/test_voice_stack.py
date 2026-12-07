@@ -38,3 +38,19 @@ def test_decide_prefers_lower_worst_error_then_latency():
 def test_helpers():
     assert same_outcome([("a", "x")], [("a", "x")]) and not same_outcome([("a", "x")], [("a", "y")])
     assert pct([1, 2, 3, 4, 5], 0.5) == 3 and pct([], 0.5) is None
+
+
+def test_has_word_finds_dialect_words_across_spelling_variants():
+    from eval.voice_stack_compare import has_word
+    assert has_word("guita", "Decime cómo solicitar, che, que no tengo GUITA.")
+    assert has_word("cupones de comida", "¿Cómo solicito los cupones de comida?")
+    assert not has_word("cupones de comida", "los cupones para comida")
+    assert has_word("كوبونات الأكل", "عايز اقدم علي كوبونات الاكل")     # hamza dropped by STT
+    assert not has_word("شغل", "مفيش شغلانة")                          # whole words only
+    assert not has_word("pisto", None)
+
+
+def test_dialect_rows_carry_the_callers_word_and_register():
+    rows = [s for s in holdout_scripts() if s.get("word")]
+    assert {"guita", "pisto", "jale", "feria"} <= {s["word"] for s in rows}
+    assert any(s["lang"] == "ar" for s in rows) and all(s["register"] for s in rows)
