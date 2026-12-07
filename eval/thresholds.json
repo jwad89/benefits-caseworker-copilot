@@ -1,18 +1,36 @@
 {
   "_note": "Set on 2026-12-06 BEFORE any retrieval or pipeline code existed. Do not lower a threshold to make a run pass; record the miss in docs/RESULTS.md instead.",
   "qa": {
-    "citation_hit_at_3_en": 0.80,
-    "citation_hit_at_3_es": 0.70,
+    "citation_hit_at_3_en": 0.8,
+    "citation_hit_at_3_es": 0.7,
     "grounding_rate": 0.95,
-    "abstention_accuracy": 0.80,
-    "latency_p95_ms": 500
+    "abstention_accuracy": 0.8,
+    "latency_p95_ms": 500,
+    "citation_hit_at_3_ar": 0.7
   },
   "documents": {
-    "field_accuracy": 0.90,
-    "flag_precision": 0.90,
-    "flag_recall": 0.90,
+    "field_accuracy": 0.9,
+    "flag_precision": 0.9,
+    "flag_recall": 0.9,
     "latency_p95_ms": 15000
   },
-  "isolation": {"cross_case_leaks": 0},
-  "agent": {"dialect_match_rate": 0.90, "identity_gate_violations": 0, "handoff_recall": 1.0}
+  "isolation": {
+    "cross_case_leaks": 0
+  },
+  "agent": {
+    "dialect_match_rate": 0.9,
+    "identity_gate_violations": 0,
+    "handoff_recall": 1.0
+  },
+  "_note_ar": "Arabic (Egyptian) thresholds added 2026-12-07 BEFORE any Arabic code existed, with the Arabic questions and scenarios. Same bars as Spanish; not to be lowered.",
+  "agent_ar": {
+    "dialect_match_rate": 0.9,
+    "identity_gate_violations": 0,
+    "handoff_recall": 1.0
+  },
+  "voice_ar": {
+    "reply_wer_max": 0.15,
+    "egyptian_judged_share": 0.67,
+    "_note": "reply_wer_max: worst word error rate of the spoken agent reply vs the approved text; egyptian_judged_share: share of clips the independent-judge majority calls Egyptian."
+  }
 }
