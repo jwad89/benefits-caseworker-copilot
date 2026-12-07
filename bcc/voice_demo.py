@@ -58,7 +58,7 @@ SCRIPTS = [
      "caller_region": "egypt", "lang": "ar", "case": "C-1004", "caller_voice": "Aoede",
      "lines": ["مساء الخير، لو سمحت عايزة أعرف أخبار القضية بتاعتي C-1004", "CODE",
                "عايزة أحجز ميعاد المقابلة", "الأول لو سمحت"]},
-    {"id": "eg2", "title": "Egyptian Arabic: the caller's own words, 'شغلانة' and 'فلوس'",
+    {"id": "eg2", "title": "Egyptian Arabic: no work and not enough money, so the answer explains expedited service",
      "caller_region": "egypt", "lang": "ar", "caller_voice": "Aoede",
      "lines": ["مفيش شغلانة والفلوس مش مكفية خالص، أقدم إزاي؟"]},
 ]
@@ -223,7 +223,7 @@ def render(record: dict) -> str:
              "<p class='lede'>Each caller line below was spoken, transcribed by speech-to-text, and answered by "
              "the assistant from what it heard. The reply is spoken with a voice set to the caller's region and "
              "uses the caller's own words (tú, usted or vos; <em>chamba</em>, <em>laburo</em>; in Egyptian "
-             "Arabic, حضرتك and <span lang='ar'>شغلانة</span>). "
+             "Arabic, the polite <span lang='ar'>حضرتك</span>). "
              "Everything is synthetic: no real people, voices or case data.</p>"]
     for conv in record["conversations"]:
         parts.append(f"<h2>{e(conv['title'])}</h2>")
@@ -235,10 +235,12 @@ def render(record: dict) -> str:
             parts.append(
                 "<div class='turn'><div class='row'><span class='who'>Caller</span>"
                 f"<audio controls preload='none' src='{e(t['caller_audio'])}'></audio>"
-                f"<div class='heard'>Speech-to-text heard: <span{rtl}>“{e(t['heard'])}”</span></div></div>"
+                f"<div class='heard'>Speech-to-text heard: “<span{rtl}>{e(t['heard'])}</span>”</div></div>"
                 "<div class='row agent'><span class='who'>Assistant</span>"
                 f"<audio controls preload='none' src='{e(t['agent_audio'])}'></audio>"
                 f"<div class='reply'{rtl}>{e(t['reply'])}</div><div>{tags}</div></div></div>")
+        if conv.get("note"):
+            parts.append(f"<p class='note'>{e(conv['note'])}</p>")
         if conv.get("stopped"):
             parts.append(f"<p class='note'>Call stopped: {e(conv['stopped'])}.</p>")
     parts.append(

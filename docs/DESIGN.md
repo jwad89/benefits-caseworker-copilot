@@ -21,6 +21,8 @@ It never interviews anyone, decides eligibility or accepts a verification. Docum
 
 Policy answers are extractive: each sentence is copied from the regulation section it cites, with the effective date. Off-topic questions get "that's not a SNAP question", not a guess.
 
+This holds in Arabic too. An Arabic answer quotes the English rule sentences word for word under an Arabic lead-in that says they are quoted as written. Nothing in a rule is translated by a model, so the cited text is the binding text.
+
 *Checked by:* the grounding rate (1.000 held-out) and abstention accuracy in `eval/run.py`.
 
 ## 3. A voice is not proof of identity
@@ -55,4 +57,5 @@ Every first turn says the assistant is AI and that a person makes every decision
 
 - **Synthetic data only.** No caseworker or applicant has used it or reviewed it.
 - **The test sets are the author's own.** They show the system does what was tested. They do not show it works for residents.
-- **Spanish accents are only partly measured.** A native-speaker listening test is still to be done.
+- **Spanish accents are only partly measured, and the Egyptian Arabic accent is not measured.** Accent judges called Gulf- and Levantine-instructed clips Egyptian as well, so their verdicts are not evidence. A native-speaker listening test is still to be done.
+- **Arabic replies avoid a gendered "you".** They use حضرتك and impersonal phrasing because the caller's gender is unknown. No native speaker has checked that this reads naturally.
