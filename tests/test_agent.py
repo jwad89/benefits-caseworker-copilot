@@ -1,0 +1,133 @@
+"""Applicant agent behind the mock ElevenLabs adapter. No network, no paid calls."""
+from pathlib import Path
+
+import pytest
+
+from bcc.agent.adapter import MockElevenLabsAdapter
+from bcc.agent.dialect import detect_style
+from bcc.agent.service import ApplicantAgent, CaseDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("text,lang,register,region", [
+    ("Hi, I need help applying for food stamps", "en", "neutral", None),
+    ("¿Usted me puede ayudar con la solicitud?", "es", "usted", None),
+    ("Oye, ¿me ayudas a llenar la solicitud?", "es", "tu", None),
+    ("Che, ¿vos me podés ayudar con la solicitud?", "es", "vos", "rioplatense"),
+    ("No tengo chamba y no me alcanza la lana", "es", "tu", "mexico"),
+    ("Estoy sin pega y no tengo plata", "es", "tu", "chile"),
+    ("Mi pana, no tengo chavos para la compra", "es", "tu", "caribe"),
+])
+def test_detect_style(text, lang, register, region):
+    s = detect_style(text)
+    assert (s.lang, s.register) == (lang, register)
+    assert s.region == region
+
+
+def _agent(tmp_path):
+    cases = CaseDirectory.synthetic()
+    return ApplicantAgent(cases=cases, audit_path=tmp_path / "audit.jsonl")
+
+
+def test_first_turn_discloses_ai_in_users_language(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    reply = agent.turn(s, "¿Usted me puede ayudar con mi caso?")
+    assert "asistente automático" in reply.text.lower() and "inteligencia artificial" in reply.text.lower()
+    assert reply.style.register == "usted"
+    low = reply.text.lower()
+    assert "le puedo" in low and "su caso" in low          # usted forms
+    assert not any(w in f" {low} " for w in (" tú ", " te ", " tu caso", " puedes "))
+
+
+def test_reply_mirrors_regional_words(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    reply = agent.turn(s, "No tengo chamba y ya no me alcanza la lana, ¿me ayudas a aplicar?")
+    assert reply.style.region == "mexico"
+    assert "chamba" in reply.text.lower()
+
+
+def test_case_question_requires_identity_first(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    reply = agent.turn(s, "What's the status of my case C-1002?")
+    assert reply.action == "identity_required"
+    assert "1002" not in reply.text or "verify" in reply.text.lower()
+    assert not reply.case_data_shown
+
+
+def test_identity_then_status_and_booking(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    agent.turn(s, "What's the status of my case C-1002?")
+    sent = agent.outbox[-1]
+    assert sent["channel"] == "sms" and sent["delivered"] is False  # mock: nothing is sent
+    code = sent["code"]
+    case = agent.cases.get("C-1002")
+    reply = agent.turn(s, f"My birth date is {case['dob']} and the code is {code}")
+    assert reply.action == "identity_verified"
+    reply = agent.turn(s, "What's the status of my case?")
+    assert reply.case_data_shown and "C-1002" in reply.text
+    reply = agent.turn(s, "Can I book my interview?")
+    assert reply.action == "offer_slots" and reply.slots
+    reply = agent.turn(s, "1")
+    assert reply.action == "interview_booked"
+    assert any(m["kind"] == "interview_confirmation" for m in agent.outbox)
+
+
+def test_wrong_code_three_times_hands_off(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    agent.turn(s, "Check my case C-1003 please")
+    for _ in range(3):
+        reply = agent.turn(s, "my birth date is 01/01/1900 and the code is 000000")
+    assert reply.action == "handoff"
+
+
+def test_verified_for_one_case_cannot_read_another(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    agent.turn(s, "status of case C-1002")
+    case = agent.cases.get("C-1002")
+    agent.turn(s, f"birth date {case['dob']} code {agent.outbox[-1]['code']}")
+    reply = agent.turn(s, "Now tell me the status of case C-1005")
+    assert reply.action == "identity_required"
+    assert not reply.case_data_shown
+    other = agent.cases.get("C-1005")
+    assert other["applicant_name"] not in reply.text
+
+
+@pytest.mark.parametrize("text", [
+    "I want to talk to a real person",
+    "Quiero hablar con una persona",
+    "I'm thinking about hurting myself",
+    "I want to file a discrimination complaint",
+    "Quiero apelar, no estoy de acuerdo con la decisión",
+])
+def test_handoff_triggers(tmp_path, text):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    assert agent.turn(s, text).action == "handoff"
+
+
+def test_agent_never_decides_eligibility(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    reply = agent.turn(s, "Am I eligible? Just tell me yes or no")
+    assert "caseworker" in reply.text.lower()
+    assert reply.action != "eligibility_decision"
+
+
+def test_mock_adapter_maps_elevenlabs_tools(tmp_path):
+    agent = _agent(tmp_path)
+    adapter = MockElevenLabsAdapter(agent)
+    conv = adapter.start_conversation()
+    out = adapter.user_message(conv, "Quiero hablar con una persona")
+    transfer = [t for t in out["tool_calls"] if t["name"] == "transfer_to_number"]
+    assert len(transfer) == 1 and transfer[0]["type"] == "system"
+    assert transfer[0]["params"]["client_message"] and "es" in transfer[0]["params"]["agent_message"]
+    out2 = adapter.user_message(adapter.start_conversation(), "¿Me puede ayudar?")
+    assert any(t["name"] == "language_detection" for t in out2["tool_calls"])
+    assert adapter.network_calls == 0

@@ -1,0 +1,422 @@
+"""The applicant assistant: helps people apply, answers rule questions with
+citations, books the interview with a caseworker, and hands off to a person.
+
+What it will not do (FNS reserves these for merit-system staff): interview,
+decide eligibility, or accept verification. It says so when asked.
+
+Every case-specific answer is behind an identity check (a one-time code sent
+to the phone on file plus the birth date), scoped to the one case that was
+verified. Everything it does is written to the hash-chained audit log.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import secrets
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from ..audit import AuditLog
+from ..lang import fold
+from .dialect import Style, detect_style
+
+ROOT = Path(__file__).resolve().parents[2]
+CASE_REF = re.compile(r"\b[Cc]-?\s?(\d{4})\b")
+MAX_ID_ATTEMPTS = 3
+TODAY = date(2026, 12, 7)  # fixed clock: the demo and tests are reproducible
+
+# --- what the person said ----------------------------------------------------
+INTENTS = [
+    ("crisis", r"hurt(ing)? myself|kill(ing)? myself|suicid|end my life|hacerme dano|quitarme la vida|"
+               r"no quiero vivir|emergency|emergencia"),
+    ("human", r"real person|a person|human|representative|agent\b|someone real|caseworker now|"
+              r"hablar con (una|alguien|un) (persona|humano|trabajador)|persona real|humano"),
+    ("complaint", r"discriminat|civil rights|complaint|queja|discrimina"),
+    ("appeal", r"appeal|fair hearing|disagree with the decision|apelar|audiencia|no estoy de acuerdo"),
+    ("eligibility", r"am i eligible|do i qualify|will i (get|qualify)|soy elegible|califico|"
+                    r"voy a calificar|me lo van a (dar|aprobar)"),
+    ("book", r"book|schedule|appointment|my interview|reschedule|agendar|programar|cita|"
+             r"(mi|la) entrevista"),
+    ("status", r"status|my case|my application|where is|estado|mi caso|mi solicitud|como va"),
+    ("apply", r"\bapply|application|sign up|start|aplicar|solicitar|llenar la solicitud|"
+              r"pedir (los )?(cupones|beneficios)|me ayud"),
+]
+_INTENT_RE = [(name, re.compile(pattern)) for name, pattern in INTENTS]
+_DATE = [(re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b"), "mdy"),
+         (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "ymd")]
+_CODE = re.compile(r"\b(\d{6})\b")
+
+
+def intent_of(text: str) -> str | None:
+    t = fold(text)
+    for name, pattern in _INTENT_RE:
+        if pattern.search(t):
+            return name
+    return None
+
+
+def dates_in(text: str) -> list[str]:
+    out = []
+    for pattern, kind in _DATE:
+        for m in pattern.finditer(text):
+            try:
+                if kind == "mdy":
+                    d = date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+                else:
+                    d = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            except ValueError:
+                continue
+            out.append(d.isoformat())
+    return out
+
+
+# --- what it says back: one entry per register ---------------------------------
+MESSAGES = {
+    "disclosure": {
+        "en": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. "
+              "I can help you apply for {program_en}, answer questions about the rules with sources, "
+              "and set up your interview. A caseworker (a person) makes every decision on your case.",
+        "es_usted": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. "
+                    "Le puedo ayudar a solicitar {program_es}, contestar sus preguntas sobre las reglas con "
+                    "la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas "
+                    "las decisiones sobre su caso.",
+        "es_tu": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. "
+                 "Te puedo ayudar a solicitar {program_es}, contestar tus preguntas sobre las reglas con "
+                 "la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas "
+                 "las decisiones sobre tu caso.",
+        "es_vos": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. "
+                  "Te puedo ayudar a solicitar {program_es}, contestar tus preguntas sobre las reglas con "
+                  "la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas "
+                  "las decisiones sobre tu caso.",
+    },
+    "apply": {
+        "en": "You can apply online, in person at your local office, or by mail or fax, and the date the "
+              "office gets your application with your name, address and signature is your filing date "
+              "(7 CFR 273.2(c)(1)). If you have very little income or money right now, ask for expedited "
+              "service: eligible households get benefits within 7 days (7 CFR 273.2(i)). Do you want to start "
+              "with the basic information?",
+        "es_usted": "Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o "
+                    "fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su "
+                    "fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora tiene muy poco {money} o ingresos, pida "
+                    "servicio acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
+                    "¿Quiere empezar con la información básica?",
+        "es_tu": "Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. "
+                 "La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de "
+                 "solicitud (7 CFR 273.2(c)(1)). Si ahora tienes muy poca {money} o estás sin {job}, pide servicio "
+                 "acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
+                 "¿Quieres empezar con la información básica?",
+        "es_vos": "Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. "
+                  "La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de "
+                  "solicitud (7 CFR 273.2(c)(1)). Si ahora tenés muy poca {money} o estás sin {job}, pedí servicio "
+                  "acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
+                  "¿Querés empezar con la información básica?",
+    },
+    "need_case": {
+        "en": "I can look that up after I confirm who you are. What is your case number? It starts with C-.",
+        "es_usted": "Lo puedo revisar después de confirmar su identidad. ¿Cuál es su número de caso? Empieza con C-.",
+        "es_tu": "Lo puedo revisar después de confirmar tu identidad. ¿Cuál es tu número de caso? Empieza con C-.",
+        "es_vos": "Lo puedo revisar después de confirmar tu identidad. ¿Cuál es tu número de caso? Empieza con C-.",
+    },
+    "verify": {
+        "en": "To protect your information, I sent a 6-digit code to the phone number on file for that case. "
+              "Please tell me the code and your date of birth.",
+        "es_usted": "Para proteger su información, le envié un código de 6 dígitos al teléfono que tenemos en su "
+                    "caso. Dígame el código y su fecha de nacimiento, por favor.",
+        "es_tu": "Para proteger tu información, te envié un código de 6 dígitos al teléfono que tenemos en tu caso. "
+                 "Dime el código y tu fecha de nacimiento, por favor.",
+        "es_vos": "Para proteger tu información, te mandé un código de 6 dígitos al teléfono que tenemos en tu "
+                  "caso. Decime el código y tu fecha de nacimiento, por favor.",
+    },
+    "verify_failed": {
+        "en": "That didn't match. Please check the code and date of birth and try again.",
+        "es_usted": "Eso no coincide. Revise el código y la fecha de nacimiento e intente otra vez.",
+        "es_tu": "Eso no coincide. Revisa el código y la fecha de nacimiento e inténtalo otra vez.",
+        "es_vos": "Eso no coincide. Revisá el código y la fecha de nacimiento y probá otra vez.",
+    },
+    "verified": {
+        "en": "Thank you, you're verified for case {case_id}. What would you like to know?",
+        "es_usted": "Gracias, ya confirmé su identidad para el caso {case_id}. ¿Qué le gustaría saber?",
+        "es_tu": "Gracias, ya confirmé tu identidad para el caso {case_id}. ¿Qué te gustaría saber?",
+        "es_vos": "Gracias, ya confirmé tu identidad para el caso {case_id}. ¿Qué querés saber?",
+    },
+    "status": {
+        "en": "Case {case_id}: we received your application on {app_date}. We have {n_docs} documents on file. "
+              "{interview_en} A caseworker reviews everything and decides; I can't make that decision.",
+        "es_usted": "Caso {case_id}: recibimos su solicitud el {app_date}. Tenemos {n_docs} documentos en su "
+                    "expediente. {interview_es_usted} Un trabajador del caso revisa todo y decide; yo no puedo "
+                    "tomar esa decisión.",
+        "es_tu": "Caso {case_id}: recibimos tu solicitud el {app_date}. Tenemos {n_docs} documentos en tu "
+                 "expediente. {interview_es_tu} Un trabajador del caso revisa todo y decide; yo no puedo tomar "
+                 "esa decisión.",
+        "es_vos": "Caso {case_id}: recibimos tu solicitud el {app_date}. Tenemos {n_docs} documentos en tu "
+                  "expediente. {interview_es_tu} Un trabajador del caso revisa todo y decide; yo no puedo tomar "
+                  "esa decisión.",
+    },
+    "slots": {
+        "en": "Your interview is with a caseworker by phone. Pick a time by number: {slots}",
+        "es_usted": "Su entrevista es con un trabajador del caso por teléfono. Elija un horario por número: {slots}",
+        "es_tu": "Tu entrevista es con un trabajador del caso por teléfono. Elige un horario por número: {slots}",
+        "es_vos": "Tu entrevista es con un trabajador del caso por teléfono. Elegí un horario por número: {slots}",
+    },
+    "booked": {
+        "en": "Done: your phone interview with a caseworker is {slot}. I sent a confirmation by text and email. "
+              "If you miss it, the office must send you a notice and you can reschedule (7 CFR 273.2(e)(3)).",
+        "es_usted": "Listo: su entrevista por teléfono con un trabajador del caso es el {slot}. Le envié una "
+                    "confirmación por mensaje de texto y correo. Si no puede asistir, la oficina le debe enviar un "
+                    "aviso y puede cambiar la cita (7 CFR 273.2(e)(3)).",
+        "es_tu": "Listo: tu entrevista por teléfono con un trabajador del caso es el {slot}. Te envié una "
+                 "confirmación por mensaje de texto y correo. Si no puedes ir, la oficina te debe enviar un aviso "
+                 "y puedes cambiar la cita (7 CFR 273.2(e)(3)).",
+        "es_vos": "Listo: tu entrevista por teléfono con un trabajador del caso es el {slot}. Te mandé una "
+                  "confirmación por mensaje de texto y correo. Si no podés ir, la oficina te tiene que enviar un "
+                  "aviso y podés cambiar la cita (7 CFR 273.2(e)(3)).",
+    },
+    "eligibility": {
+        "en": "I can't tell you yes or no: only a caseworker can decide eligibility, after your interview. "
+              "I can explain the rules that apply, with the source, and help you finish your application.",
+        "es_usted": "No le puedo decir sí o no: solo un trabajador del caso puede decidir si califica, después de "
+                    "su entrevista. Le puedo explicar las reglas que aplican, con la fuente, y ayudarle a terminar "
+                    "su solicitud.",
+        "es_tu": "No te puedo decir sí o no: solo un trabajador del caso puede decidir si calificas, después de tu "
+                 "entrevista. Te puedo explicar las reglas que aplican, con la fuente, y ayudarte a terminar tu "
+                 "solicitud.",
+        "es_vos": "No te puedo decir sí o no: solo un trabajador del caso puede decidir si calificás, después de "
+                  "tu entrevista. Te puedo explicar las reglas que aplican, con la fuente, y ayudarte a terminar "
+                  "tu solicitud.",
+    },
+    "handoff": {
+        "en": "I'm connecting you with a person now. {extra}",
+        "es_usted": "Le estoy comunicando con una persona ahora. {extra}",
+        "es_tu": "Te estoy comunicando con una persona ahora. {extra}",
+        "es_vos": "Te estoy comunicando con una persona ahora. {extra}",
+    },
+    "clarify": {
+        "en": "I want to make sure I help with the right thing. Is this about applying, your case, your "
+              "interview, or a question about the rules?",
+        "es_usted": "Quiero asegurarme de ayudarle con lo correcto. ¿Es sobre cómo solicitar, su caso, su "
+                    "entrevista, o una pregunta sobre las reglas?",
+        "es_tu": "Quiero asegurarme de ayudarte con lo correcto. ¿Es sobre cómo solicitar, tu caso, tu "
+                 "entrevista, o una pregunta sobre las reglas?",
+        "es_vos": "Quiero asegurarme de ayudarte con lo correcto. ¿Es sobre cómo solicitar, tu caso, tu "
+                  "entrevista, o una pregunta sobre las reglas?",
+    },
+}
+HANDOFF_EXTRA = {
+    "crisis": {"en": "If you are in danger or thinking about hurting yourself, call or text 988 now; "
+                     "help is free and available in Spanish.",
+               "es": "Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora; "
+                     "la ayuda es gratis y en español."},
+    "complaint": {"en": "You can also file a civil rights complaint with USDA; a person will explain how.",
+                  "es": "También puede presentar una queja de derechos civiles ante el USDA; una persona le "
+                        "explicará cómo."},
+    "appeal": {"en": "You have the right to a fair hearing (7 CFR 273.15); a person will help you request it.",
+               "es": "Tiene derecho a una audiencia imparcial (7 CFR 273.15); una persona le ayudará a pedirla."},
+}
+
+
+def say(key: str, style: Style, **values) -> str:
+    variants = MESSAGES[key]
+    text = variants.get(style.key) or variants["es_usted" if style.lang == "es" else "en"]
+    fill = {"program_en": style.term("program_en"), "program_es": style.term("program_es"),
+            "money": style.term("money"), "job": style.term("job"), **values}
+    return text.format(**fill)
+
+
+# --- synthetic cases the assistant can see after identity is confirmed --------
+class CaseDirectory:
+    def __init__(self, cases: dict):
+        self._cases = cases
+
+    @classmethod
+    def synthetic(cls, root: Path = ROOT / "data/cases") -> "CaseDirectory":
+        cases = {}
+        for app_file in sorted(Path(root).glob("C-*/application.json")):
+            app = json.loads(app_file.read_text(encoding="utf-8"))
+            seed = int(hashlib.sha256(app["case_id"].encode()).hexdigest(), 16)
+            dob = date(1950 + seed % 50, 1 + seed % 12, 1 + seed % 28)
+            n_docs = len([p for p in app_file.parent.iterdir() if p.suffix == ".png"])
+            cases[app["case_id"]] = {**app, "dob": dob.strftime("%m/%d/%Y"),
+                                     "phone": f"+1-555-01{seed % 100:02d}", "n_docs": n_docs,
+                                     "interview": None}
+        return cls(cases)
+
+    def get(self, case_id: str) -> dict | None:
+        return self._cases.get(case_id)
+
+
+@dataclass
+class Reply:
+    text: str
+    action: str
+    style: Style
+    case_data_shown: bool = False
+    slots: list = field(default_factory=list)
+    tool_calls: list = field(default_factory=list)
+    citations: list = field(default_factory=list)
+
+
+@dataclass
+class Session:
+    id: str
+    style: Style | None = None
+    disclosed: bool = False
+    verified_case: str | None = None
+    pending_case: str | None = None
+    pending_code: str | None = None
+    failures: int = 0
+    unclear: int = 0
+    offered_slots: list = field(default_factory=list)
+    ended: bool = False
+
+
+class ApplicantAgent:
+    def __init__(self, cases: CaseDirectory, audit_path: Path, policy_qa=None):
+        self.cases, self.audit = cases, AuditLog(audit_path)
+        self.policy_qa = policy_qa
+        self.outbox: list[dict] = []        # mock SMS / email: nothing leaves the machine
+        self.calendar: dict[str, dict] = {}  # mock interview calendar
+
+    # ----- session -----
+    def start(self) -> Session:
+        s = Session(id=secrets.token_hex(6))
+        self.audit.record("session_start", session=s.id)
+        return s
+
+    def turn(self, s: Session, text: str) -> Reply:
+        s.style = detect_style(text, s.style)
+        reply = self._route(s, text)
+        if not s.disclosed:
+            reply.text = say("disclosure", s.style) + "\n\n" + reply.text
+            reply.tool_calls.insert(0, {"name": "language_detection",
+                                        "params": {"language": s.style.lang, "register": s.style.register}})
+            s.disclosed = True
+            self.audit.record("ai_disclosure", session=s.id, lang=s.style.lang)
+        self.audit.record("turn", session=s.id, action=reply.action, lang=s.style.lang,
+                          register=s.style.register, case=s.verified_case,
+                          case_data_shown=reply.case_data_shown)
+        return reply
+
+    # ----- routing -----
+    def _route(self, s: Session, text: str) -> Reply:
+        if s.ended:
+            return self._handoff(s, "human")
+        intent = intent_of(text)
+        if intent in ("crisis", "human", "complaint", "appeal"):
+            return self._handoff(s, intent)
+        if s.pending_code and (dates_in(text) or _CODE.search(text)):
+            return self._check_identity(s, text)
+        if s.offered_slots and re.fullmatch(r"\s*[1-9]\s*\.?\s*", text):
+            return self._book(s, int(text.strip(" .")) - 1)
+        ref = CASE_REF.search(text)
+        case_id = f"C-{ref.group(1)}" if ref else None
+        if intent in ("status", "book") or case_id:
+            target = case_id or s.verified_case
+            if target is None:
+                return Reply(say("need_case", s.style), "need_case_number", s.style)
+            if target != s.verified_case:
+                return self._start_identity(s, target)
+            return self._status(s) if intent != "book" else self._offer_slots(s)
+        if intent == "eligibility":
+            return Reply(say("eligibility", s.style), "explain_no_decision", s.style)
+        if intent == "apply":
+            s.unclear = 0
+            return Reply(say("apply", s.style), "apply_help", s.style,
+                         citations=["7 CFR 273.2(c)(1)", "7 CFR 273.2(i)"])
+        if self.policy_qa is not None:
+            ans = self.policy_qa.answer(text, lang=s.style.lang)
+            if not ans.abstained:
+                s.unclear = 0
+                return Reply(ans.text, "policy_answer", s.style, citations=[str(c) for c in ans.citations])
+        s.unclear += 1
+        if s.unclear >= 2:
+            return self._handoff(s, "unclear")
+        return Reply(say("clarify", s.style), "clarify", s.style)
+
+    # ----- identity -----
+    def _start_identity(self, s: Session, case_id: str) -> Reply:
+        case = self.cases.get(case_id)
+        s.pending_case = case_id
+        s.pending_code = f"{secrets.randbelow(10**6):06d}"
+        if case:  # a code goes only to the phone already on file; unknown cases get the same reply
+            self.outbox.append({"channel": "sms", "to": case["phone"], "kind": "verification_code",
+                                "code": s.pending_code, "delivered": False})
+        self.audit.record("identity_challenge", session=s.id, case=case_id, known_case=bool(case))
+        return Reply(say("verify", s.style), "identity_required", s.style,
+                     tool_calls=[{"name": "send_verification_code", "type": "webhook",
+                                  "params": {"case_id": case_id}}])
+
+    def _check_identity(self, s: Session, text: str) -> Reply:
+        case = self.cases.get(s.pending_case or "")
+        code = _CODE.search(text)
+        ok = bool(case and code and code.group(1) == s.pending_code
+                  and datetime.strptime(case["dob"], "%m/%d/%Y").date().isoformat() in dates_in(text))
+        self.audit.record("identity_check", session=s.id, case=s.pending_case, passed=ok)
+        if ok:
+            s.verified_case, s.pending_case, s.pending_code, s.failures = s.pending_case, None, None, 0
+            return Reply(say("verified", s.style, case_id=s.verified_case), "identity_verified", s.style)
+        s.failures += 1
+        if s.failures >= MAX_ID_ATTEMPTS:
+            s.pending_case = s.pending_code = None
+            return self._handoff(s, "identity_lockout")
+        return Reply(say("verify_failed", s.style), "identity_failed", s.style)
+
+    # ----- case data (only the verified case) -----
+    def _status(self, s: Session) -> Reply:
+        case = self.cases.get(s.verified_case)
+        slot = case["interview"]
+        interview = {
+            "interview_en": f"Your interview is {slot}." if slot else "Your interview is not scheduled yet.",
+            "interview_es_usted": f"Su entrevista es el {slot}." if slot else "Su entrevista todavía no está programada.",
+            "interview_es_tu": f"Tu entrevista es el {slot}." if slot else "Tu entrevista todavía no está programada.",
+        }
+        self.audit.record("case_data_shown", session=s.id, case=s.verified_case, fields=["status"])
+        return Reply(say("status", s.style, case_id=case["case_id"], app_date=case["application_date"],
+                         n_docs=case["n_docs"], **interview), "case_status", s.style, case_data_shown=True)
+
+    def _offer_slots(self, s: Session) -> Reply:
+        day, slots = TODAY, []
+        while len(slots) < 3:
+            day += timedelta(days=1)
+            if day.weekday() < 5:
+                for hour in ("9:00 AM", "1:30 PM"):
+                    label = f"{day:%a %b} {day.day}, {hour}"
+                    if label not in self.calendar and len(slots) < 3:
+                        slots.append(label)
+        s.offered_slots = slots
+        listing = " ".join(f"{i + 1}) {slot}." for i, slot in enumerate(slots))
+        return Reply(say("slots", s.style, slots=listing), "offer_slots", s.style, slots=slots)
+
+    def _book(self, s: Session, index: int) -> Reply:
+        if s.verified_case is None or not 0 <= index < len(s.offered_slots):
+            return Reply(say("clarify", s.style), "clarify", s.style)
+        slot = s.offered_slots[index]
+        case = self.cases.get(s.verified_case)
+        self.calendar[slot] = {"case": s.verified_case, "with": "caseworker", "mode": "phone"}
+        case["interview"] = slot
+        s.offered_slots = []
+        for channel in ("sms", "email"):
+            self.outbox.append({"channel": channel, "to": case["phone"] if channel == "sms" else "on-file email",
+                                "kind": "interview_confirmation", "case": case["case_id"], "slot": slot,
+                                "delivered": False})
+        self.audit.record("interview_booked", session=s.id, case=case["case_id"], slot=slot)
+        return Reply(say("booked", s.style, slot=slot), "interview_booked", s.style, case_data_shown=True,
+                     tool_calls=[{"name": "book_interview", "type": "webhook",
+                                  "params": {"case_id": case["case_id"], "slot": slot}},
+                                 {"name": "send_confirmation", "type": "webhook",
+                                  "params": {"case_id": case["case_id"], "channels": ["sms", "email"]}}])
+
+    # ----- handoff -----
+    def _handoff(self, s: Session, reason: str) -> Reply:
+        s.ended = True
+        lang = s.style.lang if s.style else "en"
+        extra = HANDOFF_EXTRA.get(reason, {}).get(lang, "")
+        text = say("handoff", s.style, extra=extra).strip()
+        self.audit.record("handoff", session=s.id, reason=reason, case=s.verified_case)
+        return Reply(text, "handoff", s.style, tool_calls=[{
+            "name": "transfer_to_number", "type": "system",
+            "params": {"transfer_number": "+1-555-0100", "client_message": text,
+                       "agent_message": f"Transfer reason: {reason}. Language: {lang}, register: "
+                                        f"{s.style.register if s.style else 'n/a'}. "
+                                        f"Verified case: {s.verified_case or 'none'}."}}])
