@@ -200,3 +200,28 @@ def test_spoken_codes_and_dashed_dates_are_understood():
     assert code_in("case C-1002 please") is None               # four digits is a case number, not a code
     assert code_in("call 555 0100 22") is None                  # nine digits is not a six-digit code
     assert dates_in("born on 07-15-1986") == ["1986-07-15"]
+
+
+def test_spanish_caller_hears_interview_times_in_spanish(tmp_path):
+    from bcc.agent.service import slot_label
+    assert slot_label("Tue Dec 8, 9:00 AM", "es") == "martes 8 de diciembre, 9:00 a. m."
+    assert slot_label("Wed Dec 9, 1:30 PM", "en") == "Wed Dec 9, 1:30 PM"
+    agent = _agent(tmp_path)
+    s = agent.start()
+    agent.turn(s, "¿Usted me puede decir el estado de mi caso C-1002?")
+    code, case = agent.outbox[-1]["code"], agent.cases.get("C-1002")
+    assert agent.turn(s, f"El código es {code} y nací el {case['dob']}").action == "identity_verified"
+    reply = agent.turn(s, "Quiero agendar mi entrevista")
+    assert reply.action == "offer_slots"
+    assert " de diciembre" in reply.text or " de enero" in reply.text
+    assert not any(d in reply.text for d in ("Mon ", "Tue ", "Wed ", "Thu ", "Fri ", " AM", " PM"))
+    reply = agent.turn(s, "la primera")
+    assert reply.action == "interview_booked" and "a. m." in reply.text
+    assert agent.calendar and all(k[:3] in ("Mon", "Tue", "Wed", "Thu", "Fri") for k in agent.calendar)  # record stays canonical
+
+
+def test_language_stays_spanish_on_short_follow_ups_unless_clearly_switched():
+    first = detect_style("¿Usted me puede ayudar con mi caso?")
+    for short in ("Quiero agendar mi entrevista", "la primera", "sí", "1"):
+        assert detect_style(short, prior=first).lang == "es", short
+    assert detect_style("Can you tell me in English what I need to bring?", prior=first).lang == "en"

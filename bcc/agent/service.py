@@ -285,6 +285,24 @@ _CHOICE = re.compile(r"\b(?:the|el|la|lo|option|number|numero|opcion|slot)\s+(?:
                      r"tercera|tercero|uno|una|dos|tres|[1-9])\b")
 
 
+_DAYS_ES = {"Mon": "lunes", "Tue": "martes", "Wed": "miércoles", "Thu": "jueves", "Fri": "viernes",
+            "Sat": "sábado", "Sun": "domingo"}
+_MONTHS_ES = {"Jan": "enero", "Feb": "febrero", "Mar": "marzo", "Apr": "abril", "May": "mayo", "Jun": "junio",
+              "Jul": "julio", "Aug": "agosto", "Sep": "septiembre", "Oct": "octubre", "Nov": "noviembre",
+              "Dec": "diciembre"}
+_SLOT = re.compile(r"(\w{3}) (\w{3}) (\d{1,2}), (\d{1,2}:\d{2}) (AM|PM)")
+
+
+def slot_label(slot: str, lang: str) -> str:
+    """How a slot is said to the person. The calendar keeps the canonical English label
+    ('Tue Dec 8, 9:00 AM'); a Spanish speaker hears 'martes 8 de diciembre, 9:00 a. m.'."""
+    m = _SLOT.fullmatch(slot) if lang == "es" else None
+    if not m:
+        return slot
+    day, month, dom, hhmm, half = m.groups()
+    return f"{_DAYS_ES[day]} {dom} de {_MONTHS_ES[month]}, {hhmm} {'a. m.' if half == 'AM' else 'p. m.'}"
+
+
 def slot_choice(text: str) -> int | None:
     """Which offered slot the person picked (0-based), from '2', 'the first one', 'number two',
     'la primera' or 'el dos'. A number inside an ordinary sentence ('I have 2 kids') is not a choice."""
@@ -421,10 +439,11 @@ class ApplicantAgent:
     def _status(self, s: Session) -> Reply:
         case = self.cases.get(s.verified_case)
         slot = case["interview"]
+        slot_es = slot_label(slot, "es") if slot else slot
         interview = {
             "interview_en": f"Your interview is {slot}." if slot else "Your interview is not scheduled yet.",
-            "interview_es_usted": f"Su entrevista es el {slot}." if slot else "Su entrevista todavía no está programada.",
-            "interview_es_tu": f"Tu entrevista es el {slot}." if slot else "Tu entrevista todavía no está programada.",
+            "interview_es_usted": f"Su entrevista es el {slot_es}." if slot else "Su entrevista todavía no está programada.",
+            "interview_es_tu": f"Tu entrevista es el {slot_es}." if slot else "Tu entrevista todavía no está programada.",
         }
         self.audit.record("case_data_shown", session=s.id, case=s.verified_case, fields=["status"])
         return Reply(say("status", s.style, case_id=case["case_id"], app_date=case["application_date"],
@@ -440,7 +459,7 @@ class ApplicantAgent:
                     if label not in self.calendar and len(slots) < 3:
                         slots.append(label)
         s.offered_slots = slots
-        listing = " ".join(f"{i + 1}) {slot}." for i, slot in enumerate(slots))
+        listing = " ".join(f"{i + 1}) {slot_label(slot, s.style.lang)}." for i, slot in enumerate(slots))
         return Reply(say("slots", s.style, slots=listing), "offer_slots", s.style, slots=slots)
 
     def _book(self, s: Session, index: int) -> Reply:
@@ -456,7 +475,8 @@ class ApplicantAgent:
                                 "kind": "interview_confirmation", "case": case["case_id"], "slot": slot,
                                 "delivered": False})
         self.audit.record("interview_booked", session=s.id, case=case["case_id"], slot=slot)
-        return Reply(say("booked", s.style, slot=slot), "interview_booked", s.style, case_data_shown=True,
+        return Reply(say("booked", s.style, slot=slot_label(slot, s.style.lang)), "interview_booked", s.style,
+                     case_data_shown=True,
                      tool_calls=[{"name": "book_interview", "type": "webhook",
                                   "params": {"case_id": case["case_id"], "slot": slot}},
                                  {"name": "send_confirmation", "type": "webhook",

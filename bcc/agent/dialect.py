@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from ..lang import detect_language, fold
+from ..lang import detect_language, english_evidence, fold
 
 _VOSEO_VERBS = re.compile(r"\b(podés|tenés|querés|sabés|sos|necesitás|vivís|decís|pagás|trabajás|cobrás|"
                           r"estás|ayudás|mirá|fijate|decime|contame)\b", re.I)
@@ -63,6 +63,10 @@ def _words(text: str) -> set:
 
 def detect_style(text: str, prior: Style | None = None) -> Style:
     lang = detect_language(text)
+    # Short replies ("la primera", "sí", "1") carry too few words to detect a language. Once a
+    # conversation is in Spanish it stays Spanish unless the person clearly switches to English.
+    if prior and prior.lang == "es" and lang == "en" and english_evidence(text) < 2:
+        lang = "es"
     words = _words(text)
     folded = fold(text)
     region = None

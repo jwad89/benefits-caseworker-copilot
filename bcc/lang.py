@@ -123,6 +123,11 @@ def detect_language(text: str) -> str:
     return "es" if es >= 2 and es > en and es / len(words) >= 0.2 else "en"
 
 
+def english_evidence(text: str) -> int:
+    """How many plainly English function words the text uses (0 for 'la primera' or 'si')."""
+    return sum(w in _EN_MARKERS for w in re.findall(r"[a-z]+", text.lower()))
+
+
 def translate_query(text: str) -> str:
     """Map Spanish words to English terms; unknown words are kept (numbers, names)."""
     folded = fold(text)
