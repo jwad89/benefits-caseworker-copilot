@@ -5,12 +5,17 @@ or vos and the regional word for money, job, bus). This module makes the
 *sound* match too: each detected region maps to a speech profile, a TTS model,
 a voice and a plain-language accent instruction.
 
-The model was chosen by eval/voice_bakeoff.py: each candidate read sentences
-with no regional words, and blind audio judges named the accent. Only
-gemini-3.8-flash-tts with these instructions had its intended accents named
-above chance (by a Google judge; independent judges mostly heard "neutral").
-So the accent match is a measured signal, not a proven fact: see
-reports/voice_bakeoff.json and docs/RESULTS.md.
+Two stacks, chosen with --stack (default: elevenlabs, owner direction 2026-12-07):
+- elevenlabs: ElevenLabs speech (eleven-v4 family) and Scribe v2 transcription, both
+  through OpenRouter. OpenRouter exposes ElevenLabs' 21 preset voices and no
+  'instructions' field; ElevenLabs' docs say the accent comes from the voice. So
+  the reply *text* still mirrors the caller's region, but the voice cannot be
+  told to sound Rioplatense or Cairene (VoiceProfile.accent_steered is False).
+- gemini-whisper: gemini-3.8-flash-tts steered by a written accent instruction,
+  and Whisper large v3. In eval/voice_bakeoff.py only this set-up had its
+  intended accents named above chance, by one judge from the same vendor.
+eval/voice_stack_compare.py measures the two against each other: see
+reports/voice_stack_compare.json and docs/RESULTS.md.
 
 All audio here is synthetic speech generated from synthetic test text.
 """
@@ -61,14 +66,37 @@ class VoiceProfile:
     voice: str
     instructions: str | None
     fmt: str = "wav"
+    accent_steered: bool = True
+
+
+@dataclass(frozen=True)
+class Stack:
+    """One speech set-up: who speaks the agent's replies, who transcribes the caller."""
+    name: str
+    tts_model: str
+    stt_model: str
+    agent_voice: str
+    agent_voice_ar: str      # male: the Arabic replies call the assistant مساعد (masculine)
+    caller_voice: str        # synthetic callers, for the demo and the eval only
+    caller_voice_f: str
+    fmt: str
+    steered: bool            # True: the TTS takes a written accent/tone instruction
 
 
 # Chosen on the dev sentence of eval/voice_bakeoff.py (reports/voice_bakeoff.json).
 TTS_MODEL = "google/gemini-3.8-flash-tts"
 TTS_VOICE = "Kore"
-# Arabic uses a male voice: the Arabic replies call the assistant مساعد (masculine), and a female
-# voice saying a masculine self-reference sounds wrong to an Arabic speaker.
 TTS_VOICE_AR = "Charon"
+
+STACKS = {
+    "elevenlabs": Stack("elevenlabs", "elevenlabs/eleven-v4", "elevenlabs/scribe-v2",
+                        agent_voice="sarah", agent_voice_ar="george", caller_voice="liam",
+                        caller_voice_f="jessica", fmt="mp3", steered=False),
+    "gemini-whisper": Stack("gemini-whisper", TTS_MODEL, "openai/whisper-large-v3",
+                            agent_voice=TTS_VOICE, agent_voice_ar=TTS_VOICE_AR, caller_voice="Puck",
+                            caller_voice_f="Aoede", fmt="wav", steered=True),
+}
+DEFAULT_STACK = "elevenlabs"
 
 
 # A public-benefits agent must say the approved text and nothing else. Without this line the
@@ -84,14 +112,34 @@ def instructions_for(region: str, register: str) -> str:
     return f"Speak Spanish as {ACCENTS[region]}. {TONE.get(register, TONE['usted'])} {EXACT}"
 
 
-def profile_for(style: Style, model: str = TTS_MODEL, voice: str = TTS_VOICE) -> VoiceProfile:
-    if style.lang == "en":
-        return VoiceProfile("en", model, voice, instructions_for("en", "neutral"))
-    if style.lang == "ar":
-        return VoiceProfile("egypt", model, TTS_VOICE_AR if voice == TTS_VOICE else voice,
-                            instructions_for("egypt", style.register))
-    region = style.region if style.region in ACCENTS else "neutral"
-    return VoiceProfile(region, model, voice, instructions_for(region, style.register))
+def _region(style: Style) -> str:
+    if style.lang in ("en", "ar"):
+        return {"en": "en", "ar": "egypt"}[style.lang]
+    return style.region if style.region in ACCENTS else "neutral"
+
+
+def profile_for(style: Style, stack: str | Stack = DEFAULT_STACK, model: str | None = None) -> VoiceProfile:
+    """How to speak a reply to this caller. `model` swaps the TTS model within the stack (eval use)."""
+    st = STACKS[stack] if isinstance(stack, str) else stack
+    region = _region(style)
+    voice = st.agent_voice_ar if region == "egypt" else st.agent_voice
+    instr = instructions_for(region, "neutral" if region == "en" else style.register) if st.steered else None
+    return VoiceProfile(region, model or st.tts_model, voice, instr, st.fmt, accent_steered=st.steered)
+
+
+def caller_instructions(region: str) -> str:
+    if region == "en":
+        return "Speak in clear American English, like someone calling a benefits office."
+    if region == "egypt":
+        return (ACCENT_EGYPT.replace("a native speaker", "a woman") +
+                " Sound like a caller asking a benefits office for help. Read the text exactly as written.")
+    return f"Speak Spanish as {ACCENTS[region]}. Sound like a caller asking a benefits office for help."
+
+
+def caller_speech_args(stack: Stack, region: str, lang: str, female: bool = False) -> dict:
+    """Keyword arguments for client.speech() for a synthetic caller in this stack."""
+    return {"voice": stack.caller_voice_f if female else stack.caller_voice, "fmt": stack.fmt,
+            "instructions": caller_instructions(region) if stack.steered else None}
 
 
 def speak(client: OpenRouterClient, text: str, profile: VoiceProfile) -> bytes:

@@ -5,9 +5,10 @@ from eval.voice_bakeoff import parse_label, verdict, wer
 
 
 def test_profile_follows_detected_region_and_register():
-    p = profile_for(detect_style("Che, ¿cómo hago para pedir la ayuda si me quedé sin laburo?"))
+    p = profile_for(detect_style("Che, ¿cómo hago para pedir la ayuda si me quedé sin laburo?"), stack="gemini-whisper")
     assert p.region == "rioplatense" and "Buenos Aires" in p.instructions and "informally" in p.instructions
-    p = profile_for(detect_style("Buenas tardes, ¿usted me podría decir cómo solicito los beneficios?"))
+    p = profile_for(detect_style("Buenas tardes, ¿usted me podría decir cómo solicito los beneficios?"),
+                    stack="gemini-whisper")
     assert p.region == "neutral" and "respectfully" in p.instructions
     assert profile_for(detect_style("How do I apply for SNAP?")).region == "en"
 
@@ -58,7 +59,7 @@ def test_demo_caller_says_birth_dates_the_way_people_do():
 def test_arabic_callers_get_an_egyptian_voice_profile():
     from bcc.voice import TTS_VOICE_AR
     for text in ("أنا عايز أقدم إزاي؟", "أريد التقديم على برنامج المساعدة الغذائية"):
-        p = profile_for(detect_style(text))
+        p = profile_for(detect_style(text), stack="gemini-whisper")
         assert p.region == "egypt" and "Cairo" in p.instructions and "Egyptian Arabic" in p.instructions
         assert p.voice == TTS_VOICE_AR      # a male voice: the agent calls itself مساعد (masculine)
         assert "exactly as written" in p.instructions
@@ -90,3 +91,30 @@ def test_demo_has_egyptian_calls_and_renders_arabic_right_to_left():
     page = render({"tts_model": "m", "stt_model": "s", "exact_transcripts": 1, "turns": 1,
                    "conversations": [{"id": "eg", "title": "t", "lang": "ar", "turns": [turn]}]})
     assert "<div class='reply' lang='ar' dir='rtl'>أهلاً بحضرتك</div>" in page
+
+
+def test_elevenlabs_is_the_default_stack_and_gemini_whisper_stays_selectable():
+    from bcc.voice import DEFAULT_STACK, STACKS
+    assert DEFAULT_STACK == "elevenlabs"
+    el, gw = STACKS["elevenlabs"], STACKS["gemini-whisper"]
+    assert el.tts_model.startswith("elevenlabs/") and el.stt_model == "elevenlabs/scribe-v2" and el.fmt == "mp3"
+    assert gw.tts_model == "google/gemini-3.8-flash-tts" and gw.stt_model == "openai/whisper-large-v3"
+
+
+def test_elevenlabs_profile_sends_no_instructions_and_keeps_a_male_arabic_voice():
+    # OpenRouter's ElevenLabs speech models take no 'instructions' field; the accent comes from the voice.
+    from bcc.voice import STACKS
+    p = profile_for(detect_style("Che, ¿vos me podés ayudar? No tengo laburo"))
+    assert p.model == STACKS["elevenlabs"].tts_model and p.instructions is None and p.fmt == "mp3"
+    assert p.region == "rioplatense" and not p.accent_steered      # text mirrors; the voice cannot
+    ar = profile_for(detect_style("أنا عايز أقدم إزاي؟"))
+    assert ar.voice == STACKS["elevenlabs"].agent_voice_ar == "george"   # male: the agent says مساعد
+    assert profile_for(detect_style("hola"), stack="gemini-whisper").accent_steered
+
+
+def test_caller_speech_args_follow_the_stack():
+    from bcc.voice import STACKS, caller_speech_args
+    g = caller_speech_args(STACKS["gemini-whisper"], "mexico", "es", female=False)
+    assert g["voice"] == "Puck" and "Mexico City" in g["instructions"] and g["fmt"] == "wav"
+    e = caller_speech_args(STACKS["elevenlabs"], "egypt", "ar", female=True)
+    assert e == {"voice": STACKS["elevenlabs"].caller_voice_f, "fmt": "mp3", "instructions": None}

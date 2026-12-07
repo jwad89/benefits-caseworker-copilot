@@ -2,6 +2,7 @@
 
     python -m bcc.voice_demo            # needs OPENROUTER_API_KEY; writes docs/demo/
     python -m bcc.voice_demo --only eg eg2   # re-record only these calls, keep the rest
+    python -m bcc.voice_demo --stack gemini-whisper   # the earlier Gemini + Whisper set-up
 
 Every step is real except the caller: the caller's lines are synthetic speech
 (a TTS voice told to use that region's accent) reading scripted synthetic text.
@@ -24,11 +25,9 @@ from .agent.adapter import MockElevenLabsAdapter
 from .agent.dialect import Style
 from .agent.service import ROOT, ApplicantAgent, CaseDirectory
 from .openrouter import OpenRouterClient
-from .voice import ACCENT_EGYPT, ACCENTS, TTS_MODEL, profile_for, speak, wer
+from .voice import DEFAULT_STACK, STACKS, caller_instructions, caller_speech_args, profile_for, speak, wer
 
 OUT = ROOT / "docs/demo"
-STT_MODEL = "openai/whisper-large-v3"
-CALLER_VOICE = "Puck"
 CITATION = re.compile(r"\s*\((?:7 CFR|VA SNAP)(?:[^()]|\([^()]*\))*\)")   # allows '273.2(e)(3)' inside
 DAYS = {"Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday", "Fri": "Friday"}
 MONTHS = {"Jan": "January", "Feb": "February", "Mar": "March", "Apr": "April", "Jun": "June", "Jul": "July",
@@ -55,11 +54,11 @@ SCRIPTS = [
                                                "Quiero hablar con una persona."]},
     # The caller is a woman (feminine عايزة); the assistant's voice is male because it calls itself مساعد.
     {"id": "eg", "title": "Egyptian Arabic: identity check and booking, with the time said the Egyptian way",
-     "caller_region": "egypt", "lang": "ar", "case": "C-1004", "caller_voice": "Aoede",
+     "caller_region": "egypt", "lang": "ar", "case": "C-1004", "caller_female": True,
      "lines": ["مساء الخير، لو سمحت عايزة أعرف أخبار القضية بتاعتي C-1004", "CODE",
                "عايزة أحجز ميعاد المقابلة", "الأول لو سمحت"]},
     {"id": "eg2", "title": "Egyptian Arabic: no work and not enough money, so the answer explains expedited service",
-     "caller_region": "egypt", "lang": "ar", "caller_voice": "Aoede",
+     "caller_region": "egypt", "lang": "ar", "caller_female": True,
      "lines": ["عايزة أقدم على سناب. مفيش شغلانة والفلوس مش مكفية خالص."]},
 ]
 
@@ -95,21 +94,16 @@ def english_date(mdy: str) -> str:
     return f"{calendar.month_name[m]} {d}, {y}"
 
 
-def caller_instructions(region: str) -> str:
-    if region == "en":
-        return "Speak in clear American English, like someone calling a benefits office."
-    if region == "egypt":
-        return (ACCENT_EGYPT.replace("a native speaker", "a woman") +
-                " Sound like a caller asking a benefits office for help. Read the text exactly as written.")
-    return f"Speak Spanish as {ACCENTS[region]}. Sound like a caller asking a benefits office for help."
+__all__ = ["caller_instructions", "run", "render", "spoken"]
 
 
 def to_mp3(wav: bytes, path: Path) -> None:
+    """Mono 64 kbit/s MP3 for the page. Takes WAV (Gemini) or MP3 (ElevenLabs); ffmpeg reads either."""
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         path.with_suffix(".wav").write_bytes(wav)
         return
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+    with tempfile.NamedTemporaryFile(suffix=".wav" if wav[:4] == b"RIFF" else ".mp3", delete=False) as f:
         f.write(wav)
     try:
         subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", f.name, "-ac", "1", "-b:a", "64k", str(path)],
@@ -118,14 +112,17 @@ def to_mp3(wav: bytes, path: Path) -> None:
         Path(f.name).unlink(missing_ok=True)
 
 
-def run(client: OpenRouterClient, out: Path = OUT, only: list[str] | None = None) -> dict:
+def run(client: OpenRouterClient, out: Path = OUT, only: list[str] | None = None,
+        stack: str = DEFAULT_STACK) -> dict:
+    st = STACKS[stack]
     audio_dir = out / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     cases = ROOT / "data/cases"
     if not any(cases.glob("C-*/application.json")):
         from .docs.synth import make_corpus
         make_corpus(cases)
-    record = {"tts_model": TTS_MODEL, "stt_model": STT_MODEL, "conversations": []}
+    record = {"stack": st.name, "tts_model": st.tts_model, "stt_model": st.stt_model,
+              "accent_steered": st.steered, "conversations": []}
     kept = {}
     if only:   # keep the recorded calls that are not being re-recorded
         old = json.loads((out / "transcript.json").read_text(encoding="utf-8"))
@@ -158,16 +155,16 @@ def run(client: OpenRouterClient, out: Path = OUT, only: list[str] | None = None
                     line = {"en": f"The code is {code}, and I was born on {english_date(case['dob'])}.",
                             "ar": f"الكود {code}، وتاريخ ميلادي {arabic_date(case['dob'])}."}.get(
                         lang, f"El código es {code} y nací el {spanish_date(case['dob'])}.")
-                caller_wav, _ = client.speech(TTS_MODEL, line, voice=script.get("caller_voice", CALLER_VOICE), fmt="wav",
-                                              instructions=caller_instructions(script["caller_region"]))
-                heard = client.transcribe(STT_MODEL, caller_wav, fmt="wav", language=lang)
+                caller_wav, _ = client.speech(st.tts_model, line, **caller_speech_args(
+                    st, script["caller_region"], lang, female=script.get("caller_female", False)))
+                heard = client.transcribe(st.stt_model, caller_wav, fmt=st.fmt, language=lang)
                 result = adapter.user_message(conv, heard)
                 style = adapter.sessions[conv].style or Style("en", "neutral", None, {})
-                profile = profile_for(style)
+                profile = profile_for(style, st)
                 reply = result["agent_response"]
                 reply_wav = speak(client, spoken(reply), profile)
                 # Fidelity: does the voice say exactly the reply text? Speech models can add or drop words.
-                reply_heard = client.transcribe(STT_MODEL, reply_wav, fmt="wav", language=style.lang)
+                reply_heard = client.transcribe(st.stt_model, reply_wav, fmt=st.fmt, language=style.lang)
                 stem = f"{script['id']}_{n}"
                 to_mp3(caller_wav, audio_dir / f"{stem}_caller.mp3")
                 to_mp3(reply_wav, audio_dir / f"{stem}_agent.mp3")
@@ -221,10 +218,11 @@ def render(record: dict) -> str:
              "<title>Benefits caseworker copilot: spoken demo</title><style>", CSS, "</style></head><body><main>",
              "<h1>Hear it answer in the caller's own Spanish or Egyptian Arabic</h1>",
              "<p class='lede'>Each caller line below was spoken, transcribed by speech-to-text, and answered by "
-             "the assistant from what it heard. The reply is spoken with a voice set to the caller's region and "
-             "uses the caller's own words (tú, usted or vos; <em>chamba</em>, <em>laburo</em>; in Egyptian "
-             "Arabic, the polite <span lang='ar'>حضرتك</span>). "
-             "Everything is synthetic: no real people, voices or case data.</p>"]
+             "the assistant from what it heard. The reply uses the caller's own words (tú, usted or vos; "
+             "<em>chamba</em>, <em>laburo</em>; in Egyptian Arabic, the polite <span lang='ar'>حضرتك</span>)"
+             + (", and the voice is told to use the caller's regional accent. " if record.get("accent_steered", True)
+                else ". The voice is a preset ElevenLabs voice: its accent is not set per region. ")
+             + "Everything is synthetic: no real people, voices or case data.</p>"]
     for conv in record["conversations"]:
         parts.append(f"<h2>{e(conv['title'])}</h2>")
         # Arabic text runs right to left; the page chrome (labels, tags) stays left to right.
@@ -246,10 +244,9 @@ def render(record: dict) -> str:
     parts.append(
         f"<p class='note'>Speech: {e(record['tts_model'])}. Speech-to-text: {e(record['stt_model'])}. "
         f"Speech-to-text matched the script word for word on {record['exact_transcripts']} of {record['turns']} "
-        "caller lines. The accent match is a measured signal, not a proven fact: in a blind test, one audio model "
-        "named the intended accent for most clips, while independent judges mostly heard a neutral accent "
-        "(see reports/voice_bakeoff.json). For Egyptian Arabic see reports/voice_bakeoff_ar.json; no native "
-        "Egyptian speaker has listened yet. Rule citations are shown in the text and left out of the speech.</p>")
+        "caller lines. How this set-up compares with Gemini speech and Whisper is measured in "
+        "reports/voice_stack_compare.json. No native Spanish or Egyptian Arabic speaker has listened yet. "
+        "Rule citations are shown in the text and left out of the speech.</p>")
     parts.append("</main></body></html>")
     return "".join(parts)
 
@@ -274,6 +271,9 @@ if __name__ == "__main__":
         sys.exit("Set OPENROUTER_API_KEY to generate the spoken demo; docs/demo/ already has a recorded copy.")
     before = c.account_usage()
     only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None
-    rec = run(c, only=only)
+    stack = sys.argv[sys.argv.index("--stack") + 1] if "--stack" in sys.argv else DEFAULT_STACK
+    if only:
+        only = [x for x in only if not x.startswith("--") and x not in STACKS]
+    rec = run(c, only=only, stack=stack)
     print(f"wrote {OUT}; {rec['exact_transcripts']}/{rec['turns']} exact transcripts; "
           f"spent ${c.account_usage() - before:.4f}")

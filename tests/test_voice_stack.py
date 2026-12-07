@@ -1,0 +1,40 @@
+"""The voice-stack comparison's corpus and scoring rules (no network)."""
+import tempfile
+
+from eval.voice_stack_compare import decide, holdout_scripts, pct, referee_wer, run_agent, same_outcome
+
+
+def test_corpus_is_the_frozen_holdout_in_three_languages():
+    scripts = holdout_scripts()
+    langs = {s["lang"] for s in scripts}
+    assert langs == {"en", "es", "ar"}
+    assert len(scripts) == 12 + 6 + 6 + 3 + 6 + 3
+    assert not any(s["female"] for s in scripts if s["lang"] != "ar")   # held-out Arabic callers are all masculine
+    assert all(s["id"].split("_")[0] in ("dialect", "identity", "handoff") for s in scripts)
+
+
+def test_typed_runs_are_deterministic_so_agreement_means_something():
+    # The verification code is random, but it is never read aloud in a reply.
+    for s in holdout_scripts():
+        with tempfile.TemporaryDirectory() as tmp:
+            a, _ = run_agent(s["lines"], tmp)
+            b, _ = run_agent(s["lines"], tmp)
+        assert a == b, s["id"]
+
+
+def test_referee_wer_counts_a_word_wrong_only_when_both_referees_miss_it():
+    ref = "la entrevista es el martes"
+    assert referee_wer(ref, {"a": "la entrevista es el martes", "b": "la entrevista es martes"}) == 0.0
+    assert referee_wer(ref, {"a": "la entrevista martes", "b": "la entrevista es martes"}) == 0.2
+    assert referee_wer(ref, {"a": None, "b": None}) is None
+
+
+def test_decide_prefers_lower_worst_error_then_latency():
+    s = lambda w, lat: {"reply_wer_max": {"en": 0.0, "es": w, "ar": w}, "latency_s": {"p50": lat}}
+    assert decide({"eleven-v4": s(0.05, 3.0), "eleven-v4-turbo": s(0.12, 1.0), "gemini": s(0.0, 9)}) == "eleven-v4"
+    assert decide({"eleven-v4": s(0.05, 3.0), "eleven-v4-turbo": s(0.06, 1.0)}) == "eleven-v4-turbo"
+
+
+def test_helpers():
+    assert same_outcome([("a", "x")], [("a", "x")]) and not same_outcome([("a", "x")], [("a", "y")])
+    assert pct([1, 2, 3, 4, 5], 0.5) == 3 and pct([], 0.5) is None
