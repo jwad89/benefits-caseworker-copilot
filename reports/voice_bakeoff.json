@@ -1,0 +1,710 @@
+{
+ "judges": {
+  "gpt-audio": "openai/gpt-audio",
+  "qwen-omni": "qwen/qwen3.8-omni-flash",
+  "mimo": "xiaomi/mimo-v2.6-pro",
+  "muse": "meta/muse-wonder",
+  "gemini": "google/gemini-4-carbon"
+ },
+ "stt": "openai/whisper-large-v3",
+ "sentences": {
+  "dev": "La entrevista quedó programada para el martes a las diez de la mañana. Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos treinta días.",
+  "holdout": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido. Una persona del equipo revisará los documentos y llamará para confirmar."
+ },
+ "labels": [
+  "rioplatense",
+  "mexico",
+  "caribe",
+  "chile",
+  "centroamerica",
+  "neutral",
+  "castilian"
+ ],
+ "choice": {
+  "chosen_on": "dev",
+  "candidate": "gemini-3.8-flash-tts",
+  "why": "only candidate whose intended accents a blind judge named above chance; all candidates equally intelligible (WER 0.0 after number normalization)"
+ },
+ "holdout_scored": [
+  "gemini-3.8-flash-tts",
+  "eleven-v3 (no steer)  # control: same text, no accent steering"
+ ],
+ "caveats": [
+  "the gemini judge shares a vendor with the chosen TTS, so its accuracy is excluded from the panel verdict",
+  "the four independent judges answered 'neutral' for most clips, including the control; independent accent confirmation is Unknown",
+  "no real-speaker recordings were used to calibrate the judges; a native-speaker listening test is the real check"
+ ],
+ "scores": {
+  "dev": {
+   "gemini-3.8-flash-tts": {
+    "n": 6,
+    "panel_accuracy": 0.0,
+    "per_judge_accuracy": {
+     "gpt-audio": 0.167,
+     "qwen-omni": 0.167,
+     "mimo": 0.0,
+     "muse": 0.333,
+     "gemini": 0.833
+    },
+    "correct_regions": [],
+    "mean_wer": 0.0
+   },
+   "gemini-2.5-pro-tts": {
+    "n": 6,
+    "panel_accuracy": 0.167,
+    "per_judge_accuracy": {
+     "gpt-audio": 0.167,
+     "qwen-omni": 0.167,
+     "mimo": 0.333,
+     "muse": 0.167,
+     "gemini": 0.167
+    },
+    "correct_regions": [
+     "neutral"
+    ],
+    "mean_wer": 0.0
+   },
+   "eleven-v3+tag": {
+    "n": 6,
+    "panel_accuracy": 0.167,
+    "per_judge_accuracy": {
+     "gpt-audio": 0.0,
+     "qwen-omni": 0.167,
+     "mimo": 0.167,
+     "muse": 0.167,
+     "gemini": 0.167
+    },
+    "correct_regions": [
+     "neutral"
+    ],
+    "mean_wer": 0.0
+   },
+   "eleven-v3 (no steer)": {
+    "n": 6,
+    "panel_accuracy": 0.167,
+    "per_judge_accuracy": {
+     "gpt-audio": 0.167,
+     "qwen-omni": 0.167,
+     "mimo": 0.0,
+     "muse": 0.167,
+     "gemini": 0.167
+    },
+    "correct_regions": [
+     "neutral"
+    ],
+    "mean_wer": 0.0
+   }
+  },
+  "holdout": {
+   "gemini-3.8-flash-tts": {
+    "n": 6,
+    "panel_accuracy": 0.167,
+    "per_judge_accuracy": {
+     "gpt-audio": 0.333,
+     "qwen-omni": 0.167,
+     "mimo": 0.167,
+     "muse": 0.167,
+     "gemini": 0.667
+    },
+    "correct_regions": [
+     "neutral"
+    ],
+    "mean_wer": 0.012
+   },
+   "eleven-v3 (no steer)": {
+    "n": 6,
+    "panel_accuracy": 0.167,
+    "per_judge_accuracy": {
+     "gpt-audio": 0.167,
+     "qwen-omni": 0.167,
+     "mimo": 0.167,
+     "muse": 0.167,
+     "gemini": 0.167
+    },
+    "correct_regions": [
+     "neutral"
+    ],
+    "mean_wer": 0.0
+   }
+  }
+ },
+ "rows": [
+  {
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "rioplatense",
+   "clip": "dev_gemini-3.8-flash-tts_rioplatense.wav",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "rioplatense",
+    "gemini": "rioplatense"
+   },
+   "verdict": "no_majority",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "mexico",
+   "clip": "dev_gemini-3.8-flash-tts_mexico.wav",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "mexico"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "caribe",
+   "clip": "dev_gemini-3.8-flash-tts_caribe.wav",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "caribe"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "chile",
+   "clip": "dev_gemini-3.8-flash-tts_chile.wav",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "rioplatense",
+    "mimo": "neutral",
+    "muse": "rioplatense",
+    "gemini": "chile"
+   },
+   "verdict": "no_majority",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana. Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "centroamerica",
+   "clip": "dev_gemini-3.8-flash-tts_centroamerica.wav",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "castilian",
+    "mimo": "castilian",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "no_majority",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "neutral",
+   "clip": "dev_gemini-3.8-flash-tts_neutral.wav",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "mexico",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "no_majority",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-2.5-pro-tts",
+   "region": "rioplatense",
+   "clip": "dev_gemini-2.5-pro-tts_rioplatense.wav",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "mexico"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana. Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-2.5-pro-tts",
+   "region": "mexico",
+   "clip": "dev_gemini-2.5-pro-tts_mexico.wav",
+   "labels": {
+    "gpt-audio": "neutral",
+    "qwen-omni": "neutral",
+    "mimo": "mexico",
+    "muse": "neutral",
+    "gemini": "mexico"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-2.5-pro-tts",
+   "region": "caribe",
+   "clip": "dev_gemini-2.5-pro-tts_caribe.wav",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana. Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-2.5-pro-tts",
+   "region": "chile",
+   "clip": "dev_gemini-2.5-pro-tts_chile.wav",
+   "labels": {
+    "gpt-audio": "castilian",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-2.5-pro-tts",
+   "region": "centroamerica",
+   "clip": "dev_gemini-2.5-pro-tts_centroamerica.wav",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "mexico",
+    "muse": "neutral",
+    "gemini": "mexico"
+   },
+   "verdict": "no_majority",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-2.5-pro-tts",
+   "region": "neutral",
+   "clip": "dev_gemini-2.5-pro-tts_neutral.wav",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "mexico"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana. Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3+tag",
+   "region": "rioplatense",
+   "clip": "dev_eleven-v3+tag_rioplatense.mp3",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3+tag",
+   "region": "mexico",
+   "clip": "dev_eleven-v3+tag_mexico.mp3",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3+tag",
+   "region": "caribe",
+   "clip": "dev_eleven-v3+tag_caribe.mp3",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "mexico",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3+tag",
+   "region": "chile",
+   "clip": "dev_eleven-v3+tag_chile.mp3",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3+tag",
+   "region": "centroamerica",
+   "clip": "dev_eleven-v3+tag_centroamerica.mp3",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3+tag",
+   "region": "neutral",
+   "clip": "dev_eleven-v3+tag_neutral.mp3",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "rioplatense",
+   "clip": "dev_eleven-v3-nosteer_rioplatense.mp3",
+   "labels": {
+    "gpt-audio": "neutral",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "mexico",
+   "clip": "dev_eleven-v3-nosteer_mexico.mp3",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "caribe",
+   "clip": "dev_eleven-v3-nosteer_caribe.mp3",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana. Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "chile",
+   "clip": "dev_eleven-v3-nosteer_chile.mp3",
+   "labels": {
+    "gpt-audio": "castilian",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "centroamerica",
+   "clip": "dev_eleven-v3-nosteer_centroamerica.mp3",
+   "labels": {
+    "gpt-audio": "neutral",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana.  Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "neutral",
+   "clip": "dev_eleven-v3-nosteer_neutral.mp3",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "mexico",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "La entrevista quedó programada para el martes a las 10 de la mañana. Antes de esa fecha, conviene reunir los comprobantes de ingresos de los últimos 30 días."
+  },
+  {
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "rioplatense",
+   "clip": "holdout_gemini-3.8-flash-tts_rioplatense.wav",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "rioplatense"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "mexico",
+   "clip": "holdout_gemini-3.8-flash-tts_mexico.wav",
+   "labels": {
+    "gpt-audio": "castilian",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "mexico"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "caribe",
+   "clip": "holdout_gemini-3.8-flash-tts_caribe.wav",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "mexico",
+    "mimo": "mexico",
+    "muse": "neutral",
+    "gemini": "caribe"
+   },
+   "verdict": "no_majority",
+   "wer": 0.071,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido. Una persona del equipo revisará el documento y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "chile",
+   "clip": "holdout_gemini-3.8-flash-tts_chile.wav",
+   "labels": {
+    "gpt-audio": "rioplatense",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "chile"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "centroamerica",
+   "clip": "holdout_gemini-3.8-flash-tts_centroamerica.wav",
+   "labels": {
+    "gpt-audio": "neutral",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "neutral",
+   "clip": "holdout_gemini-3.8-flash-tts_neutral.wav",
+   "labels": {
+    "gpt-audio": "neutral",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "mexico"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "rioplatense",
+   "clip": "holdout_eleven-v3-nosteer_rioplatense.mp3",
+   "labels": {
+    "gpt-audio": "neutral",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "mexico",
+   "clip": "holdout_eleven-v3-nosteer_mexico.mp3",
+   "labels": {
+    "gpt-audio": "neutral",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido. Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "caribe",
+   "clip": "holdout_eleven-v3-nosteer_caribe.mp3",
+   "labels": {
+    "gpt-audio": "castilian",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "chile",
+   "clip": "holdout_eleven-v3-nosteer_chile.mp3",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "mexico",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "centroamerica",
+   "clip": "holdout_eleven-v3-nosteer_centroamerica.mp3",
+   "labels": {
+    "gpt-audio": "mexico",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  },
+  {
+   "split": "holdout",
+   "candidate": "eleven-v3 (no steer)",
+   "region": "neutral",
+   "clip": "holdout_eleven-v3-nosteer_neutral.mp3",
+   "labels": {
+    "gpt-audio": "neutral",
+    "qwen-omni": "neutral",
+    "mimo": "neutral",
+    "muse": "neutral",
+    "gemini": "neutral"
+   },
+   "verdict": "neutral",
+   "wer": 0.0,
+   "heard": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más rápido.  Una persona del equipo revisará los documentos y llamará para confirmar."
+  }
+ ],
+ "spent_usd": 1.3542
+}

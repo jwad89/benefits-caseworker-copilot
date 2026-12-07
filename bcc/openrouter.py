@@ -69,6 +69,19 @@ class OpenRouterClient:
             raise OpenRouterError(f"OpenRouter {path} returned HTTP {status}: {detail}")
         return resp_headers, body
 
+    def _get(self, path: str) -> dict:
+        key = self._resolve_key()
+        if not key:
+            raise OpenRouterError("OPENROUTER_API_KEY is not set; this feature needs an OpenRouter key")
+        status, _, body = self._transport("GET", BASE + path, {"Authorization": f"Bearer {key}"}, None)
+        if status != 200:
+            raise OpenRouterError(f"OpenRouter {path.split('?')[0]} returned HTTP {status}")
+        return json.loads(body)
+
+    def account_usage(self) -> float:
+        """Total USD this key's account has used so far (GET /credits). Diff it around a run."""
+        return float(self._get("/credits")["data"]["total_usage"])
+
     def _json(self, path: str, payload: dict) -> dict:
         _, body = self._post(path, payload)
         data = json.loads(body)
@@ -97,7 +110,8 @@ class OpenRouterClient:
         data = self._json("/responses", {"model": model, "input": [{"role": "user", "content": [
             {"type": "input_text", "text": prompt},
             {"type": "input_audio", "input_audio": {"data": base64.b64encode(audio).decode(), "format": fmt}}]}]})
-        parts = [c.get("text", "") for item in data.get("output", []) for c in item.get("content", []) or []]
+        parts = [c.get("text", "") for item in data.get("output", []) if item.get("type") == "message"
+                 for c in item.get("content") or [] if c.get("type") == "output_text"]
         return "".join(parts).strip()
 
     # ----- embeddings, cached -----

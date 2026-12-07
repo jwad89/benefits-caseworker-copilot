@@ -63,3 +63,21 @@ def test_missing_key_is_a_clear_error(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     with pytest.raises(OpenRouterError, match="OPENROUTER_API_KEY"):
         OpenRouterClient().speech("m", "x", voice="v")
+
+
+def test_account_usage_reads_credits_endpoint():
+    t = FakeTransport([(200, {}, json.dumps({"data": {"total_credits": 70, "total_usage": 52.5}}).encode())])
+    c = OpenRouterClient(api_key="k", transport=t)
+    assert c.account_usage() == 52.5
+    assert t.calls[0]["method"] == "GET" and t.calls[0]["url"].endswith("/credits")
+
+
+def test_ask_about_audio_returns_only_the_final_message_not_reasoning():
+    body = {"output": [
+        {"type": "reasoning", "summary": [{"type": "summary_text", "text": "**thinking** chile? mexico?"}],
+         "content": [{"type": "reasoning_text", "text": "hmm chile"}]},
+        {"type": "message", "content": [{"type": "output_text", "text": "rioplatense"}]}],
+        "usage": {"cost": 0.001}}
+    t = FakeTransport([(200, {}, json.dumps(body).encode())])
+    c = OpenRouterClient(api_key="k", transport=t)
+    assert c.ask_about_audio("m", "which accent?", b"x") == "rioplatense"

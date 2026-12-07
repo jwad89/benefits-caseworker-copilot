@@ -1,0 +1,180 @@
+"""Which TTS setup actually sounds like each region? Measured, not assumed.
+
+For every candidate and region, the candidate speaks a sentence with NO regional
+words and no tú/usted/vos verb forms, so the only cue left is the accent. A panel of
+blind audio judges picks the accent from a fixed list. A judge from the same
+vendor as the candidate is left out of that candidate's vote, so no model grades
+its own family. The panel's majority label is the verdict.
+
+Caveat: no recordings of real regional speakers were used to calibrate the
+judges (that would need a licensed download), so how reliable the judges are is
+itself Unknown; agreement between independent judges is the evidence.
+Whisper transcribes every clip; word error rate shows whether it is intelligible.
+
+The DEV sentence chooses the winner; the HOLDOUT sentence is scored after the choice.
+Usage: python -m eval.voice_bakeoff [--out-dir DIR]   (needs OPENROUTER_API_KEY)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from bcc.openrouter import OpenRouterClient
+from bcc.voice import ACCENTS, TONE
+
+ROOT = Path(__file__).resolve().parents[1]
+REGIONS = ["rioplatense", "mexico", "caribe", "chile", "centroamerica", "neutral"]
+LABELS = REGIONS + ["castilian"]
+
+SENTENCES = {
+    "dev": "La entrevista quedó programada para el martes a las diez de la mañana. Antes de esa fecha, "
+           "conviene reunir los comprobantes de ingresos de los últimos treinta días.",
+    "holdout": "Si la familia tiene muy poco dinero este mes, la solicitud puede recibir un trámite más "
+               "rápido. Una persona del equipo revisará los documentos y llamará para confirmar.",
+}
+ELEVEN_TAG = {"rioplatense": "Argentine", "mexico": "Mexican", "caribe": "Puerto Rican", "chile": "Chilean",
+              "centroamerica": "Salvadoran", "neutral": "neutral Latin American"}
+
+CANDIDATES = {
+    "gemini-3.8-flash-tts": {"model": "google/gemini-3.8-flash-tts", "voice": "Kore", "fmt": "wav", "steer": "instructions"},
+    "gemini-2.5-pro-tts": {"model": "google/gemini-2.5-pro-tts", "voice": "Kore", "fmt": "wav", "steer": "instructions"},
+    "eleven-v3+tag": {"model": "elevenlabs/eleven-v3", "voice": "sarah", "fmt": "mp3", "steer": "tag"},
+    "eleven-v3 (no steer)": {"model": "elevenlabs/eleven-v3", "voice": "sarah", "fmt": "mp3", "steer": None},
+}
+JUDGES = {"gpt-audio": "openai/gpt-audio", "qwen-omni": "qwen/qwen3.8-omni-flash",
+          "mimo": "xiaomi/mimo-v2.6-pro", "muse": "meta/muse-wonder", "gemini": "google/gemini-4-carbon"}
+
+
+def vendor(model: str) -> str:
+    return model.split("/")[0]
+PROMPT = ("You will hear one short clip of Spanish speech. Ignore the words; judge only the speaker's "
+          "accent. Which accent is it? Answer with exactly one word from this list: " + ", ".join(LABELS) + ".")
+STT = "openai/whisper-large-v3"
+
+
+NUMBERS = {"10": "diez", "30": "treinta"}
+
+
+def _norm(t: str) -> list[str]:
+    t = unicodedata.normalize("NFKD", t.lower())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return [NUMBERS.get(w, w) for w in re.findall(r"[a-z0-9]+", t)]
+
+
+def wer(ref: str, hyp: str) -> float:
+    r, h = _norm(ref), _norm(hyp)
+    d = list(range(len(h) + 1))
+    for i in range(1, len(r) + 1):
+        prev, d[0] = d[0], i
+        for j in range(1, len(h) + 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (r[i - 1] != h[j - 1]))
+    return round(d[len(h)] / max(1, len(r)), 3)
+
+
+def parse_label(answer: str) -> str:
+    low = answer.lower()
+    found = [l for l in LABELS if l in low]
+    return found[0] if len(found) == 1 else ("unclear:" + low[:40])
+
+
+def synth(client, cand: dict, region: str, text: str) -> bytes:
+    if cand["steer"] == "instructions":
+        instr = f"Speak Spanish as {ACCENTS[region]}. {TONE['usted']}"
+        audio, _ = client.speech(cand["model"], text, voice=cand["voice"], fmt=cand["fmt"], instructions=instr)
+    elif cand["steer"] == "tag":
+        audio, _ = client.speech(cand["model"], f"[{ELEVEN_TAG[region]} accent] {text}",
+                                 voice=cand["voice"], fmt=cand["fmt"])
+    else:
+        audio, _ = client.speech(cand["model"], text, voice=cand["voice"], fmt=cand["fmt"])
+    return audio
+
+
+def verdict(labels: dict, cand_model: str) -> str:
+    votes = [l for j, l in labels.items()
+             if vendor(JUDGES[j]) != vendor(cand_model) and not l.startswith("unclear")]
+    if not votes:
+        return "no_vote"
+    top = max(sorted(set(votes)), key=votes.count)
+    return top if votes.count(top) > len(votes) / 2 else "no_majority"
+
+
+def judge_clip(client, row: dict, audio: bytes, fmt: str) -> None:
+    labels = {}
+    for j, model in JUDGES.items():
+        try:
+            labels[j] = parse_label(client.ask_about_audio(model, PROMPT, audio, fmt=fmt))
+        except Exception as e:  # a judge that cannot take this clip abstains
+            labels[j] = "unclear:error " + str(e)[:60]
+    row["labels"] = labels
+    row["verdict"] = verdict(labels, CANDIDATES[row["candidate"]]["model"])
+
+
+CLIP_NAMES = {"eleven-v3 (no steer)": "eleven-v3-nosteer"}
+
+
+def run_one(client, out_dir: Path, split: str, name: str, region: str, rejudge: bool = False) -> dict:
+    cand, text = CANDIDATES[name], SENTENCES[split]
+    row = {"split": split, "candidate": name, "region": region}
+    path = out_dir / f"{split}_{CLIP_NAMES.get(name, name)}_{region}.{cand['fmt']}"
+    try:
+        if rejudge and path.exists():
+            audio = path.read_bytes()
+        else:
+            audio = synth(client, cand, region, text)
+            path.write_bytes(audio)
+        row["clip"] = path.name
+        judge_clip(client, row, audio, cand["fmt"])
+        heard = client.transcribe(STT, audio, fmt=cand["fmt"], language="es")
+        row["wer"], row["heard"] = wer(text, heard), heard
+    except Exception as e:  # one failed clip is recorded, not fatal
+        row["error"] = str(e)[:200]
+    return row
+
+
+def score(rows: list[dict], split: str) -> dict:
+    out = {}
+    for name in CANDIDATES:
+        rs = [r for r in rows if r["split"] == split and r["candidate"] == name and "error" not in r]
+        if not rs:
+            out[name] = {"n": 0}
+            continue
+        out[name] = {"n": len(rs),
+                     "panel_accuracy": round(sum(r["verdict"] == r["region"] for r in rs) / len(rs), 3),
+                     "per_judge_accuracy": {j: round(sum(r["labels"][j] == r["region"] for r in rs) / len(rs), 3)
+                                            for j in JUDGES},
+                     "correct_regions": [r["region"] for r in rs if r["verdict"] == r["region"]],
+                     "mean_wer": round(sum(r["wer"] for r in rs) / len(rs), 3)}
+    return out
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out-dir", default=str(ROOT / ".cache/voice_bakeoff"))
+    ap.add_argument("--splits", nargs="*", default=["dev", "holdout"])
+    ap.add_argument("--candidates", nargs="*", default=list(CANDIDATES))
+    ap.add_argument("--rejudge", action="store_true", help="reuse saved clips; rerun only judges and STT")
+    args = ap.parse_args(argv)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    client = OpenRouterClient()
+    before = client.account_usage()
+    jobs = [(s, n, r) for s in args.splits for n in args.candidates for r in REGIONS]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        rows = list(pool.map(lambda j: run_one(client, out_dir, *j, rejudge=args.rejudge), jobs))
+    report = {"judges": JUDGES, "stt": STT, "sentences": SENTENCES, "labels": LABELS,
+              "scores": {s: score(rows, s) for s in args.splits}, "rows": rows,
+              "spent_usd": round(client.account_usage() - before, 4)}
+    (ROOT / "reports/voice_bakeoff.json").write_text(json.dumps(report, indent=1, ensure_ascii=False),
+                                                       encoding="utf-8")
+    print(json.dumps(report["scores"], indent=1))
+    print("errors:", [r for r in rows if "error" in r][:5])
+    print("spent $", report["spent_usd"])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
