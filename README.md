@@ -42,7 +42,7 @@ Then try the parts:
 | open `reports/dashboard.html` | The eval dashboard |
 | `python -m eval.mutation_check` | Each control switched off in turn, and the test that catches it |
 
-The first run builds the knowledge base, generates the synthetic cases and runs OCR (a few minutes). Later runs use the cache.
+The first run builds the knowledge base, generates the synthetic cases and runs OCR: about 6 minutes from a fresh clone (measured 5m34s). Later runs use the cache and take seconds.
 
 ## What's inside
 

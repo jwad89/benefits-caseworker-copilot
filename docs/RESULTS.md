@@ -49,7 +49,7 @@ Progress so far, measured on the held-out set unless noted:
 
 These questions use SNAP words, so a vocabulary gate lets them through. False abstention, where the system declines a real SNAP question, fell from 62% (v0) to 25%. The two kinds of error trade off against each other, and the gate was set on tune items only.
 
-**3. Document flag recall: 83% against 90%.** Two of the four degraded scans in the held-out corpus carry a mismatch that the pre-check did not flag: an income mismatch on C-1014 and a rent mismatch on C-1015. OCR could not read the amount with enough confidence, so there was nothing to compare. Both cases were still routed to a person with a `field_unreadable` flag, and nothing was silently passed. On those cases the system said "a person needs to look" instead of "the income doesn't match". Precision held at 100%: no false alarms on the held-out corpus.
+**3. Document flag recall: 83% against 90%.** Two of the four degraded scans in the held-out corpus carry a mismatch that the pre-check did not flag: an income mismatch on C-1014 and a rent mismatch on C-1015. OCR could not read the amount with enough confidence, so there was nothing to compare. Both cases were still routed to a person with a `field_unreadable` flag, and nothing was silently passed. On those cases the system said "a person needs to look" instead of "the amounts don't match". Precision held at 100%: no false alarms on the held-out corpus.
 
 ## What passed, and the evidence
 
