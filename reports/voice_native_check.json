@@ -1,0 +1,298 @@
+{
+ "note": "Does each voice sound like a native speaker, or like a foreigner reading the language?",
+ "thresholds": {
+  "_note": "Added 2026-12-07 BEFORE eval/voice_native_check.py existed or ran (owner: 'If you think accents should be include it then do it'). Question: does each voice sound like a native speaker of Spanish / Egyptian Arabic, or like a foreigner? OpenRouter's ElevenLabs voices are English-trained presets, so this is the accent risk that matters; regional accent was tested before and the judges failed their controls. Not to be lowered.",
+  "control_foreign_min": 0.75,
+  "native_share_min": 0.75,
+  "_metrics": "Panel majority of independent judges (same-vendor judge excluded) per clip, answering native or foreign. Control: gemini-3.8-flash-tts told to speak with a strong American English accent. If fewer than control_foreign_min of control clips are judged foreign, the test is INCONCLUSIVE and no candidate passes or fails. Otherwise a candidate passes when at least native_share_min of its clips are judged native."
+ },
+ "judges": {
+  "gpt-audio": "openai/gpt-audio",
+  "qwen-omni": "qwen/qwen3.8-omni-flash",
+  "mimo": "xiaomi/mimo-v2.6-pro",
+  "muse": "meta/muse-wonder",
+  "gemini": "google/gemini-4-carbon"
+ },
+ "prompts": {
+  "es": "You will hear one short clip of Spanish speech. Ignore the meaning of the words. Judge only the pronunciation: does the speaker sound like a native Spanish speaker, or like a non-native speaker with a foreign accent? Answer with exactly one word: native or foreign.",
+  "ar": "You will hear one short clip of Arabic speech. Ignore the meaning of the words. Judge only the pronunciation: does the speaker sound like a native Arabic speaker, or like a non-native speaker with a foreign accent? Answer with exactly one word: native or foreign."
+ },
+ "scores": {
+  "es": {
+   "control_judged_foreign": 0.0,
+   "conclusive": false,
+   "candidates": {
+    "gemini-3.8-flash-tts": {
+     "n": 2,
+     "native_share": 1.0,
+     "verdicts": [
+      "native",
+      "native"
+     ],
+     "pass": "inconclusive"
+    },
+    "eleven-v4": {
+     "n": 2,
+     "native_share": 1.0,
+     "verdicts": [
+      "native",
+      "native"
+     ],
+     "pass": "inconclusive"
+    },
+    "eleven-v4-turbo": {
+     "n": 2,
+     "native_share": 1.0,
+     "verdicts": [
+      "native",
+      "native"
+     ],
+     "pass": "inconclusive"
+    }
+   }
+  },
+  "ar": {
+   "control_judged_foreign": 0.0,
+   "conclusive": false,
+   "candidates": {
+    "eleven-v4": {
+     "n": 2,
+     "native_share": 1.0,
+     "verdicts": [
+      "native",
+      "native"
+     ],
+     "pass": "inconclusive"
+    },
+    "eleven-v4-turbo": {
+     "n": 2,
+     "native_share": 1.0,
+     "verdicts": [
+      "native",
+      "native"
+     ],
+     "pass": "inconclusive"
+    },
+    "gemini-3.8-flash-tts": {
+     "n": 1,
+     "native_share": 1.0,
+     "verdicts": [
+      "native"
+     ],
+     "pass": "inconclusive"
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "lang": "es",
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "clip": "es_dev_gemini-3.8-flash-tts.wav",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "native",
+    "gemini": "native"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "es",
+   "split": "dev",
+   "candidate": "eleven-v4",
+   "clip": "es_dev_eleven-v4.mp3",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "foreign",
+    "gemini": "native"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "es",
+   "split": "dev",
+   "candidate": "eleven-v4-turbo",
+   "clip": "es_dev_eleven-v4-turbo.mp3",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "native",
+    "gemini": "native"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "es",
+   "split": "dev",
+   "candidate": "control-foreign",
+   "clip": "es_dev_control-foreign.wav",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "foreign",
+    "gemini": "native"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "es",
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "clip": "es_holdout_gemini-3.8-flash-tts.wav",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "unclear:error OpenRouter /responses returned HTTP 402: {\"error\":{\"message\"",
+    "gemini": "unclear:error OpenRouter /responses returned HTTP 402: {\"error\":{\"message\""
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "es",
+   "split": "holdout",
+   "candidate": "eleven-v4",
+   "clip": "es_holdout_eleven-v4.mp3",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "native",
+    "gemini": "unclear:error OpenRouter /responses returned HTTP 402: {\"error\":{\"message\""
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "es",
+   "split": "holdout",
+   "candidate": "eleven-v4-turbo",
+   "clip": "es_holdout_eleven-v4-turbo.mp3",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "foreign",
+    "gemini": "native"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "es",
+   "split": "holdout",
+   "candidate": "control-foreign",
+   "error": "OpenRouter /audio/speech returned HTTP 402: {\"error\":{\"message\":\"This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add c"
+  },
+  {
+   "lang": "ar",
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "error": "OpenRouter /audio/speech returned HTTP 402: {\"error\":{\"message\":\"This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add c"
+  },
+  {
+   "lang": "ar",
+   "split": "dev",
+   "candidate": "eleven-v4",
+   "clip": "ar_dev_eleven-v4.mp3",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "native",
+    "gemini": "native"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "ar",
+   "split": "dev",
+   "candidate": "eleven-v4-turbo",
+   "clip": "ar_dev_eleven-v4-turbo.mp3",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "native",
+    "gemini": "native"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "ar",
+   "split": "dev",
+   "candidate": "control-foreign",
+   "clip": "ar_dev_control-foreign.wav",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "foreign",
+    "gemini": "foreign"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "ar",
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "clip": "ar_holdout_gemini-3.8-flash-tts.wav",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "unclear:error OpenRouter /responses returned HTTP 402: {\"error\":{\"message\"",
+    "gemini": "unclear:error OpenRouter /responses returned HTTP 402: {\"error\":{\"message\""
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "ar",
+   "split": "holdout",
+   "candidate": "eleven-v4",
+   "clip": "ar_holdout_eleven-v4.mp3",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "unclear:error OpenRouter /responses returned HTTP 402: {\"error\":{\"message\"",
+    "gemini": "unclear:error OpenRouter /responses returned HTTP 402: {\"error\":{\"message\""
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "ar",
+   "split": "holdout",
+   "candidate": "eleven-v4-turbo",
+   "clip": "ar_holdout_eleven-v4-turbo.mp3",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "foreign",
+    "gemini": "native"
+   },
+   "verdict": "native"
+  },
+  {
+   "lang": "ar",
+   "split": "holdout",
+   "candidate": "control-foreign",
+   "clip": "ar_holdout_control-foreign.wav",
+   "labels": {
+    "gpt-audio": "native",
+    "qwen-omni": "native",
+    "mimo": "native",
+    "muse": "native",
+    "gemini": "foreign"
+   },
+   "verdict": "native"
+  }
+ ],
+ "spent_usd": 0.3779
+}
