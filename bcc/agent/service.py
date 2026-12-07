@@ -46,8 +46,17 @@ INTENTS = [
               r"llenar la solicitud)\b|\bpedir (los )?(cupones|beneficios)\b|\bme ayud|\bayudame\b"),
 ]
 _INTENT_RE = [(name, re.compile(pattern)) for name, pattern in INTENTS]
+_MONTHS = {m: i for i, names in enumerate([
+    ("january", "enero"), ("february", "febrero"), ("march", "marzo"), ("april", "abril"),
+    ("may", "mayo"), ("june", "junio"), ("july", "julio"), ("august", "agosto"),
+    ("september", "septiembre", "setiembre"), ("october", "octubre"), ("november", "noviembre"),
+    ("december", "diciembre")], 1) for m in names}
+_MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
+# Typed dates, plus the way speech-to-text writes spoken ones: "July 15th, 1986", "15 de julio de 1986".
 _DATE = [(re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b"), "mdy"),
-         (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "ymd")]
+         (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "ymd"),
+         (re.compile(rf"\b({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b"), "Mdy"),
+         (re.compile(rf"\b(\d{{1,2}})\s+de\s+({_MONTH})(?:\s+de)?\s+(\d{{4}})\b"), "dMy")]
 _CODE = re.compile(r"\b(\d{6})\b")
 
 
@@ -61,13 +70,19 @@ def intent_of(text: str) -> str | None:
 
 def dates_in(text: str) -> list[str]:
     out = []
+    folded = fold(text)
     for pattern, kind in _DATE:
-        for m in pattern.finditer(text):
+        for m in pattern.finditer(folded):
+            g = m.groups()
             try:
                 if kind == "mdy":
-                    d = date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+                    d = date(int(g[2]), int(g[0]), int(g[1]))
+                elif kind == "Mdy":
+                    d = date(int(g[2]), _MONTHS[g[0]], int(g[1]))
+                elif kind == "dMy":
+                    d = date(int(g[2]), _MONTHS[g[1]], int(g[0]))
                 else:
-                    d = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                    d = date(int(g[0]), int(g[1]), int(g[2]))
             except ValueError:
                 continue
             out.append(d.isoformat())

@@ -180,3 +180,13 @@ def test_spoken_slot_choices_are_understood():
     assert slot_choice("Quiero la tercera opción") == 2
     assert slot_choice("I have 2 kids and need help") is None      # a number in a sentence is not a choice
     assert slot_choice("What's the status of case C-1002?") is None
+
+
+def test_spoken_birth_dates_are_understood():
+    from bcc.agent.service import dates_in
+    assert dates_in("07/15/1986") == ["1986-07-15"]
+    assert dates_in("And I was born on July 15th, 1986.") == ["1986-07-15"]
+    assert dates_in("born July 15 1986") == ["1986-07-15"]
+    assert dates_in("Nací el 15 de julio de 1986.") == ["1986-07-15"]
+    assert dates_in("el quince de julio") == []          # no year: not a full birth date
+    assert dates_in("February 30th, 1990") == []        # impossible date
