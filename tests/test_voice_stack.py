@@ -54,3 +54,16 @@ def test_dialect_rows_carry_the_callers_word_and_register():
     rows = [s for s in holdout_scripts() if s.get("word")]
     assert {"guita", "pisto", "jale", "feria"} <= {s["word"] for s in rows}
     assert any(s["lang"] == "ar" for s in rows) and all(s["register"] for s in rows)
+
+
+def test_native_check_is_inconclusive_when_judges_miss_the_foreign_control():
+    from eval.voice_native_check import candidates, score
+    th = {"control_foreign_min": 0.75, "native_share_min": 0.75}
+    row = lambda c, v, lang="es": {"lang": lang, "candidate": c, "verdict": v}
+    good = [row("control-foreign", "foreign"), row("control-foreign", "foreign"),
+            row("eleven-v4", "native"), row("eleven-v4", "foreign")]
+    s = score(good, th)["es"]
+    assert s["conclusive"] and s["candidates"]["eleven-v4"]["pass"] is False      # 1 of 2 native
+    bad = [row("control-foreign", "native"), row("control-foreign", "foreign"), row("eleven-v4", "native")]
+    assert score(bad, th)["es"]["candidates"]["eleven-v4"]["pass"] == "inconclusive"
+    assert candidates("ar")["eleven-v4"]["voice"] == "george" and "American" in candidates("ar")["control-foreign"]["instructions"]
