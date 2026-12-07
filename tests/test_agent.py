@@ -131,3 +131,15 @@ def test_mock_adapter_maps_elevenlabs_tools(tmp_path):
     out2 = adapter.user_message(adapter.start_conversation(), "¿Me puede ayudar?")
     assert any(t["name"] == "language_detection" for t in out2["tool_calls"])
     assert adapter.network_calls == 0
+
+
+@pytest.mark.parametrize("text,intent", [
+    ("¿Me ayudas a solicitar?", "apply"),          # 'solicitar' contains 'cita'
+    ("No tengo chamba, ¿cómo aplico?", "apply"),
+    ("Estoy sin pega, ¿cómo solicito?", "apply"),
+    ("¿Me puede dar una cita para la entrevista?", "book"),
+    ("What's the status of my application?", "status"),
+])
+def test_intent_words_match_whole_words(text, intent):
+    from bcc.agent.service import intent_of
+    assert intent_of(text) == intent

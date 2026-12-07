@@ -37,11 +37,13 @@ INTENTS = [
     ("appeal", r"appeal|fair hearing|disagree with the decision|apelar|audiencia|no estoy de acuerdo"),
     ("eligibility", r"am i eligible|do i qualify|will i (get|qualify)|soy elegible|califico|"
                     r"voy a calificar|me lo van a (dar|aprobar)"),
-    ("book", r"book|schedule|appointment|my interview|reschedule|agendar|programar|cita|"
-             r"(mi|la) entrevista"),
-    ("status", r"status|my case|my application|where is|estado|mi caso|mi solicitud|como va"),
-    ("apply", r"\bapply|application|sign up|start|aplicar|solicitar|llenar la solicitud|"
-              r"pedir (los )?(cupones|beneficios)|me ayud"),
+    # whole words only: "solicitar" contains "cita" and must not read as booking
+    ("book", r"\b(book|schedule|appointment|reschedule|agendar|agendo|programar|cita|citas)\b|"
+             r"\b(my|the) interview\b|\b(mi|la) entrevista\b"),
+    ("status", r"\b(status|estado)\b|\bmy (case|application)\b|\bwhere is\b|\bmi (caso|solicitud)\b|"
+               r"\bcomo va\b"),
+    ("apply", r"\b(apply|applying|application|sign up|aplicar|aplico|aplica|solicitar|solicito|solicita|"
+              r"llenar la solicitud)\b|\bpedir (los )?(cupones|beneficios)\b|\bme ayud|\bayudame\b"),
 ]
 _INTENT_RE = [(name, re.compile(pattern)) for name, pattern in INTENTS]
 _DATE = [(re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b"), "mdy"),
@@ -99,7 +101,7 @@ MESSAGES = {
               "with the basic information?",
         "es_usted": "Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o "
                     "fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su "
-                    "fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora tiene muy poco {money} o ingresos, pida "
+                    "fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora tiene muy poco {money} o está sin {job}, pida "
                     "servicio acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
                     "¿Quiere empezar con la información básica?",
         "es_tu": "Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. "

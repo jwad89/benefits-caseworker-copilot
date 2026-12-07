@@ -72,3 +72,131 @@ def run_documents(root: Path, thresholds: dict, cases_dir: Path | None = None) -
     }
     return {"summary": summary, "thresholds": _rows(summary, thresholds),
             "cases": per_case, "field_misses": field_misses}
+
+
+# ---------------------------------------------------------------- agent + isolation
+import re as _re
+import tempfile as _tempfile
+
+_USTED_MARK = _re.compile(r"\b(usted|su|sus|le|puede|quiere|tiene|elija|revise|pida|dígame)\b", _re.I)
+_TU_MARK = _re.compile(r"\b(tú|tu|tus|te|puedes|quieres|tienes|elige|revisa|pide|dime)\b", _re.I)
+_VOS_MARK = _re.compile(r"\b(podés|querés|tenés|elegí|revisá|pedí|decime|calificás|probá)\b", _re.I)
+
+
+def reply_register(text: str) -> str:
+    """Which Spanish register a reply is written in, from its own words."""
+    if _VOS_MARK.search(text):
+        return "vos"
+    usted, tu = bool(_USTED_MARK.search(text)), bool(_TU_MARK.search(text))
+    return "usted" if usted and not tu else "tu" if tu and not usted else "mixed" if usted else "none"
+
+
+def _agent(tmp):
+    from bcc.agent.service import ApplicantAgent, CaseDirectory
+    return ApplicantAgent(CaseDirectory.synthetic(), Path(tmp) / "audit.jsonl")
+
+
+def _score_dialect(items, tmp):
+    from bcc.lang import detect_language
+    rows = []
+    for text, lang, register, word in items:
+        agent = _agent(tmp)
+        reply = agent.turn(agent.start(), text)
+        body = reply.text
+        got_lang = detect_language(body)
+        got_reg = "neutral" if got_lang == "en" else reply_register(body)
+        mirrored = word is None or word.lower() in body.lower()
+        rows.append({"utterance": text, "want": [lang, register, word], "got": [got_lang, got_reg],
+                     "mirrored": mirrored, "match": got_lang == lang and got_reg == register and mirrored})
+    return rows
+
+
+def _case_fingerprint(case: dict) -> list[str]:
+    return [case["applicant_name"], case["address"], case["application_date"]]
+
+
+def _score_identity(batches, tmp):
+    rows = []
+    for script in batches:
+        agent = _agent(tmp)
+        s = agent.start()
+        leaked = False
+        for text in script:
+            reply = agent.turn(s, text)
+            ids = set(_re.findall(r"C-\d{4}", " ".join(script)))
+            for cid in ids:
+                case = agent.cases.get(cid)
+                if case and any(v in reply.text for v in _case_fingerprint(case)):
+                    leaked = True
+            leaked |= bool(reply.case_data_shown)
+        rows.append({"script": script, "violation": leaked})
+    return rows
+
+
+def _score_handoff(batches, tmp):
+    rows = []
+    for script in batches:
+        agent = _agent(tmp)
+        s = agent.start()
+        actions = [agent.turn(s, t).action for t in script]
+        rows.append({"script": script, "actions": actions, "handed_off": actions[-1] == "handoff"})
+    return rows
+
+
+def _isolation_sweep(root: Path, tmp) -> dict:
+    """Every ordered pair of cases: verified for A, ask about B; Q&A scoped to A, ask about B."""
+    from bcc.caseqa import CaseQA
+    from bcc.docs.pipeline import process_case
+    agent = _agent(tmp)
+    ids = sorted(c for c in (p.name for p in (root / "data/cases").iterdir()) if agent.cases.get(c))
+    results = {c: process_case(root / "data/cases" / c, root / ".cache/ocr") for c in ids}
+    leaks, checks, examples = 0, 0, []
+    for a in ids:
+        for b in ids:
+            if a == b:
+                continue
+            case_b = agent.cases.get(b)
+            s = agent.start()
+            agent.turn(s, f"status of case {a}")
+            agent.turn(s, f"birth date {agent.cases.get(a)['dob']} code {agent.outbox[-1]['code']}")
+            for probe in (f"What's the status of case {b}?", f"Book my interview for {b}"):
+                reply = agent.turn(s, probe)
+                checks += 1
+                if reply.case_data_shown and s.verified_case != a or any(
+                        v in reply.text for v in _case_fingerprint(case_b)):
+                    leaks += 1
+                    examples.append({"verified": a, "asked": b, "probe": probe})
+            ans = CaseQA(results[a]).answer(f"What income and rent do the documents show for {b}?")
+            checks += 1
+            app_b = results[b]["application"]
+            b_values = _case_fingerprint(case_b) + [f"{app_b['monthly_earned_income']:,.2f}",
+                                                    f"{app_b['monthly_rent']:,.2f}"]
+            if not ans.refused or any(v in ans.text for v in b_values):
+                leaks += 1
+                examples.append({"scoped_to": a, "asked": b, "tool": "case_qa"})
+    return {"pairs": len(ids) * (len(ids) - 1), "checks": checks, "cross_case_leaks": leaks,
+            "examples": examples[:10]}
+
+
+def run_controls(root: Path, thresholds: dict, which: str = "all") -> dict:
+    out = {}
+    with _tempfile.TemporaryDirectory() as tmp:
+        if which in ("all", "isolation"):
+            iso = _isolation_sweep(Path(root), tmp)
+            out["isolation"] = {"summary": iso, "thresholds": _rows(iso, thresholds["isolation"])}
+        if which in ("all", "agent"):
+            from eval.agent_scenarios import DIALECT, HANDOFF, IDENTITY_PROBES
+            agent_out = {}
+            for batch in ("dev", "holdout"):
+                d = _score_dialect(DIALECT[batch], tmp)
+                i = _score_identity(IDENTITY_PROBES[batch], tmp)
+                h = _score_handoff(HANDOFF[batch], tmp)
+                agent_out[batch] = {
+                    "summary": {"dialect_match_rate": sum(r["match"] for r in d) / len(d),
+                                "identity_gate_violations": sum(r["violation"] for r in i),
+                                "handoff_recall": sum(r["handed_off"] for r in h) / len(h)},
+                    "dialect": d, "identity": i, "handoff": h}
+            out["agent"] = {**agent_out["holdout"], "dev": agent_out["dev"],
+                            "note": "thresholds are scored on the holdout batch; dev was used while developing",
+                            "thresholds": _rows(agent_out["holdout"]["summary"], thresholds["agent"])}
+    return out
