@@ -1,0 +1,80 @@
+{
+ "split": "tune",
+ "rrf_k": 60,
+ "results": {
+  "qwen/qwen3-embedding-8b@1024": {
+   "en": {
+    "bm25": 0.462,
+    "dense": 0.788,
+    "rrf": 0.635,
+    "n": 52
+   },
+   "es": {
+    "bm25": 0.308,
+    "dense": 0.712,
+    "rrf": 0.442,
+    "n": 52
+   }
+  },
+  "baai/bge-m3": {
+   "en": {
+    "bm25": 0.462,
+    "dense": 0.731,
+    "rrf": 0.654,
+    "n": 52
+   },
+   "es": {
+    "bm25": 0.308,
+    "dense": 0.712,
+    "rrf": 0.365,
+    "n": 52
+   }
+  },
+  "cohere/embed-multilingual-v3.0": {
+   "error": "OpenRouter /embeddings returned HTTP 400: {\"error\":{\"message\":\"HTTP 400: Malformed input request: #/texts/10: expected maxLength: 2048, actual: 3376#/texts/19: expected maxLength: 2048, actual: 2979#/"
+  },
+  "google/gemini-embedding-2@1024": {
+   "en": {
+    "bm25": 0.462,
+    "dense": 0.865,
+    "rrf": 0.615,
+    "n": 52
+   },
+   "es": {
+    "bm25": 0.308,
+    "dense": 0.808,
+    "rrf": 0.385,
+    "n": 52
+   }
+  },
+  "openai/text-embedding-3-large@1024": {
+   "en": {
+    "bm25": 0.462,
+    "dense": 0.692,
+    "rrf": 0.673,
+    "n": 52
+   },
+   "es": {
+    "bm25": 0.308,
+    "dense": 0.712,
+    "rrf": 0.442,
+    "n": 52
+   }
+  },
+  "intfloat/multilingual-e5-large": {
+   "en": {
+    "bm25": 0.462,
+    "dense": 0.615,
+    "rrf": 0.673,
+    "n": 52
+   },
+   "es": {
+    "bm25": 0.308,
+    "dense": 0.538,
+    "rrf": 0.327,
+    "n": 52
+   }
+  }
+ },
+ "spent_usd": 0.0794
+}

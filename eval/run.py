@@ -56,8 +56,8 @@ def validate_gold(items: list[dict], kb) -> dict:
     return {"checked": sum(1 for i in items if i.get("in_scope", True)), "problems": problems}
 
 
-def run_qa(kb, items: list[dict]) -> dict:
-    qa = PolicyQA(kb)
+def run_qa(kb, items: list[dict], dense=None) -> dict:
+    qa = PolicyQA(kb, dense=dense)
     qa.answer("warm up")  # first call pays one-off costs; not a test item
     rows = []
     for it in items:
@@ -66,8 +66,12 @@ def run_qa(kb, items: list[dict]) -> dict:
         ms = (time.perf_counter() - start) * 1000
         row = grade_item(it, ans, kb.lookup, ms)
         row["reason"] = ans.meta.get("reason")
+        row["retrieval"] = ans.meta.get("retrieval")
         rows.append(row)
-    return {"summary": summarize(rows), "items": rows}
+    summary = summarize(rows)
+    summary["retrieval"] = ("dense " + dense.model + f"@{dense.dimensions}") if dense else "bm25"
+    summary["bm25_fallbacks"] = dense.misses if dense else None
+    return {"summary": summary, "items": rows}
 
 
 def main(argv=None) -> int:
@@ -78,6 +82,8 @@ def main(argv=None) -> int:
                     help="eval/split.json: tune is for diagnosis, holdout is reported untouched")
     ap.add_argument("--cases", default=None, help="case folder for the documents suite (default data/cases)")
     ap.add_argument("--seed", type=int, default=None, help="generate --cases with this seed if it is empty")
+    ap.add_argument("--retrieval", choices=["auto", "dense", "bm25"], default="auto",
+                    help="auto: dense if data/embeddings has the vectors (or a key is set), else bm25")
     ap.add_argument("--out", default=str(ROOT / "reports/eval_latest.json"))
     args = ap.parse_args(argv)
 
@@ -95,7 +101,13 @@ def main(argv=None) -> int:
         report["split"] = args.split
         report["kb"] = {"chunks": len(kb.chunks), "manifest": kb.manifest}
         report["gold_check"] = validate_gold(items, kb)
-        qa = run_qa(kb, items)
+        dense = None
+        if args.retrieval != "bm25":
+            from bcc.dense import load_dense
+            dense = load_dense(kb)
+            if dense is None and args.retrieval == "dense":
+                raise SystemExit("--retrieval dense: no cached chunk vectors in data/embeddings")
+        qa = run_qa(kb, items, dense)
         qa["thresholds"] = [dict(zip(("metric", "value", "threshold", "passed"), r))
                             for r in check_thresholds(qa["summary"], thresholds["qa"])]
         report["suites"]["qa"] = qa

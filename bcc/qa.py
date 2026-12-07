@@ -10,6 +10,10 @@ It abstains when:
   * the question is about another program and never mentions SNAP or food help,
   * retrieval is too weak (score below a floor tuned on a separate dev set, not
     on the test set).
+
+Retrieval: with a dense index (bcc/dense.py) the question is embedded as-is, in
+English or Spanish, and ranked by meaning. Without one (no cached vector and no
+API key) it falls back to BM25 keyword search over a glossary translation.
 """
 from __future__ import annotations
 
@@ -30,10 +34,14 @@ MIN_IN_VOCABULARY = 0.6   # share of question words the corpus has ever used
 # Spanish goes through a word glossary, so many words stay untranslated. Dev set:
 # off-topic Spanish 0.0-0.5, in-scope 0.5-1.0; the floor is the gap midpoint.
 MIN_IN_VOCABULARY_ES = 0.25
+# Dense mode replaces the three lexical floors above with one cosine floor. Dev set
+# (gemini-embedding-2, 1024 dims): lowest in-scope top-1 0.61; 6 of 8 off-topic
+# below 0.61, and the other two are caught by the program/domain gates.
+MIN_DENSE_SCORE = 0.60
 
 OTHER_PROGRAMS = re.compile(
     r"\b(medicaid|medicare|wic|tanf cash|chip|section 8|unemployment (insurance )?claim|"
-    r"irs|tax return|taxes|weather|clima|immigration lawyer|abogado de inmigracion|"
+    r"seccion 8|vale de vivienda|irs|tax return|taxes|impuestos|weather|clima|immigration lawyer|abogado de inmigracion|"
     r"green card|bank hours|horario del banco|lottery|loteria)\b")
 SNAP_WORDS = re.compile(r"\b(snap|food stamps?|estampillas|cupones de comida|ebt|"
                         r"food assistance|asistencia alimentaria|beneficios de comida)\b")
@@ -66,8 +74,8 @@ NO_VERSION_TEXT = {
 
 
 class PolicyQA:
-    def __init__(self, kb: KnowledgeBase, top_k: int = 3):
-        self.kb, self.top_k = kb, top_k
+    def __init__(self, kb: KnowledgeBase, top_k: int = 3, dense=None):
+        self.kb, self.top_k, self.dense = kb, top_k, dense
 
     def _in_force(self, as_of: str | None) -> set:
         if not as_of:
@@ -107,6 +115,12 @@ class PolicyQA:
             return Answer(ABSTAIN_TEXT[lang], abstained=True, lang=lang,
                           meta={"reason": "other_program", "links": []})
         hits, query = self.retrieve(question, lang, sources)
+        mode = "bm25"
+        if self.dense is not None:
+            qvec = self.dense.query_vector(question)
+            if qvec is not None:
+                allowed = [i for i, c in enumerate(self.kb.chunks) if c["source"] in sources]
+                hits, mode = self.dense.search(qvec, k=self.top_k, allowed=allowed), "dense"
         query_text = translate_query(question) if lang == "es" else question
         if not DOMAIN_TERMS & set(tokenize(expand(query_text))):
             return Answer(ABSTAIN_TEXT[lang], abstained=True, lang=lang,
@@ -124,12 +138,16 @@ class PolicyQA:
         if top:
             doc_terms = self.kb.index.docs[top[0]]
             coverage = len({t for t in query if t in doc_terms}) / max(1, len(set(query)))
-        if (not top or top[1] < MIN_TOP_SCORE or coverage < MIN_TERM_COVERAGE
-                or in_vocab < vocab_floor):
+        if mode == "dense":
+            weak = not top or top[1] < MIN_DENSE_SCORE
+        else:
+            weak = (not top or top[1] < MIN_TOP_SCORE or coverage < MIN_TERM_COVERAGE
+                    or in_vocab < vocab_floor)
+        if weak:
             return Answer(ABSTAIN_TEXT[lang], abstained=True, lang=lang,
                           meta={"reason": "low_retrieval_confidence",
                                 "top_score": top[1] if top else 0.0, "coverage": coverage,
-                                "in_vocabulary": in_vocab,
+                                "in_vocabulary": in_vocab, "retrieval": mode,
                                 "links": []})
         chunks = [self.kb.chunks[i] for i, _ in hits]
         claims = []
@@ -144,6 +162,7 @@ class PolicyQA:
                   "versions": [{"id": c["id"], "page_date": c["page_date"],
                                 "effective_from": c["effective_from"]} for c in chunks],
                   "scores": [round(s, 3) for _, s in hits], "coverage": round(coverage, 3),
+                  "retrieval": mode,
                   "latency_ms": round((time.perf_counter() - start) * 1000, 3),
                   "translated_query": " ".join(query) if lang == "es" else None})
 
