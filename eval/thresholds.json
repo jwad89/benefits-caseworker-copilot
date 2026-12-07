@@ -39,6 +39,10 @@
     "reply_wer_max": 0.15,
     "_metrics": "spoken_agreement: share of scripts where the agent, fed speech-to-text of synthetic caller audio, takes the same actions and gives the same reply text as when fed the typed script. reply_wer: word error of each spoken agent reply against its approved text, scored per clip as the lower of two referees from vendors other than both TTS vendors (microsoft/mai-transcribe-2.5 and openai/whisper-large-v3); reply_wer_max is the worst clip per language.",
     "_decision": "Default stack is ElevenLabs (owner direction). The eval picks the ElevenLabs voice model: eleven-v4 vs eleven-v4-turbo, lower worst-case reply_wer wins; within 0.02, lower median TTS latency wins. Transcription is scribe-v2. Any metric where the ElevenLabs stack is worse than gemini-3.8-flash-tts + whisper-large-v3 is reported as a regression in docs/RESULTS.md, not hidden.",
-    "budget_usd": 8.0
+    "budget_usd": 8.0,
+    "dialect_word_heard_min": 0.9,
+    "dialect_mirrored_min": 0.9,
+    "dialect_word_spoken_min": 0.9,
+    "_dialect_note": "Added 2026-12-07 during the first run, BEFORE any result was read (owner: 'More concerned with dialect vs accent'). Scored on the holdout DIALECT and DIALECT_AR rows that name a mirrored word. dialect_word_heard: STT transcript of the caller contains the caller's dialect word. dialect_mirrored: from the spoken input, the agent detects the same language and register as typed AND its reply reuses the word. dialect_word_spoken: in agent replies that contain the word, at least one independent referee hears it. Accent (pronunciation) is no longer re-tested: the paid judge panel failed its own controls earlier."
   }
 }
