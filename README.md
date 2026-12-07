@@ -56,10 +56,10 @@ Voice checks sit outside the eval runner. ElevenLabs was compared with the first
 | Every voice says the approved replies | worst 0.071 word error (target 0.15); eleven-v4-turbo starts speaking fastest, 0.91 s median |
 | The ElevenLabs preset voices sound native in Spanish and Egyptian Arabic | **Unknown.** The audio-model judges called a deliberately American-accented control native, so their verdicts mean nothing yet |
 
-**Where ElevenLabs is ahead:** speed and Spanish.
+**Where ElevenLabs is ahead:** speed, Spanish callers, and how it reads numbers aloud.
 
 - Transcribing the caller and producing the reply take about 1.4 s together, against about 3.6 s for Gemini and Whisper (medians).
-- Spanish callers got the same action as the typed line 95% of the time, against 90.5% with Whisper.
+- Spanish callers got the same action as the typed line 95.2% of the time, against 90.5% with Whisper.
 - With no instruction, the voice reads "1:30 p. m." the way a person says it: the transcriber heard "1:30 de la tarde".
 
 Details and limits are in [docs/RESULTS.md](docs/RESULTS.md#elevenlabs-compared-with-the-first-set-up).
