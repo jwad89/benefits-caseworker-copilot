@@ -6,7 +6,7 @@ the ElevenLabs docs on 2026-12-06): system tools `language_detection`,
 and webhook ("server") tools for our own endpoints. It makes no network call.
 
 A live adapter needs an ElevenLabs account, an agent, a phone number and paid
-usage. None of that exists here; see docs/ELEVENLABS_DECISION.md for what John
+usage. None of that exists here; docs/GOING_LIVE.md lists what the account owner
 would have to approve.
 """
 from __future__ import annotations

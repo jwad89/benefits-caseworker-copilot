@@ -1,5 +1,5 @@
 {
-  "_note": "EXAMPLE ONLY. Never sent anywhere. Field names follow the ElevenLabs Agents docs as read on 2026-12-06 (agents.create conversation_config / platform_settings, system tools, webhook tools, PrivacyConfigInput). Recheck against the live API reference before any use. Creating this agent needs John's explicit approval: see docs/ELEVENLABS_DECISION.md. URLs below are placeholders; no endpoint exists.",
+  "_note": "EXAMPLE ONLY. Never sent anywhere. Field names follow the ElevenLabs Agents docs as read on 2026-12-06 (agents.create conversation_config / platform_settings, system tools, webhook tools, PrivacyConfigInput). Recheck against the live API reference before any use. Creating this agent needs the account owner's explicit approval: see docs/GOING_LIVE.md. URLs below are placeholders; no endpoint exists.",
   "name": "SNAP application assistant (synthetic demo)",
   "conversation_config": {
     "agent": {
@@ -36,7 +36,7 @@
       "record_voice": false,
       "retention_days": 30,
       "zero_retention_mode": false,
-      "_decision": "record_voice, retention_days and zero_retention_mode are John's call; see docs/ELEVENLABS_DECISION.md item 5."
+      "_decision": "record_voice, retention_days and zero_retention_mode are the account owner's decision; see docs/GOING_LIVE.md item 5."
     }
   }
 }

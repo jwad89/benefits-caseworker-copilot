@@ -71,6 +71,13 @@ def spanish_date(mdy: str) -> str:
     return f"{d} de {MONTHS_ES[m - 1]} de {y}"
 
 
+def english_date(mdy: str) -> str:
+    """How a caller says a birth date aloud: '07/15/1986' -> 'July 15, 1986' (TTS misreads the digits)."""
+    import calendar
+    m, d, y = (int(x) for x in mdy.split("/"))
+    return f"{calendar.month_name[m]} {d}, {y}"
+
+
 def caller_instructions(region: str) -> str:
     if region == "en":
         return "Speak in clear American English, like someone calling a benefits office."
@@ -107,10 +114,15 @@ def run(client: OpenRouterClient, out: Path = OUT) -> dict:
             case = agent.cases.get(script.get("case", "C-1002"))
             lang = "en" if script["caller_region"] == "en" else "es"
             turns = []
-            for n, line in enumerate(script["lines"], 1):
-                if line == "CODE":   # the caller reads back the code that was 'texted' (mock) and their birth date
+            queue, retried = list(script["lines"]), False
+            n = 0
+            while queue:
+                line = queue.pop(0)
+                n += 1
+                is_code = line == "CODE"
+                if is_code:   # the caller reads back the code that was 'texted' (mock) and their birth date
                     code = agent.outbox[-1]["code"]
-                    line = (f"The code is {code}, and I was born on {case['dob']}." if lang == "en" else
+                    line = (f"The code is {code}, and I was born on {english_date(case['dob'])}." if lang == "en" else
                             f"El código es {code} y nací el {spanish_date(case['dob'])}.")
                 caller_wav, _ = client.speech(TTS_MODEL, line, voice=CALLER_VOICE, fmt="wav",
                                               instructions=caller_instructions(script["caller_region"]))
@@ -131,6 +143,9 @@ def run(client: OpenRouterClient, out: Path = OUT) -> dict:
                               "voice_region": profile.region, "register": style.register,
                               "caller_audio": f"audio/{stem}_caller.mp3", "agent_audio": f"audio/{stem}_agent.mp3"})
                 print(f"[{script['id']}] heard: {heard!r} -> {result.get('action')} ({profile.region})", flush=True)
+                if is_code and result.get("action") == "identity_failed" and not retried:
+                    queue.insert(0, "CODE")   # a real caller repeats the code once when it was misheard
+                    retried = True
             record["conversations"].append({"id": script["id"], "title": script["title"],
                                             "caller_region": script["caller_region"], "turns": turns})
     record["exact_transcripts"] = sum(_same(t["script"], t["heard"]) for c in record["conversations"]

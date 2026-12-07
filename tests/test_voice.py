@@ -47,3 +47,9 @@ def test_wer_compares_case_ids_digit_by_digit():
     assert wer("your case C-1002 is pending", "your case C 1-0-0-2 is pending") == 0.0
     assert wer("su caso C-1004", "su caso C-1004") == 0.0
     assert wer("case C-1002", "case C-1003") > 0
+
+
+def test_demo_caller_says_birth_dates_the_way_people_do():
+    from bcc.voice_demo import english_date, spanish_date
+    assert english_date("07/15/1986") == "July 15, 1986"
+    assert spanish_date("10/06/1999") == "6 de octubre de 1999"

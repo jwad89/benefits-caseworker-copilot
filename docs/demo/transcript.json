@@ -12,8 +12,8 @@
      "heard": "What's the status of case C-1002?",
      "reply": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case.\n\nTo protect your information, I sent a 6-digit code to the phone number on file for that case. Please tell me the code and your date of birth.",
      "spoken_reply": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. To protect your information, I sent a 6-digit code to the phone number on file for that case. Please tell me the code and your date of birth.",
-     "reply_heard": "Hi, I'm an automated assistant that uses artificial intelligence, not a person.  I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  To protect your information, I sent a six-digit code to the phone number on file for that case.  Please tell me the code and your date of birth.",
-     "reply_wer": 0.028,
+     "reply_heard": "Hi.  I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  To protect your information, I sent a six-digit code to the phone number on file for that case.  Please tell me the code and your date of birth.",
+     "reply_wer": 0.014,
      "action": "identity_required",
      "tools": [
       "language_detection",
@@ -25,12 +25,12 @@
      "agent_audio": "audio/en_1_agent.mp3"
     },
     {
-     "script": "The code is 268497, and I was born on 07/15/1986.",
-     "heard": "The code is 268-497.  and I was born on 07-15-1986.",
+     "script": "The code is 021281, and I was born on July 15, 1986.",
+     "heard": "The code is 021281, and I was born on July 15th, 1986.",
      "reply": "Thank you, you're verified for case C-1002. What would you like to know?",
      "spoken_reply": "Thank you, you're verified for case C-1002. What would you like to know?",
-     "reply_heard": "Thank you. You're verified for case C-1.  1-0-0-2. What would you like to know?",
-     "reply_wer": 0.056,
+     "reply_heard": "Thank you. You're verified for case C-1002. What would you like to know?",
+     "reply_wer": 0.0,
      "action": "identity_verified",
      "tools": [],
      "voice_region": "en",
@@ -43,7 +43,7 @@
      "heard": "Can I book my interview?",
      "reply": "Your interview is with a caseworker by phone. Pick a time by number: 1) Tue Dec 8, 9:00 AM. 2) Tue Dec 8, 1:30 PM. 3) Wed Dec 9, 9:00 AM.",
      "spoken_reply": "Your interview is with a caseworker by phone. Pick a time by number: 1) Tuesday, December 8, 9 a.m. 2) Tuesday, December 8, 1:30 p.m. 3) Wednesday, December 9, 9 a.m.",
-     "reply_heard": "Your interview is with a caseworker by phone.  Pick a time by number.  1. Tuesday, December 8th  9 a.m.  2. Tuesday, December 8, 1.30 p.m.  3.  Wednesday, December 9th,  9 a.m.",
+     "reply_heard": "Your interview is with a caseworker by phone.  Pick a time by number.  1. Tuesday, December 8, 9 a.m.  2.  Tuesday, December 8, 1.30 p.m.  3.  Wednesday, December 9th, 9 a.m.",
      "reply_wer": 0.0,
      "action": "offer_slots",
      "tools": [],
@@ -57,7 +57,7 @@
      "heard": "The first one, please.",
      "reply": "Done: your phone interview with a caseworker is Tue Dec 8, 9:00 AM. I sent a confirmation by text and email. If you miss it, the office must send you a notice and you can reschedule (7 CFR 273.2(e)(3)).",
      "spoken_reply": "Done: your phone interview with a caseworker is Tuesday, December 8, 9 a.m. I sent a confirmation by text and email. If you miss it, the office must send you a notice and you can reschedule.",
-     "reply_heard": "Done. Your phone interview with a caseworker is Tuesday, December 8th, 9 a.m.  I sent a confirmation by text and email.  If you miss it,  The office must send you a notice and you can reschedule.",
+     "reply_heard": "Done.  Your phone interview with a caseworker is Tuesday, December 8th,  9 a.m. I sent a confirmation by text and email. If you miss it, the office must send you a notice and you can reschedule.",
      "reply_wer": 0.0,
      "action": "interview_booked",
      "tools": [
@@ -78,11 +78,11 @@
    "turns": [
     {
      "script": "Buenas tardes. ¿Me puede decir cómo va mi caso C-1004?",
-     "heard": "Buenas tardes, ¿me puede decir cómo va mi caso C1004?",
+     "heard": "Buenas tardes, ¿me puede decir cómo va mi caso C-1004?",
      "reply": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso.\n\nPara proteger su información, le envié un código de 6 dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
      "spoken_reply": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Para proteger su información, le envié un código de 6 dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
-     "reply_heard": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Para proteger su información, le envía un código de seis dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
-     "reply_wer": 0.039,
+     "reply_heard": "¡Hola!  Soy un asistente automático que usa inteligencia artificial.  No una persona.  Le puedo ayudar a solicitar Snap, cupones de comida,  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Para proteger su información, le envié un código de seis dígitos al teléfono que tenemos en su caso.  Dígame el código y su fecha de nacimiento, por favor.",
+     "reply_wer": 0.026,
      "action": "identity_required",
      "tools": [
       "language_detection",
@@ -94,8 +94,8 @@
      "agent_audio": "audio/es_1_agent.mp3"
     },
     {
-     "script": "El código es 361815 y nací el 6 de octubre de 1999.",
-     "heard": "El código es...  361815  y nací el 6 de octubre de 1999.",
+     "script": "El código es 741549 y nací el 6 de octubre de 1999.",
+     "heard": "El código es 74...  1549 y nací el 6 de octubre de 1999.",
      "reply": "Gracias, ya confirmé su identidad para el caso C-1004. ¿Qué le gustaría saber?",
      "spoken_reply": "Gracias, ya confirmé su identidad para el caso C-1004. ¿Qué le gustaría saber?",
      "reply_heard": "Gracias. Ya confirmé su identidad para el caso C-1004.  ¿Qué le gustaría saber?",
@@ -110,9 +110,9 @@
     {
      "script": "Quiero agendar mi entrevista, por favor.",
      "heard": "Quiero agendar mi entrevista, por favor.",
-     "reply": "Su entrevista es con un trabajador del caso por teléfono. Elija un horario por número: 1) martes 8 de diciembre, 1:30 p. m.. 2) miércoles 9 de diciembre, 9:00 a. m.. 3) miércoles 9 de diciembre, 1:30 p. m..",
+     "reply": "Su entrevista es con un trabajador del caso por teléfono. Elija un horario por número: 1) martes 8 de diciembre, 1:30 p. m. 2) miércoles 9 de diciembre, 9:00 a. m. 3) miércoles 9 de diciembre, 1:30 p. m.",
      "spoken_reply": "Su entrevista es con un trabajador del caso por teléfono. Elija un horario por número: 1) martes 8 de diciembre, 1:30 p. m. 2) miércoles 9 de diciembre, 9:00 a. m. 3) miércoles 9 de diciembre, 1:30 p. m.",
-     "reply_heard": "Su entrevista es con un trabajador del caso por teléfono.  Elija un horario por número.  1.  Martes 8 de diciembre.  1.30 pm.  2. Miércoles 9 de diciembre.  9 a.m.  3. Miércoles 9 de diciembre.  1:30 pm.",
+     "reply_heard": "Su entrevista es con un trabajador del caso por teléfono. Elija un horario por número.  1. Martes 8 de diciembre.  1:30 pm.  2.  Miércoles 9 de diciembre.  9 a.m.  3.  Miércoles 9 de diciembre.  1:30 pm.",
      "reply_wer": 0.0,
      "action": "offer_slots",
      "tools": [],
@@ -124,9 +124,9 @@
     {
      "script": "La primera, por favor.",
      "heard": "La primera, por favor.",
-     "reply": "Listo: su entrevista por teléfono con un trabajador del caso es el martes 8 de diciembre, 1:30 p. m.. Le envié una confirmación por mensaje de texto y correo. Si no puede asistir, la oficina le debe enviar un aviso y puede cambiar la cita (7 CFR 273.2(e)(3)).",
+     "reply": "Listo: su entrevista por teléfono con un trabajador del caso es el martes 8 de diciembre, 1:30 p. m. Le envié una confirmación por mensaje de texto y correo. Si no puede asistir, la oficina le debe enviar un aviso y puede cambiar la cita (7 CFR 273.2(e)(3)).",
      "spoken_reply": "Listo: su entrevista por teléfono con un trabajador del caso es el martes 8 de diciembre, 1:30 p. m. Le envié una confirmación por mensaje de texto y correo. Si no puede asistir, la oficina le debe enviar un aviso y puede cambiar la cita.",
-     "reply_heard": "Listo.  Su entrevista por teléfono con un trabajador del caso es el martes 8 de diciembre, 1.30 pm.  Le envié una confirmación por mensaje de texto y correo.  Si no puede asistir, la oficina le debe enviar un aviso y puede cambiar la cita.",
+     "reply_heard": "Listo. Su entrevista por teléfono con un trabajador del caso es el martes 8 de diciembre, 1.30 p.m.  Le envié una confirmación por mensaje de texto y correo.  Si no puede asistir, la oficina le debe enviar un aviso y puede cambiar la cita.",
      "reply_wer": 0.0,
      "action": "interview_booked",
      "tools": [
@@ -150,8 +150,8 @@
      "heard": "No tengo chamba y no me alcanza la lana. ¿Cómo aplico?",
      "reply": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso.\n\nPuedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora te falta lana o estás sin chamba, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). ¿Quieres empezar con la información básica?",
      "spoken_reply": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta lana o estás sin chamba, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
-     "reply_heard": "Hola, soy un asistente automático que usa inteligencia artificial.  No una persona. Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta lana o estás sin chamba, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
-     "reply_wer": 0.027,
+     "reply_heard": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta lana o estás sin chamba, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+     "reply_wer": 0.009,
      "action": "apply_help",
      "tools": [
       "language_detection"
@@ -173,8 +173,8 @@
      "heard": "Che, ¿vos me podés ayudar a solicitar? No tengo laburo.",
      "reply": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso.\n\nPodés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora te falta dinero o estás sin laburo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). ¿Querés empezar con la información básica?",
      "spoken_reply": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin laburo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
-     "reply_heard": "Hola, soy un asistente automático que usa inteligencia artificial, IA.  no una persona. Te puedo ayudar a solicitar Snap, cupones de comida, contestar tus preguntas  sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Podés presentar tu solicitud por Internet, en persona, en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta dinero o estás sin laburo, pedí servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Querías empezar con información básica?",
-     "reply_wer": 0.018,
+     "reply_heard": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Te puedo ayudar a solicitar Snap, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona, en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin laburo, pedí servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+     "reply_wer": 0.027,
      "action": "apply_help",
      "tools": [
       "language_detection"
@@ -203,7 +203,7 @@
    ]
   }
  ],
- "exact_transcripts": 11,
+ "exact_transcripts": 10,
  "turns": 11,
- "reply_wer_max": 0.056
+ "reply_wer_max": 0.027
 }

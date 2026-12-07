@@ -14,3 +14,6 @@ data/cases_holdout/
 reports/eval_latest.json
 reports/tmp_*.json
 audit/
+
+# private planning notes (kept on disk, never published)
+docs/ORIGIN-PLAN-AND-ROAST-*.md
