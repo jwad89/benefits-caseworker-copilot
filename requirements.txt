@@ -1,0 +1,6 @@
+pypdf==7.3.0
+pillow==13.0.0
+rapidocr==3.10.0
+onnxruntime==1.32.0
+defusedxml==0.7.1
+pytest==9.2.0

@@ -66,7 +66,7 @@ These questions use SNAP words, so a vocabulary gate lets them through. False ab
   - inbox escaping
   - the identity gate
   - the AI disclosure
-- **Tests:** `python -m pytest`: 90 passed.
+- **Tests:** `python -m pytest`: 94 passed.
 
 ## What is mocked
 
