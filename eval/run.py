@@ -74,6 +74,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", choices=["all", "qa", "documents", "isolation", "agent"], default="all")
     ap.add_argument("--questions", default=str(ROOT / "eval/questions.jsonl"))
+    ap.add_argument("--split", choices=["all", "tune", "holdout"], default="all",
+                    help="eval/split.json: tune is for diagnosis, holdout is reported untouched")
     ap.add_argument("--out", default=str(ROOT / "reports/eval_latest.json"))
     args = ap.parse_args(argv)
 
@@ -85,6 +87,10 @@ def main(argv=None) -> int:
     if args.suite in ("all", "qa"):
         kb = load_kb(ROOT)
         items = load_questions(Path(args.questions))
+        if args.split != "all":
+            split = json.loads((ROOT / "eval/split.json").read_text(encoding="utf-8"))["split"]
+            items = [i for i in items if split[i["id"].removesuffix("-es")] == args.split]
+        report["split"] = args.split
         report["kb"] = {"chunks": len(kb.chunks), "manifest": kb.manifest}
         report["gold_check"] = validate_gold(items, kb)
         qa = run_qa(kb, items)
