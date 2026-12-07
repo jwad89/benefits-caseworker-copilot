@@ -16,3 +16,10 @@ def test_translates_domain_words_and_drops_spanish_stopwords():
 def test_regional_words_map():
     assert "job" in translate_query("perdí la chamba")
     assert "bus" in translate_query("pago la guagua para ir al trabajo")
+
+
+def test_english_with_words_spanish_also_uses_stays_english():
+    from bcc.lang import detect_language
+    assert detect_language("Am I eligible? Just tell me yes or no") == "en"
+    assert detect_language("No, me neither, I have no job") == "en"
+    assert detect_language("No tengo trabajo y me falta dinero") == "es"

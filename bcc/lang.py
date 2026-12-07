@@ -105,14 +105,22 @@ def fold(text: str) -> str:
 _ES_STOP_FOLDED = frozenset(fold(w) for w in _ES_STOP)
 
 
+# Words that are just as common in English ("tell me", "no") are not evidence of Spanish.
+_SHARED = frozenset({"me", "no", "a", "son", "come", "he", "solo", "sin", "pan", "red", "once", "fin"})
+_EN_MARKERS = frozenset({"the", "i", "my", "is", "are", "do", "does", "can", "what", "how", "yes", "just",
+                         "tell", "and", "to", "for", "of", "am", "have", "get", "you", "it", "this", "will",
+                         "neither", "job", "if", "with", "need"})
+
+
 def detect_language(text: str) -> str:
     if re.search(r"[¿¡ñ]", text.lower()):
         return "es"
     words = re.findall(r"[a-záéíóúüñ]+", text.lower())
     if not words:
         return "en"
-    es = sum(w in _ES_MARKERS for w in words)
-    return "es" if es / len(words) >= 0.2 and es >= 2 else "en"
+    es = sum(w in _ES_MARKERS and w not in _SHARED for w in words)
+    en = sum(w in _EN_MARKERS for w in words)
+    return "es" if es >= 2 and es > en and es / len(words) >= 0.2 else "en"
 
 
 def translate_query(text: str) -> str:
