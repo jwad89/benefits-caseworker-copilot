@@ -1,0 +1,341 @@
+{
+ "judges": {
+  "gpt-audio": "openai/gpt-audio",
+  "qwen-omni": "qwen/qwen3.8-omni-flash",
+  "mimo": "xiaomi/mimo-v2.6-pro",
+  "muse": "meta/muse-wonder",
+  "gemini": "google/gemini-4-carbon"
+ },
+ "stt": "openai/whisper-large-v3",
+ "sentences": {
+  "dev": "حضرتك ممكن تقدم دلوقتي من البيت، والمقابلة هتكون يوم التلات الساعة تسعة الصبح. ياريت تجهز ورق المرتب بتاع آخر تلاتين يوم.",
+  "holdout": "لو الفلوس قليلة الشهر ده، الطلب ممكن يتراجع بسرعة. حد من الموظفين هيبص على الورق ويكلم حضرتك عشان يأكد الميعاد."
+ },
+ "labels": [
+  "egyptian",
+  "msa",
+  "levantine",
+  "gulf",
+  "maghrebi"
+ ],
+ "prompt": "You will hear one short clip of Arabic speech. Judge the speaker's pronunciation and accent (how jim and qaf are said, intonation), not only the vocabulary. Which variety does the speaker sound like? Answer with exactly one word from this list: egyptian, msa, levantine, gulf, maghrebi.",
+ "scores": {
+  "dev": {
+   "gemini-3.8-flash-tts": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "egyptian",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "egyptian",
+      "muse": "egyptian",
+      "gemini": "egyptian"
+     }
+    ],
+    "mean_wer": 0.048
+   },
+   "gemini-2.5-pro-tts": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "egyptian",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "egyptian",
+      "muse": "egyptian",
+      "gemini": "egyptian"
+     }
+    ],
+    "mean_wer": 0.048
+   },
+   "eleven-v3+tag": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "egyptian",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "egyptian",
+      "muse": "egyptian",
+      "gemini": "egyptian"
+     }
+    ],
+    "mean_wer": 0.048
+   },
+   "control-gulf": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "gulf",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "egyptian",
+      "muse": "gulf",
+      "gemini": "gulf"
+     }
+    ],
+    "mean_wer": 0.286
+   },
+   "control-levantine": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "levantine",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "egyptian",
+      "muse": "egyptian",
+      "gemini": "levantine"
+     }
+    ],
+    "mean_wer": 0.286
+   }
+  },
+  "holdout": {
+   "gemini-3.8-flash-tts": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "egyptian",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "unclear:",
+      "muse": "egyptian",
+      "gemini": "egyptian"
+     }
+    ],
+    "mean_wer": 0.1
+   },
+   "gemini-2.5-pro-tts": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "egyptian",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "egyptian",
+      "muse": "egyptian",
+      "gemini": "msa"
+     }
+    ],
+    "mean_wer": 0.25
+   },
+   "eleven-v3+tag": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "egyptian",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "unclear:",
+      "muse": "egyptian",
+      "gemini": "egyptian"
+     }
+    ],
+    "mean_wer": 0.1
+   },
+   "control-gulf": {
+    "n": 1,
+    "egyptian_judged_share": 0.0,
+    "intended": "gulf",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "gulf",
+      "mimo": "egyptian",
+      "muse": "gulf",
+      "gemini": "gulf"
+     }
+    ],
+    "mean_wer": 0.25
+   },
+   "control-levantine": {
+    "n": 1,
+    "egyptian_judged_share": 1.0,
+    "intended": "levantine",
+    "labels": [
+     {
+      "gpt-audio": "egyptian",
+      "qwen-omni": "egyptian",
+      "mimo": "egyptian",
+      "muse": "egyptian",
+      "gemini": "levantine"
+     }
+    ],
+    "mean_wer": 0.05
+   }
+  }
+ },
+ "rows": [
+  {
+   "split": "dev",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "egyptian",
+   "clip": "ar_dev_gemini-3.8-flash-tts.wav",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "egyptian",
+    "muse": "egyptian",
+    "gemini": "egyptian"
+   },
+   "verdict": "egyptian",
+   "wer": 0.048,
+   "heard": "حضرتك ممكن تقدم دلوقتي من البيت والمقابلة هتكون يوم الثلاث الساعة 9 الصبح ياريت تجهز ورق المرتب بتاع آخر 30 يوم"
+  },
+  {
+   "split": "dev",
+   "candidate": "gemini-2.5-pro-tts",
+   "region": "egyptian",
+   "clip": "ar_dev_gemini-2.5-pro-tts.wav",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "egyptian",
+    "muse": "egyptian",
+    "gemini": "egyptian"
+   },
+   "verdict": "egyptian",
+   "wer": 0.048,
+   "heard": "حضرتك ممكن تقدم دلوقتي من البيت والمقابلة هتكون يوم الثلاث الساعة 9 الصبح ياريت تجهز ورق المرتب بتاع آخر 30 يوم"
+  },
+  {
+   "split": "dev",
+   "candidate": "eleven-v3+tag",
+   "region": "egyptian",
+   "clip": "ar_dev_eleven-v3+tag.mp3",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "egyptian",
+    "muse": "egyptian",
+    "gemini": "egyptian"
+   },
+   "verdict": "egyptian",
+   "wer": 0.048,
+   "heard": "حضرتك ممكن تقدم دلوقتي من البيت والمقابلة هتكون يوم الثلاث الساعة تسعة الصبح ياريت تجهز وراء المرتب بتاع آخر ثلاثين يوم"
+  },
+  {
+   "split": "dev",
+   "candidate": "control-gulf",
+   "region": "gulf",
+   "clip": "ar_dev_control-gulf.wav",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "egyptian",
+    "muse": "gulf",
+    "gemini": "gulf"
+   },
+   "verdict": "egyptian",
+   "wer": 0.286,
+   "heard": "حضرتك ممكن تقدم الحين من البيت والمقابلة حتكون يوم الثلاث ساعة ساعة الصبح  يريد تجهز ورق المرتب بتاع آخر 30 يوم"
+  },
+  {
+   "split": "dev",
+   "candidate": "control-levantine",
+   "region": "levantine",
+   "clip": "ar_dev_control-levantine.wav",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "egyptian",
+    "muse": "egyptian",
+    "gemini": "levantine"
+   },
+   "verdict": "egyptian",
+   "wer": 0.286,
+   "heard": "حضرتك ممكن تقدم دلوقتي من البيت، والمقابلة حتكون يوم الثلاث الساعة 9 الصبح.  ياري تتجهز وراء المرتب تبع آخر 30 يوم."
+  },
+  {
+   "split": "holdout",
+   "candidate": "gemini-3.8-flash-tts",
+   "region": "egyptian",
+   "clip": "ar_holdout_gemini-3.8-flash-tts.wav",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "unclear:",
+    "muse": "egyptian",
+    "gemini": "egyptian"
+   },
+   "verdict": "egyptian",
+   "wer": 0.1,
+   "heard": "لو الفلوس قليل الشهر ده، الطلب ممكن يتراجع بسرعة حد من الموظفين هيبص على الورق ويكلم حضرتك عشان يأكد المعاد"
+  },
+  {
+   "split": "holdout",
+   "candidate": "gemini-2.5-pro-tts",
+   "region": "egyptian",
+   "clip": "ar_holdout_gemini-2.5-pro-tts.wav",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "egyptian",
+    "muse": "egyptian",
+    "gemini": "msa"
+   },
+   "verdict": "egyptian",
+   "wer": 0.25,
+   "heard": "إذا الفلوس قليل الشهر ده  الطلب ممكن يتراجع بسرعة.  حد من الموظفين حيبص على الورق ويكلم حضرتك عشان يأكن المعاد"
+  },
+  {
+   "split": "holdout",
+   "candidate": "eleven-v3+tag",
+   "region": "egyptian",
+   "clip": "ar_holdout_eleven-v3+tag.mp3",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "unclear:",
+    "muse": "egyptian",
+    "gemini": "egyptian"
+   },
+   "verdict": "egyptian",
+   "wer": 0.1,
+   "heard": "لو الفلوس قليل الشهر ده، الطلب ممكن يتراجع بسرعة.  حد من الموظفين هيبص على الورق ويكلم حضرتك عشان يأكد المعاد"
+  },
+  {
+   "split": "holdout",
+   "candidate": "control-gulf",
+   "region": "gulf",
+   "clip": "ar_holdout_control-gulf.wav",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "gulf",
+    "mimo": "egyptian",
+    "muse": "gulf",
+    "gemini": "gulf"
+   },
+   "verdict": "no_majority",
+   "wer": 0.25,
+   "heard": "لو الفلوس قليل شهر ذا  الطلب ممكن يتراجع بسرعة  حد من الموظفين حيبص على الورق ويكلم حضرتك عشان يأكد الموعد"
+  },
+  {
+   "split": "holdout",
+   "candidate": "control-levantine",
+   "region": "levantine",
+   "clip": "ar_holdout_control-levantine.wav",
+   "labels": {
+    "gpt-audio": "egyptian",
+    "qwen-omni": "egyptian",
+    "mimo": "egyptian",
+    "muse": "egyptian",
+    "gemini": "levantine"
+   },
+   "verdict": "egyptian",
+   "wer": 0.05,
+   "heard": "لو الفلوس قليل الشهر ده، الطلب ممكن يتراجع بسرعة. حد من الموظفين هيبص على الورق ويكلم حضرتك عشان يأكد الميعاد."
+  }
+ ],
+ "spent_usd": 0.5201
+}

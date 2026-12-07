@@ -60,6 +60,15 @@ CANDIDATES_AR = {
     "gemini-2.5-pro-tts": {"model": "google/gemini-2.5-pro-tts", "voice": "Charon", "fmt": "wav",
                            "steer": "instructions"},
     "eleven-v3+tag": {"model": "elevenlabs/eleven-v3", "voice": "sarah", "fmt": "mp3", "steer": "tag"},
+    # Negative controls: the same Masri sentence, voice told to use another accent. If the judges
+    # still say "egyptian" here, they are reading the words, not hearing the accent.
+    "control-gulf": {"model": "google/gemini-3.8-flash-tts", "voice": "Charon", "fmt": "wav", "steer": "instructions",
+                     "expect": "gulf", "accent": "Speak Arabic as a native speaker from Riyadh, Saudi Arabia, with a "
+                                                 "natural Gulf (Najdi) accent and Gulf intonation."},
+    "control-levantine": {"model": "google/gemini-3.8-flash-tts", "voice": "Charon", "fmt": "wav",
+                          "steer": "instructions", "expect": "levantine",
+                          "accent": "Speak Arabic as a native speaker from Damascus, Syria, with a natural Levantine "
+                                    "accent: qaf as a glottal stop, jim as a soft 'zh', Levantine intonation."},
 }
 CANDIDATES = {
     "gemini-3.8-flash-tts": {"model": "google/gemini-3.8-flash-tts", "voice": "Kore", "fmt": "wav", "steer": "instructions"},
@@ -105,7 +114,7 @@ def synth(client, cand: dict, region: str, text: str) -> bytes:
 def synth_ar(client, cand: dict, text: str) -> bytes:
     if cand["steer"] == "instructions":
         audio, _ = client.speech(cand["model"], text, voice=cand["voice"], fmt=cand["fmt"],
-                                 instructions=f"{ACCENT_EGYPT} {TONE['usted']}")
+                                 instructions=f"{cand.get('accent', ACCENT_EGYPT)} {TONE['usted']}")
     else:
         audio, _ = client.speech(cand["model"], f"[Egyptian accent] {text}", voice=cand["voice"], fmt=cand["fmt"])
     return audio
@@ -113,7 +122,7 @@ def synth_ar(client, cand: dict, text: str) -> bytes:
 
 def run_one_ar(client, out_dir: Path, split: str, name: str) -> dict:
     cand, text = CANDIDATES_AR[name], SENTENCES_AR[split]
-    row = {"split": split, "candidate": name, "region": "egyptian"}
+    row = {"split": split, "candidate": name, "region": cand.get("expect", "egyptian")}
     path = out_dir / f"ar_{split}_{name}.{cand['fmt']}"
     try:
         audio = path.read_bytes() if path.exists() else synth_ar(client, cand, text)
@@ -139,6 +148,7 @@ def score_ar(rows: list[dict], split: str) -> dict:
         rs = [r for r in rows if r["split"] == split and r["candidate"] == name and "error" not in r]
         out[name] = {"n": len(rs)} if not rs else {
             "n": len(rs), "egyptian_judged_share": round(sum(r["verdict"] == "egyptian" for r in rs) / len(rs), 3),
+            "intended": rs[0]["region"],
             "labels": [r["labels"] for r in rs], "mean_wer": round(sum(r["wer"] for r in rs) / len(rs), 3)}
     return out
 
@@ -205,7 +215,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", default=str(ROOT / ".cache/voice_bakeoff"))
     ap.add_argument("--splits", nargs="*", default=["dev", "holdout"])
-    ap.add_argument("--candidates", nargs="*", default=list(CANDIDATES))
+    ap.add_argument("--candidates", nargs="*", default=None)
     ap.add_argument("--rejudge", action="store_true", help="reuse saved clips; rerun only judges and STT")
     ap.add_argument("--lang", choices=["es", "ar"], default="es")
     args = ap.parse_args(argv)
@@ -214,7 +224,7 @@ def main(argv=None) -> int:
     client = OpenRouterClient()
     before = client.account_usage()
     if args.lang == "ar":
-        names = [n for n in args.candidates if n in CANDIDATES_AR] or list(CANDIDATES_AR)
+        names = [n for n in (args.candidates or CANDIDATES_AR) if n in CANDIDATES_AR]
         jobs = [(s, n) for s in args.splits for n in names]
         with ThreadPoolExecutor(max_workers=6) as pool:
             rows = list(pool.map(lambda j: run_one_ar(client, out_dir, *j), jobs))
@@ -228,7 +238,7 @@ def main(argv=None) -> int:
         print("errors:", [r for r in rows if "error" in r][:5])
         print("spent $", report["spent_usd"])
         return 0
-    jobs = [(s, n, r) for s in args.splits for n in args.candidates for r in REGIONS]
+    jobs = [(s, n, r) for s in args.splits for n in (args.candidates or CANDIDATES) for r in REGIONS]
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = list(pool.map(lambda j: run_one(client, out_dir, *j, rejudge=args.rejudge), jobs))
     report = {"judges": JUDGES, "stt": STT, "sentences": SENTENCES, "labels": LABELS,
