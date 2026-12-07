@@ -1,0 +1,3932 @@
+{
+  "generated_at": "2026-12-07T04:06:11+00:00",
+  "data": "synthetic test items and public rules only",
+  "suites": {
+    "qa": {
+      "summary": {
+        "n_items": 200,
+        "n_in_scope": 180,
+        "n_out_of_scope": 20,
+        "grounding_rate": 1.0,
+        "n_claims": 204,
+        "abstention_accuracy": 0.9,
+        "false_abstention_rate": 0.6166666666666667,
+        "latency_p50_ms": 4.463,
+        "latency_p95_ms": 7.155,
+        "citation_hit_at_1_en": 0.2111111111111111,
+        "citation_hit_at_3_en": 0.35555555555555557,
+        "citation_hit_at_1_es": 0.044444444444444446,
+        "citation_hit_at_3_es": 0.1
+      },
+      "items": [
+        {
+          "id": "q001",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I rent a room in a house with three other people, but I buy and cook my own groceries. Can I apply just for myself?",
+          "expected": [
+            "7 CFR 273.1(a)(2)"
+          ],
+          "shown": [
+            "VA SNAP Manual X.A.4",
+            "7 CFR 273.9(d)(6)(ii)",
+            "7 CFR 273.11(g)(3)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 7.155,
+          "reason": null
+        },
+        {
+          "id": "q001-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Rento un cuarto en una casa con otras tres personas, pero yo compro y cocino mi propia comida. ¿Me puedes decir si puedo aplicar solo yo?",
+          "expected": [
+            "7 CFR 273.1(a)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.896,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q002",
+          "lang": "en",
+          "in_scope": true,
+          "question": "A 20-year-old still lives with her mom but says she buys her own food. Can I set her up as her own case?",
+          "expected": [
+            "7 CFR 273.1(b)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.707,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q002-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Una muchacha de 20 años todavía vive con su mamá, pero dice que compra su propia comida. Disculpe, ¿sabe usted si le puedo abrir un caso aparte?",
+          "expected": [
+            "7 CFR 273.1(b)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.542,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q003",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Grandpa is 70, permanently disabled and can't cook, and lives with his son's family. What would stop him from being his own household?",
+          "expected": [
+            "7 CFR 273.1(b)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.971,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q003-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El abuelo tiene 70 años, tiene una discapacidad permanente, no puede cocinar y vive con la familia de su hijo. Oye, ¿sabes qué le impediría tener su propio caso?",
+          "expected": [
+            "7 CFR 273.1(b)(2)"
+          ],
+          "shown": [
+            "7 CFR 273.1(b)(2)",
+            "VA SNAP Manual VI.A.4",
+            "7 CFR 273.10(f)(1)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 2,
+          "claims_supported": 2,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 7.646,
+          "reason": null
+        },
+        {
+          "id": "q004",
+          "lang": "en",
+          "in_scope": true,
+          "question": "A man pays the family for a room plus three meals a day. How much does he have to pay before I treat him as a boarder?",
+          "expected": [
+            "7 CFR 273.1(b)(3)"
+          ],
+          "shown": [
+            "7 CFR 273.1(b)(3)",
+            "VA SNAP Manual VI.B.2",
+            "VA SNAP Manual VI.B.1"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.313,
+          "reason": null
+        },
+        {
+          "id": "q004-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Un señor le paga a la familia por un cuarto y tres comidas al día. ¿Me puede decir cuánto tiene que pagar para que yo lo considere huésped (boarder)?",
+          "expected": [
+            "7 CFR 273.1(b)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.295,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q005",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I rent out a bedroom but I don't feed the guy renting it. Can he get food stamps on his own?",
+          "expected": [
+            "7 CFR 273.1(b)(5)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.165,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q005-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Le rento una recámara a un muchacho pero no le doy de comer. ¿Me puedes decir si él puede sacar sus estampillas de comida por su cuenta?",
+          "expected": [
+            "7 CFR 273.1(b)(5)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.389,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q006",
+          "lang": "en",
+          "in_scope": true,
+          "question": "My aunt's home health aide lives with her full time. Does the aide have to be on my aunt's case?",
+          "expected": [
+            "7 CFR 273.1(b)(6)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.244,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q006-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "La asistente de salud de mi tía vive con ella de tiempo completo. Disculpe, ¿sabe usted si tiene que estar en el caso de mi tía?",
+          "expected": [
+            "7 CFR 273.1(b)(6)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.6,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q007",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The applicant says her husband walked off the job with his union last week. Can they still get benefits?",
+          "expected": [
+            "7 CFR 273.1(e)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 8.632,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q007-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "La solicitante dice que su esposo se fue a huelga con el sindicato la semana pasada. Oye, ¿sabes si todavía pueden recibir beneficios?",
+          "expected": [
+            "7 CFR 273.1(e)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.004,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q008",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Do I have to go to the office in person to turn in my food stamp application, or can I send it some other way?",
+          "expected": [
+            "7 CFR 273.2(c)(1)"
+          ],
+          "shown": [
+            "7 CFR 273.2(c)(2)",
+            "VA SNAP Manual II.B.1",
+            "7 CFR 273.2(n)(3)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.68,
+          "reason": null
+        },
+        {
+          "id": "q008-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puede decir si tengo que ir en persona a la oficina para entregar mi solicitud de cupones, o la puedo mandar de otra forma?",
+          "expected": [
+            "7 CFR 273.2(c)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.864,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q009",
+          "lang": "en",
+          "in_scope": true,
+          "question": "A client called to say she wants to pull her application. What do I need to note in the file?",
+          "expected": [
+            "7 CFR 273.2(c)(6)"
+          ],
+          "shown": [
+            "VA SNAP Manual II.B.4",
+            "7 CFR 273.12(a)(5)(ii)",
+            "VA SNAP Manual II.G.1"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.368,
+          "reason": null
+        },
+        {
+          "id": "q009-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Una clienta llamó para decir que quiere retirar su solicitud. ¿Me puedes decir qué tengo que anotar en el expediente?",
+          "expected": [
+            "7 CFR 273.2(c)(6)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.385,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q010",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client just didn't show up for her interview. Can I deny her for refusing to cooperate?",
+          "expected": [
+            "7 CFR 273.2(d)(1)"
+          ],
+          "shown": [
+            "VA SNAP Manual II.C",
+            "7 CFR 273.2(d)(1)",
+            "7 CFR 273.2(d)(2)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.382,
+          "reason": null
+        },
+        {
+          "id": "q010-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "La clienta simplemente no se presentó a su entrevista. Disculpe, ¿sabe usted si la puedo negar por no cooperar?",
+          "expected": [
+            "7 CFR 273.2(d)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.354,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q011",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I don't have a car and I live way out in the country. Can my interview be done over the phone?",
+          "expected": [
+            "7 CFR 273.2(e)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.245,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q011-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "No tengo carro, vivo en el campo y la guagua no llega hasta allá. Oye, ¿sabes si me pueden hacer la entrevista por teléfono?",
+          "expected": [
+            "7 CFR 273.2(e)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.198,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q012",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I missed my phone interview yesterday. Is my application dead now?",
+          "expected": [
+            "7 CFR 273.2(e)(3)"
+          ],
+          "shown": [
+            "7 CFR 273.14(b)(3)",
+            "7 CFR 273.2(e)(3)",
+            "VA SNAP Manual II.D.1"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.137,
+          "reason": null
+        },
+        {
+          "id": "q012-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Ayer se me pasó la entrevista por teléfono. ¿Me puede decir si ya se murió mi solicitud?",
+          "expected": [
+            "7 CFR 273.2(e)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.218,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q013",
+          "lang": "en",
+          "in_scope": true,
+          "question": "What's the shortest deadline I'm allowed to give a household to bring in their proofs?",
+          "expected": [
+            "7 CFR 273.2(f)"
+          ],
+          "shown": [
+            "7 CFR 273.2(h)(1)",
+            "VA SNAP Manual VI.D.2",
+            "7 CFR 273.2(f)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.854,
+          "reason": null
+        },
+        {
+          "id": "q013-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puedes decir cuál es el plazo más corto que le puedo dar a un hogar para que traiga sus comprobantes?",
+          "expected": [
+            "7 CFR 273.2(f)"
+          ],
+          "shown": [
+            "7 CFR 273.2(f)(1)(viii)",
+            "7 CFR 273.6(b)(4)",
+            "7 CFR 273.2(f)(1)(v)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 9.004,
+          "reason": null
+        },
+        {
+          "id": "q014",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The employer won't answer my calls or give the client a pay statement. How am I supposed to budget the income?",
+          "expected": [
+            "7 CFR 273.2(f)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 7.001,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q014-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El patrón no contesta mis llamadas ni le da a la clienta un comprobante de sueldo. Disculpe, ¿sabe usted cómo calculo el ingreso?",
+          "expected": [
+            "7 CFR 273.2(f)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.725,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q015",
+          "lang": "en",
+          "in_scope": true,
+          "question": "At renewal, the client's Social Security check went up by $20. Do I need new proof of it?",
+          "expected": [
+            "7 CFR 273.2(f)(8)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.E.12",
+            "VA SNAP Manual III.D",
+            "VA SNAP Manual III.F.3"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 7.054,
+          "reason": null
+        },
+        {
+          "id": "q015-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "En la renovación, el cheque del Seguro Social del cliente subió $20. Oye, ¿sabes si necesito un comprobante nuevo?",
+          "expected": [
+            "7 CFR 273.2(f)(8)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.207,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q016",
+          "lang": "en",
+          "in_scope": true,
+          "question": "How long does the agency have to make a decision on my application?",
+          "expected": [
+            "7 CFR 273.2(g)(1)"
+          ],
+          "shown": [
+            "VA SNAP Manual II.B.5",
+            "7 CFR 273.15(c)(1)",
+            "7 CFR 273.2(i)(3)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 8.202,
+          "reason": null
+        },
+        {
+          "id": "q016-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puede decir cuánto tiempo tiene la agencia para decidir sobre mi solicitud?",
+          "expected": [
+            "7 CFR 273.2(g)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.001,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q017",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The applicant skipped the interview and never called back. When do I send the denial?",
+          "expected": [
+            "7 CFR 273.2(g)(3)"
+          ],
+          "shown": [
+            "7 CFR 273.14(b)(3)",
+            "VA SNAP Manual II.I.1",
+            "VA SNAP Manual II.D.1"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 7.926,
+          "reason": null
+        },
+        {
+          "id": "q017-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El solicitante faltó a la entrevista y nunca volvió a llamar. ¿Me puedes decir cuándo le mando la negación?",
+          "expected": [
+            "7 CFR 273.2(g)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.485,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q018",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I have almost no money coming in this month and only $40 in the bank. Can I get help faster?",
+          "expected": [
+            "7 CFR 273.2(i)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 10.155,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q018-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Ahorita casi no me entra dinero este mes y solo tengo $40 en el banco. Disculpe, ¿sabe usted si me pueden ayudar más rápido?",
+          "expected": [
+            "7 CFR 273.2(i)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.627,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q019",
+          "lang": "en",
+          "in_scope": true,
+          "question": "If I qualify for the emergency fast-track, how soon will the benefits be on my card?",
+          "expected": [
+            "7 CFR 273.2(i)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.661,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q019-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Si califico para el trámite de emergencia, ¿sabes qué tan pronto me ponen los beneficios en la tarjeta?",
+          "expected": [
+            "7 CFR 273.2(i)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.153,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q020",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I'm taking two classes at the community college, about half a full load. Does that knock me out of SNAP?",
+          "expected": [
+            "7 CFR 273.5(a)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.195,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q020-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Estoy tomando dos clases en el colegio comunitario, como medio tiempo. ¿Me puede decir si eso me saca de SNAP?",
+          "expected": [
+            "7 CFR 273.5(a)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.73,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q021",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I'm a full-time college student and I work 22 hours a week at a paid job. Can I still get benefits?",
+          "expected": [
+            "7 CFR 273.5(b)(5)"
+          ],
+          "shown": [
+            "7 CFR 273.5(b)(5)",
+            "7 CFR 273.7(i)(3)",
+            "VA SNAP Manual VI.D.3"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 10.772,
+          "reason": null
+        },
+        {
+          "id": "q021-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Soy estudiante universitario de tiempo completo y tengo una chamba pagada de 22 horas a la semana. ¿Me puedes decir si todavía puedo recibir beneficios?",
+          "expected": [
+            "7 CFR 273.5(b)(5)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 9.379,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q022",
+          "lang": "en",
+          "in_scope": true,
+          "question": "A student qualifies through work-study during the semester. Does that exemption keep going over the summer if she isn't working?",
+          "expected": [
+            "7 CFR 273.5(b)(6)"
+          ],
+          "shown": [
+            "7 CFR 273.5(b)(6)",
+            "7 CFR 273.5(b)(5)",
+            "7 CFR 273.7(b)(1)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.995,
+          "reason": null
+        },
+        {
+          "id": "q022-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Una estudiante califica por work-study durante el semestre. Disculpe, ¿sabe usted si la exención sigue en el verano si ella no está trabajando?",
+          "expected": [
+            "7 CFR 273.5(b)(6)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.508,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q023",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I'm in school full time and I take care of my 4-year-old. Does the student rule still apply to me?",
+          "expected": [
+            "7 CFR 273.5(b)(8)"
+          ],
+          "shown": [
+            "7 CFR 273.5(b)(6)",
+            "7 CFR 273.5(b)(10)",
+            "7 CFR 273.9(c)(3)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 8.638,
+          "reason": null
+        },
+        {
+          "id": "q023-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Estudio tiempo completo y cuido a mi niño de 4 años. Oye, ¿sabes si me aplica la regla de estudiantes?",
+          "expected": [
+            "7 CFR 273.5(b)(8)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.856,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q024",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Single dad, full-time university student, raising a 9-year-old by himself. Does he count as an eligible student?",
+          "expected": [
+            "7 CFR 273.5(b)(10)"
+          ],
+          "shown": [
+            "7 CFR 273.5(b)(10)",
+            "7 CFR 273.5(a)",
+            "7 CFR 273.5(b)(11)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 7.029,
+          "reason": null
+        },
+        {
+          "id": "q024-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Papá soltero, estudiante universitario de tiempo completo, cría solo a una niña de 9 años. ¿Me puede decir si cuenta como estudiante elegible?",
+          "expected": [
+            "7 CFR 273.5(b)(10)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 7.341,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q025",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The college student is on spring break right now. Is he still considered enrolled?",
+          "expected": [
+            "7 CFR 273.5(c)"
+          ],
+          "shown": [
+            "7 CFR 273.5(a)",
+            "7 CFR 273.5(b)(11)",
+            "7 CFR 273.5(b)(10)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.514,
+          "reason": null
+        },
+        {
+          "id": "q025-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El estudiante está de vacaciones de primavera ahorita. ¿Me puedes decir si se le sigue considerando inscrito?",
+          "expected": [
+            "7 CFR 273.5(c)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.794,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q026",
+          "lang": "en",
+          "in_scope": true,
+          "question": "This household gets TANF, so they're categorically eligible. Do I still need to count their savings?",
+          "expected": [
+            "7 CFR 273.8(a)"
+          ],
+          "shown": [
+            "VA SNAP Manual II.G.4",
+            "7 CFR 273.2(j)(2)(ii)",
+            "7 CFR 273.2(j)(2)(i)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.929,
+          "reason": null
+        },
+        {
+          "id": "q026-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Este hogar recibe TANF, así que es elegible por categoría. Disculpe, ¿sabe usted si todavía tengo que contar sus ahorros?",
+          "expected": [
+            "7 CFR 273.8(a)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.549,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q027",
+          "lang": "en",
+          "in_scope": true,
+          "question": "How much money can we have in the bank and still get SNAP? My husband is 68.",
+          "expected": [
+            "7 CFR 273.8(b)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.E.11",
+            "7 CFR 273.9(c)(1)(vii)",
+            "VA SNAP Manual VI.A.2"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.818,
+          "reason": null
+        },
+        {
+          "id": "q027-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Oye, ¿sabes cuánto dinero podemos tener en el banco y seguir recibiendo SNAP? Mi esposo tiene 68 años.",
+          "expected": [
+            "7 CFR 273.8(b)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.106,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q028",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client's name is on a savings account with her sister, who lives somewhere else. Do I count the whole balance?",
+          "expected": [
+            "7 CFR 273.8(d)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.E.11",
+            "7 CFR 273.8(e)(20)",
+            "7 CFR 273.8(c)(1)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 7.096,
+          "reason": null
+        },
+        {
+          "id": "q028-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El nombre de la clienta está en una cuenta de ahorros con su hermana, que vive en otro lado. ¿Me puede decir si cuento todo el saldo?",
+          "expected": [
+            "7 CFR 273.8(d)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.019,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q029",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I own the house I live in. Does its value count against me?",
+          "expected": [
+            "7 CFR 273.8(e)(1)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.D.1",
+            "VA SNAP Manual XI.F.12",
+            "7 CFR 273.8(f)(1)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 2,
+          "claims_supported": 2,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.072,
+          "reason": null
+        },
+        {
+          "id": "q029-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Soy dueño de la casa donde vivo. ¿Me puedes decir si su valor cuenta en mi contra?",
+          "expected": [
+            "7 CFR 273.8(e)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.144,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q030",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I have about $8,000 sitting in a 401(k) from an old job. Does that count as savings?",
+          "expected": [
+            "7 CFR 273.8(e)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.44,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q030-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Tengo como $8,000 en un 401(k) de un trabajo anterior. Disculpe, ¿sabe usted si eso cuenta como ahorros?",
+          "expected": [
+            "7 CFR 273.8(e)(2)"
+          ],
+          "shown": [
+            "7 CFR 273.8(e)(2)",
+            "7 CFR 273.8(c)(1)",
+            "7 CFR 273.8(e)(20)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.386,
+          "reason": null
+        },
+        {
+          "id": "q031",
+          "lang": "en",
+          "in_scope": true,
+          "question": "We got a big earned income tax credit while we were on SNAP. Will that money count against us in the next few months?",
+          "expected": [
+            "7 CFR 273.8(e)(12)"
+          ],
+          "shown": [
+            "7 CFR 273.8(e)(12)",
+            "7 CFR 273.9(c)(13)",
+            "VA SNAP Manual XI.C.1"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.246,
+          "reason": null
+        },
+        {
+          "id": "q031-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Nos llegó un crédito por ingreso del trabajo (EITC) bien grande mientras estábamos en SNAP. Oye, ¿sabes si ese dinero nos va a contar en los próximos meses?",
+          "expected": [
+            "7 CFR 273.8(e)(12)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.382,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q032",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Two adults in the home each own a car. Do I have to run the equity test on both cars?",
+          "expected": [
+            "7 CFR 273.8(f)(2)"
+          ],
+          "shown": [
+            "7 CFR 273.8(f)(1)",
+            "7 CFR 273.8(f)(2)",
+            "7 CFR 273.8(c)(2)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 2,
+          "claims_supported": 2,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.59,
+          "reason": null
+        },
+        {
+          "id": "q032-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "En la casa hay dos adultos y cada uno tiene carro. ¿Me puede decir si tengo que hacer la prueba de valor neto a los dos carros?",
+          "expected": [
+            "7 CFR 273.8(f)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.138,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q033",
+          "lang": "en",
+          "in_scope": true,
+          "question": "How far back do I ask about money or property the household gave away?",
+          "expected": [
+            "7 CFR 273.8(h)(1)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.F.13",
+            "VA SNAP Manual VI.A.6",
+            "VA SNAP Manual XI.E.6"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.472,
+          "reason": null
+        },
+        {
+          "id": "q033-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puedes decir hasta cuánto tiempo atrás pregunto por dinero o bienes que el hogar regaló o traspasó?",
+          "expected": [
+            "7 CFR 273.8(h)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.727,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q034",
+          "lang": "en",
+          "in_scope": true,
+          "question": "What percent of the poverty level is the gross income limit in the lower 48 states?",
+          "expected": [
+            "7 CFR 273.9(a)(1)"
+          ],
+          "shown": [
+            "7 CFR 273.9(a)(1)",
+            "7 CFR 273.9(a)(3)",
+            "7 CFR 273.12(a)(5)(v)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.114,
+          "reason": null
+        },
+        {
+          "id": "q034-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Disculpe, ¿sabe usted qué porcentaje del nivel de pobreza es el límite de ingreso bruto en los 48 estados continentales?",
+          "expected": [
+            "7 CFR 273.9(a)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.771,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q035",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client is an AmeriCorps VISTA volunteer getting a living stipend. Is that earned or unearned?",
+          "expected": [
+            "7 CFR 273.9(b)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.371,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q035-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El cliente es voluntario de AmeriCorps VISTA y recibe un estipendio para vivir. Oye, ¿sabes si es ingreso del trabajo o no del trabajo?",
+          "expected": [
+            "7 CFR 273.9(b)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.009,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q036",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Does my SSI check count as income for food stamps?",
+          "expected": [
+            "7 CFR 273.9(b)(2)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.E.1",
+            "VA SNAP Manual XI.F.7",
+            "VA SNAP Manual XI.E.12"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.385,
+          "reason": null
+        },
+        {
+          "id": "q036-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puede decir si mi cheque de SSI cuenta como ingreso para los cupones de comida?",
+          "expected": [
+            "7 CFR 273.9(b)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.941,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q037",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Do free meals, or vegetables a neighbor gives us from her garden, count as income?",
+          "expected": [
+            "7 CFR 273.9(c)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.383,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q037-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puedes decir si las comidas gratis, o las verduras que nos regala la vecina de su jardín, cuentan como ingreso?",
+          "expected": [
+            "7 CFR 273.9(c)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.211,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q038",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client got a school loan but has to start paying it back in 45 days. Is it excluded as a deferred loan?",
+          "expected": [
+            "7 CFR 273.9(c)(4)"
+          ],
+          "shown": [
+            "7 CFR 273.9(c)(4)",
+            "7 CFR 273.9(c)(3)",
+            "7 CFR 273.7(c)(8)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.636,
+          "reason": null
+        },
+        {
+          "id": "q038-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El cliente sacó un préstamo escolar pero tiene que empezar a pagarlo en 45 días. Disculpe, ¿sabe usted si se excluye como préstamo diferido?",
+          "expected": [
+            "7 CFR 273.9(c)(4)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.94,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q039",
+          "lang": "en",
+          "in_scope": true,
+          "question": "My 16-year-old is home-schooled and works part time. Do his paychecks count?",
+          "expected": [
+            "7 CFR 273.9(c)(7)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.F.8",
+            "7 CFR 273.9(c)(13)",
+            "VA SNAP Manual XI.C.1"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.372,
+          "reason": null
+        },
+        {
+          "id": "q039-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Mi hijo de 16 años estudia en casa (home-school) y trabaja medio tiempo. Oye, ¿sabes si cuentan sus cheques de pago?",
+          "expected": [
+            "7 CFR 273.9(c)(7)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.909,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q040",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I got my tax refund this month. Are they going to count it as income?",
+          "expected": [
+            "7 CFR 273.9(c)(8)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.F.9",
+            "7 CFR 273.9(c)(8)",
+            "7 CFR 273.11(a)(3)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.539,
+          "reason": null
+        },
+        {
+          "id": "q040-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Me llegó el reembolso de impuestos este mes. ¿Me puede decir si lo van a contar como ingreso?",
+          "expected": [
+            "7 CFR 273.9(c)(8)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.398,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q041",
+          "lang": "en",
+          "in_scope": true,
+          "question": "A charity gave me $200 in cash to help out. Do I have to count it?",
+          "expected": [
+            "7 CFR 273.9(c)(12)"
+          ],
+          "shown": [
+            "7 CFR 273.2(j)(2)(ii)",
+            "VA SNAP Manual XI.F.7",
+            "7 CFR 273.9(c)(1)(vii)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 1,
+          "claims_supported": 1,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.201,
+          "reason": null
+        },
+        {
+          "id": "q041-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Una organización benéfica me dio $200 en efectivo para ayudarme. ¿Me puedes decir si tengo que contarlo?",
+          "expected": [
+            "7 CFR 273.9(c)(12)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.024,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q042",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Under the federal rules, how much of a client's paycheck comes off for the work-earnings deduction?",
+          "expected": [
+            "7 CFR 273.9(d)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.445,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q042-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Según las reglas federales, ¿sabe usted cuánto se le descuenta del cheque de pago al cliente por la deducción de ingresos del trabajo?",
+          "expected": [
+            "7 CFR 273.9(d)(2)"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.C.1",
+            "7 CFR 273.11(b)(2)",
+            "VA SNAP Manual X.A"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.163,
+          "reason": null
+        },
+        {
+          "id": "q043",
+          "lang": "en",
+          "in_scope": true,
+          "question": "My mom is 75 and spends about $60 a month on prescriptions. Does any of that help her benefits?",
+          "expected": [
+            "7 CFR 273.9(d)(3)"
+          ],
+          "shown": [
+            "VA SNAP Manual X.A.5",
+            "7 CFR 273.9(d)(3)",
+            "7 CFR 273.10(d)(3)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.225,
+          "reason": null
+        },
+        {
+          "id": "q043-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Mi mamá tiene 75 años y gasta como $60 al mes en recetas. Oye, ¿sabes si algo de eso le ayuda con sus beneficios?",
+          "expected": [
+            "7 CFR 273.9(d)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.704,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q044",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client pays her own mother, who lives in a different home, to babysit while she works. Can I deduct that?",
+          "expected": [
+            "7 CFR 273.9(d)(4)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.487,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q044-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "La clienta le paga a su propia mamá, que vive en otra casa, para que le cuide al niño mientras trabaja. ¿Me puede decir si puedo deducir eso?",
+          "expected": [
+            "7 CFR 273.9(d)(4)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.497,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q045",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I'm homeless but sometimes pay for a motel. Is there a federal shelter deduction for someone like me?",
+          "expected": [
+            "7 CFR 273.9(d)(6)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.301,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q045-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "No tengo casa pero a veces pago un motel. ¿Me puedes decir si hay alguna deducción federal de vivienda para alguien como yo?",
+          "expected": [
+            "7 CFR 273.9(d)(6)"
+          ],
+          "shown": [
+            "7 CFR 273.9(c)(11)",
+            "VA SNAP Manual X.A.4",
+            "7 CFR 273.9(d)(6)(v)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 2,
+          "claims_supported": 2,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.615,
+          "reason": null
+        },
+        {
+          "id": "q046",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I applied on the 20th. Do I get a whole month of food stamps for this month?",
+          "expected": [
+            "7 CFR 273.10(a)(1)"
+          ],
+          "shown": [
+            "7 CFR 273.10(a)(1)",
+            "VA SNAP Manual II.B.1",
+            "7 CFR 273.7(a)(1)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.386,
+          "reason": null
+        },
+        {
+          "id": "q046-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Apliqué el día 20. Disculpe, ¿sabe usted si me dan el mes completo de cupones para este mes?",
+          "expected": [
+            "7 CFR 273.10(a)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.725,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q047",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client had $2,500 in the bank when she applied but spent most of it before her interview. Which balance do I use?",
+          "expected": [
+            "7 CFR 273.10(b)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.024,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q047-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "La clienta tenía $2,500 en el banco cuando aplicó, pero gastó casi todo antes de la entrevista. Oye, ¿sabes qué saldo uso?",
+          "expected": [
+            "7 CFR 273.10(b)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.62,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q048",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client gets $300 every week. How do I turn that into a monthly figure?",
+          "expected": [
+            "7 CFR 273.10(c)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.4,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q048-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Al cliente le pagan $300 cada semana. ¿Me puede decir cómo lo convierto a una cantidad mensual?",
+          "expected": [
+            "7 CFR 273.10(c)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.906,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q049",
+          "lang": "en",
+          "in_scope": true,
+          "question": "My power bill includes $150 I still owed from last month. Can that old balance count as an expense?",
+          "expected": [
+            "7 CFR 273.10(d)(2)"
+          ],
+          "shown": [
+            "VA SNAP Manual X.A.4",
+            "7 CFR 273.10(d)(4)",
+            "7 CFR 273.9(d)(6)(iii)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.505,
+          "reason": null
+        },
+        {
+          "id": "q049-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Mi recibo de luz incluye $150 que debía del mes pasado. ¿Me puedes decir si ese saldo viejo cuenta como gasto?",
+          "expected": [
+            "7 CFR 273.10(d)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.006,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q050",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Everyone in our home is over 65. How long can we be approved before we have to renew?",
+          "expected": [
+            "7 CFR 273.10(f)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.61,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q050-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Todos en nuestra casa tenemos más de 65 años. Disculpe, ¿sabe usted por cuánto tiempo nos pueden aprobar antes de renovar?",
+          "expected": [
+            "7 CFR 273.10(f)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.106,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q051",
+          "lang": "en",
+          "in_scope": true,
+          "question": "For a household on change reporting, how big a change in non-work income do they have to report?",
+          "expected": [
+            "7 CFR 273.12(a)(1)"
+          ],
+          "shown": [
+            "VA SNAP Manual III.E.2",
+            "7 CFR 273.12(a)(5)(iii)",
+            "7 CFR 273.12(a)(1)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.063,
+          "reason": null
+        },
+        {
+          "id": "q051-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Para un hogar con reporte de cambios, ¿sabes de qué tamaño tiene que ser un cambio en el ingreso que no es del trabajo para que lo reporten?",
+          "expected": [
+            "7 CFR 273.12(a)(1)"
+          ],
+          "shown": [
+            "7 CFR 273.7(b)(2)",
+            "7 CFR 273.12(a)(1)",
+            "7 CFR 273.14(b)(5)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.679,
+          "reason": null
+        },
+        {
+          "id": "q052",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I just started a new job. How many days do I have to let SNAP know?",
+          "expected": [
+            "7 CFR 273.12(a)(2)"
+          ],
+          "shown": [
+            "7 CFR 273.7(m)(7)(iv)",
+            "7 CFR 273.7(j)(3)(ii)",
+            "7 CFR 273.12(a)(1)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.689,
+          "reason": null
+        },
+        {
+          "id": "q052-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Acabo de empezar en una chamba nueva. ¿Me puede decir cuántos días tengo para avisarle a SNAP?",
+          "expected": [
+            "7 CFR 273.12(a)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.889,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q053",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client's hours got cut after her interview but before the approval notice went out. When does she have to tell us?",
+          "expected": [
+            "7 CFR 273.12(a)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.3,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q053-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "A la clienta le recortaron las horas después de la entrevista pero antes de que saliera el aviso de aprobación. ¿Me puedes decir cuándo nos tiene que avisar?",
+          "expected": [
+            "7 CFR 273.12(a)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.33,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q054",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Can I just call to say my roommate moved out, or does it have to be on a form?",
+          "expected": [
+            "7 CFR 273.12(b)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.127,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q054-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Disculpe, ¿sabe usted si puedo nada más llamar para decir que mi compañero de cuarto se mudó, o tiene que ser en un formulario?",
+          "expected": [
+            "7 CFR 273.12(b)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.615,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q055",
+          "lang": "en",
+          "in_scope": true,
+          "question": "A household reported a pay cut that will raise their benefits. By when does the increase have to kick in?",
+          "expected": [
+            "7 CFR 273.12(c)(1)"
+          ],
+          "shown": [
+            "7 CFR 273.12(c)(1)",
+            "VA SNAP Manual III.E.1",
+            "7 CFR 273.12(e)(3)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.853,
+          "reason": null
+        },
+        {
+          "id": "q055-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Un hogar reportó una baja de sueldo que les va a subir los beneficios. Oye, ¿sabes para cuándo tiene que aplicarse el aumento?",
+          "expected": [
+            "7 CFR 273.12(c)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.663,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q056",
+          "lang": "en",
+          "in_scope": true,
+          "question": "When should the renewal-due letter go out for a household on a 12-month certification?",
+          "expected": [
+            "7 CFR 273.14(b)(1)"
+          ],
+          "shown": [
+            "7 CFR 273.14(b)(3)",
+            "7 CFR 273.10(a)(2)",
+            "7 CFR 273.14(b)(1)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.574,
+          "reason": null
+        },
+        {
+          "id": "q056-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puede decir cuándo debe salir la carta de vencimiento para un hogar con certificación de 12 meses?",
+          "expected": [
+            "7 CFR 273.14(b)(1)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.47,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q057",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I missed my renewal interview. Can I get another appointment?",
+          "expected": [
+            "7 CFR 273.14(b)(3)"
+          ],
+          "shown": [
+            "7 CFR 273.14(b)(3)",
+            "7 CFR 273.2(e)(3)",
+            "VA SNAP Manual II.D.1"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.261,
+          "reason": null
+        },
+        {
+          "id": "q057-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Se me pasó la entrevista de renovación. ¿Me puedes decir si me pueden dar otra cita?",
+          "expected": [
+            "7 CFR 273.14(b)(3)"
+          ],
+          "shown": [
+            "7 CFR 273.14(b)(1)",
+            "7 CFR 273.2(e)(3)",
+            "7 CFR 273.14(b)(3)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 2.708,
+          "reason": null
+        },
+        {
+          "id": "q058",
+          "lang": "en",
+          "in_scope": true,
+          "question": "At recert, the client turned in her last missing paper after the certification period ended. How fast do I have to get benefits out?",
+          "expected": [
+            "7 CFR 273.14(b)(4)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.132,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q058-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "En la recertificación, la clienta entregó el último papel que faltaba después de que terminó el periodo. Disculpe, ¿sabe usted qué tan rápido tengo que darle los beneficios?",
+          "expected": [
+            "7 CFR 273.14(b)(4)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.383,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q059",
+          "lang": "en",
+          "in_scope": true,
+          "question": "What's the latest I can turn in my renewal so my benefits don't stop?",
+          "expected": [
+            "7 CFR 273.14(c)(2)"
+          ],
+          "shown": [
+            "7 CFR 273.16(e)(5)",
+            "7 CFR 273.18(c)(1)",
+            "7 CFR 273.9(c)(12)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.839,
+          "reason": null
+        },
+        {
+          "id": "q059-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Oye, ¿sabes cuál es la fecha límite para entregar mi renovación sin que se me corten los beneficios?",
+          "expected": [
+            "7 CFR 273.14(c)(2)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.234,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q060",
+          "lang": "en",
+          "in_scope": true,
+          "question": "My benefits ended last week because I forgot to renew. Do I have to start over as a brand-new applicant?",
+          "expected": [
+            "7 CFR 273.14(e)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.101,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q060-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Se me cortaron los beneficios la semana pasada porque se me olvidó renovar. ¿Me puede decir si tengo que empezar de cero como solicitante nuevo?",
+          "expected": [
+            "7 CFR 273.14(e)(3)"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.95,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q061",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I dropped my application in the county's drop box late Saturday night. What date counts as when I applied?",
+          "expected": [
+            "VA SNAP Manual II.B"
+          ],
+          "shown": [
+            "7 CFR 273.2(i)(3)",
+            "VA SNAP Manual II.B.2",
+            "7 CFR 273.10(e)(3)(ii)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.895,
+          "reason": null
+        },
+        {
+          "id": "q061-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Dejé mi solicitud en el buzón del condado el sábado en la noche. ¿Me puedes decir qué fecha cuenta como el día que apliqué?",
+          "expected": [
+            "VA SNAP Manual II.B"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.089,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q062",
+          "lang": "en",
+          "in_scope": true,
+          "question": "An application came in by mail with too little info for me to screen it for expedited service. What am I supposed to do?",
+          "expected": [
+            "VA SNAP Manual II.B.2"
+          ],
+          "shown": [
+            "7 CFR 273.2(i)(2)",
+            "7 CFR 273.2(i)(3)",
+            "VA SNAP Manual II.B.2"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.323,
+          "reason": null
+        },
+        {
+          "id": "q062-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Llegó por correo una solicitud con muy poca información para evaluar si califica para servicio acelerado. Disculpe, ¿sabe usted qué debo hacer?",
+          "expected": [
+            "VA SNAP Manual II.B.2"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 6.023,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q063",
+          "lang": "en",
+          "in_scope": true,
+          "question": "In Virginia, up to what point can I take back my SNAP application?",
+          "expected": [
+            "VA SNAP Manual II.B.4"
+          ],
+          "shown": [
+            "VA SNAP Manual II.G.4",
+            "7 CFR 273.24(d)(2)",
+            "VA SNAP Manual VI.E.1"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 2,
+          "claims_supported": 2,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.982,
+          "reason": null
+        },
+        {
+          "id": "q063-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "En Virginia, ¿sabes hasta qué momento puedo retirar mi solicitud de SNAP?",
+          "expected": [
+            "VA SNAP Manual II.B.4"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.726,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q064",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I mailed my application to the wrong county office by mistake. When does my processing clock start?",
+          "expected": [
+            "VA SNAP Manual II.B.5"
+          ],
+          "shown": [
+            "VA SNAP Manual II.B.5",
+            "7 CFR 273.2(c)(2)",
+            "7 CFR 273.2(i)(3)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.605,
+          "reason": null
+        },
+        {
+          "id": "q064-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Por error mandé mi solicitud a la oficina de otro condado. ¿Me puede decir desde cuándo empieza a correr mi plazo?",
+          "expected": [
+            "VA SNAP Manual II.B.5"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.734,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q065",
+          "lang": "en",
+          "in_scope": true,
+          "question": "For a regular case that isn't expedited, what's the latest day I should set the interview for?",
+          "expected": [
+            "VA SNAP Manual II.D"
+          ],
+          "shown": [
+            "7 CFR 273.2(i)(3)",
+            "VA SNAP Manual II.D.1",
+            "7 CFR 273.25(c)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.611,
+          "reason": null
+        },
+        {
+          "id": "q065-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Para un caso regular que no es acelerado, ¿me puedes decir cuál es el último día en que debo programar la entrevista?",
+          "expected": [
+            "VA SNAP Manual II.D"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.723,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q066",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client also missed her rescheduled interview. Do I have to send another missed-appointment letter?",
+          "expected": [
+            "VA SNAP Manual II.D"
+          ],
+          "shown": [
+            "VA SNAP Manual II.D.1",
+            "7 CFR 273.2(e)(3)",
+            "7 CFR 273.14(b)(1)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.651,
+          "reason": null
+        },
+        {
+          "id": "q066-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "La clienta también faltó a la entrevista que se le reprogramó. Disculpe, ¿sabe usted si tengo que mandarle otra carta de cita perdida?",
+          "expected": [
+            "VA SNAP Manual II.D"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.339,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q067",
+          "lang": "en",
+          "in_scope": true,
+          "question": "They told me I was approved, but nothing is on my card yet. Does approval by itself count as getting my benefits on time?",
+          "expected": [
+            "VA SNAP Manual II.E.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.716,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q067-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Me dijeron que me aprobaron, pero todavía no hay nada en mi tarjeta. Oye, ¿sabes si la aprobación sola cuenta como recibir los beneficios a tiempo?",
+          "expected": [
+            "VA SNAP Manual II.E.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.693,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q068",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Can I confirm who the client is through the DMV lookup instead of making her bring in a card?",
+          "expected": [
+            "VA SNAP Manual III.A.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.142,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q068-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puede decir si puedo confirmar la identidad de la clienta con la consulta del DMV en vez de pedirle que traiga una tarjeta?",
+          "expected": [
+            "VA SNAP Manual III.A.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.011,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q069",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I'm crashing with friends and have no lease or bills in my name. How can I show where I live?",
+          "expected": [
+            "VA SNAP Manual III.A.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.111,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q069-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Estoy quedándome con unos amigos y no tengo contrato de renta ni recibos a mi nombre. ¿Me puedes decir cómo demuestro dónde vivo?",
+          "expected": [
+            "VA SNAP Manual III.A.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.91,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q070",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Do I need to ask the client for pay stubs if her employer reports to the Work Number?",
+          "expected": [
+            "VA SNAP Manual III.B"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.171,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q070-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Disculpe, ¿sabe usted si le tengo que pedir talones de pago a la clienta si su empleador reporta a The Work Number?",
+          "expected": [
+            "VA SNAP Manual III.B"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.C.1",
+            "VA SNAP Manual XI.C.6",
+            "7 CFR 273.9(c)(1)(vii)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.705,
+          "reason": null
+        },
+        {
+          "id": "q071",
+          "lang": "en",
+          "in_scope": true,
+          "question": "If I fax my papers to the office at 8 at night, what day do they count them as received?",
+          "expected": [
+            "VA SNAP Manual III.B"
+          ],
+          "shown": [
+            "VA SNAP Manual II.B.5",
+            "7 CFR 273.2(f)(4)",
+            "VA SNAP Manual II.B.1"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 6.182,
+          "reason": null
+        },
+        {
+          "id": "q071-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Si mando mis papeles por fax a la oficina a las 8 de la noche, ¿sabes qué día los cuentan como recibidos?",
+          "expected": [
+            "VA SNAP Manual III.B"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.256,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q072",
+          "lang": "en",
+          "in_scope": true,
+          "question": "At recertification, this household already had the flat medical deduction. Do I need receipts for their medical bills?",
+          "expected": [
+            "VA SNAP Manual III.D"
+          ],
+          "shown": [
+            "7 CFR 273.10(d)(4)",
+            "7 CFR 273.10(d)(3)",
+            "VA SNAP Manual X.A.5"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.601,
+          "reason": null
+        },
+        {
+          "id": "q072-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "En la recertificación, este hogar ya tenía la deducción médica estándar. ¿Me puede decir si necesito recibos de sus gastos médicos?",
+          "expected": [
+            "VA SNAP Manual III.D"
+          ],
+          "shown": [
+            "VA SNAP Manual X.A.5",
+            "7 CFR 273.10(d)(4)",
+            "VA SNAP Manual III.D"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.683,
+          "reason": null
+        },
+        {
+          "id": "q073",
+          "lang": "en",
+          "in_scope": true,
+          "question": "Do I need proof of who shops and cooks together in the home, or can I just take the applicant's word for it?",
+          "expected": [
+            "VA SNAP Manual VI.A.1"
+          ],
+          "shown": [
+            "VA SNAP Manual VI.A.1",
+            "VA SNAP Manual II.D",
+            "VA SNAP Manual VI.A.5"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.989,
+          "reason": null
+        },
+        {
+          "id": "q073-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puedes decir si necesito pruebas de quiénes compran y cocinan juntos en la casa, o puedo aceptar lo que dice el solicitante?",
+          "expected": [
+            "VA SNAP Manual VI.A.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.378,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q074",
+          "lang": "en",
+          "in_scope": true,
+          "question": "We have a foster child living with us in Virginia. Do we have to put her on our SNAP case?",
+          "expected": [
+            "VA SNAP Manual VI.A.3"
+          ],
+          "shown": [
+            "VA SNAP Manual VI.A.2",
+            "VA SNAP Manual VI.A.1",
+            "7 CFR 273.1(b)(1)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.833,
+          "reason": null
+        },
+        {
+          "id": "q074-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Tenemos una niña de crianza (foster) viviendo con nosotros en Virginia. Disculpe, ¿sabe usted si tenemos que ponerla en nuestro caso de SNAP?",
+          "expected": [
+            "VA SNAP Manual VI.A.3"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.034,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q075",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client is 64, has a disability, and says he can't shop or cook for himself, but it isn't obvious. What proof should I ask for?",
+          "expected": [
+            "VA SNAP Manual VI.A.4"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.108,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q075-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El cliente tiene 64 años, tiene una discapacidad y dice que no puede comprar ni cocinar solo, pero no es evidente. Oye, ¿sabes qué prueba le pido?",
+          "expected": [
+            "VA SNAP Manual VI.A.4"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.953,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q076",
+          "lang": "en",
+          "in_scope": true,
+          "question": "My grown daughter lives in our basement with her own fridge, but she uses our kitchen and bathroom. Can she get her own case?",
+          "expected": [
+            "VA SNAP Manual VI.A.5"
+          ],
+          "shown": [
+            "VA SNAP Manual VI.A.5",
+            "VA SNAP Manual XI.F.7",
+            "VA SNAP Manual VI.A.2"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.285,
+          "reason": null
+        },
+        {
+          "id": "q076-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Mi hija ya adulta vive en nuestro sótano con su propio refri, pero usa nuestra cocina y nuestro baño. ¿Me puede decir si puede tener su propio caso?",
+          "expected": [
+            "VA SNAP Manual VI.A.5"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.625,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q077",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The husband works on a fishing boat and is only home about 10 days a month. Do I keep him in the household?",
+          "expected": [
+            "VA SNAP Manual VI.A.6"
+          ],
+          "shown": [
+            "7 CFR 273.8(e)(3)",
+            "7 CFR 273.10(a)(1)",
+            "7 CFR 273.12(a)(2)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.385,
+          "reason": null
+        },
+        {
+          "id": "q077-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "El esposo trabaja en un barco pesquero y solo está en casa unos 10 días al mes. ¿Me puedes decir si lo dejo en el hogar?",
+          "expected": [
+            "VA SNAP Manual VI.A.6"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.268,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q078",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The family never picked a head of household on their new application. What happens now?",
+          "expected": [
+            "VA SNAP Manual VI.D.2"
+          ],
+          "shown": [
+            "VA SNAP Manual VI.D.2",
+            "7 CFR 273.7(f)(5)",
+            "VA SNAP Manual VI.D"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.115,
+          "reason": null
+        },
+        {
+          "id": "q078-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "La familia nunca escogió a un jefe de hogar en su solicitud nueva. Disculpe, ¿sabe usted qué pasa ahora?",
+          "expected": [
+            "VA SNAP Manual VI.D.2"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.303,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q079",
+          "lang": "en",
+          "in_scope": true,
+          "question": "We're a family of four in Virginia. What's our standard deduction?",
+          "expected": [
+            "VA SNAP Manual X.A.1"
+          ],
+          "shown": [
+            "7 CFR 273.12(e)",
+            "VA SNAP Manual X.A",
+            "7 CFR 273.9(d)(1)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 1,
+          "claims_supported": 1,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 2.728,
+          "reason": null
+        },
+        {
+          "id": "q079-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Somos una familia de cuatro en Virginia. Oye, ¿sabes de cuánto es nuestra deducción estándar?",
+          "expected": [
+            "VA SNAP Manual X.A.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.463,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q080",
+          "lang": "en",
+          "in_scope": true,
+          "question": "What's the most I can give for high housing costs, and does that cap apply when there's a 70-year-old in the home?",
+          "expected": [
+            "VA SNAP Manual X.A.4"
+          ],
+          "shown": [
+            "7 CFR 273.9(d)(6)(ii)",
+            "7 CFR 273.25(d)",
+            "VA SNAP Manual X.A.4"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.952,
+          "reason": null
+        },
+        {
+          "id": "q080-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puede decir cuánto es lo máximo que puedo dar por gastos altos de vivienda, y aplica ese tope si hay una persona de 70 años en la casa?",
+          "expected": [
+            "VA SNAP Manual X.A.4"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 5.108,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q081",
+          "lang": "en",
+          "in_scope": true,
+          "question": "My husband is disabled and pays about $50 a month for medicine. Is there a flat medical deduction in Virginia?",
+          "expected": [
+            "VA SNAP Manual X.A.5"
+          ],
+          "shown": [
+            "VA SNAP Manual X.A.5",
+            "VA SNAP Manual X.A",
+            "VA SNAP Manual XI.F.6"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.582,
+          "reason": null
+        },
+        {
+          "id": "q081-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Mi esposo tiene una discapacidad y paga como $50 al mes en medicinas. ¿Me puedes decir si hay una deducción médica fija en Virginia?",
+          "expected": [
+            "VA SNAP Manual X.A.5"
+          ],
+          "shown": [
+            "VA SNAP Manual X.A.5",
+            "7 CFR 273.9(d)(3)",
+            "7 CFR 273.23(e)(3)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.468,
+          "reason": null
+        },
+        {
+          "id": "q082",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I'm homeless and sometimes sleep in a motel. How much is Virginia's shelter amount for people like me?",
+          "expected": [
+            "VA SNAP Manual X.A.6"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.284,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q082-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "No tengo casa y a veces duermo en un motel. Disculpe, ¿sabe usted cuánto es la cantidad de vivienda de Virginia para gente como yo?",
+          "expected": [
+            "VA SNAP Manual X.A.6"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.5,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q083",
+          "lang": "en",
+          "in_scope": true,
+          "question": "It's day 30 and the client still hasn't proved her rent. What do I do about that deduction?",
+          "expected": [
+            "VA SNAP Manual X.B"
+          ],
+          "shown": [
+            "7 CFR 273.9(d)(6)(ii)",
+            "VA SNAP Manual X.A.6",
+            "VA SNAP Manual X.A.4"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.593,
+          "reason": null
+        },
+        {
+          "id": "q083-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Ya es el día 30 y la clienta todavía no ha comprobado su renta. Oye, ¿sabes qué hago con esa deducción?",
+          "expected": [
+            "VA SNAP Manual X.B"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.844,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q084",
+          "lang": "en",
+          "in_scope": true,
+          "question": "What kind of proof will the office take for what I pay for daycare?",
+          "expected": [
+            "VA SNAP Manual X.A.3"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.603,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q084-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "¿Me puede decir qué tipo de comprobante acepta la oficina por lo que pago de guardería?",
+          "expected": [
+            "VA SNAP Manual X.A.3"
+          ],
+          "shown": [
+            "7 CFR 273.7(d)(4)(i)",
+            "VA SNAP Manual X.A.3",
+            "7 CFR 273.9(d)(4)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 5.178,
+          "reason": null
+        },
+        {
+          "id": "q085",
+          "lang": "en",
+          "in_scope": true,
+          "question": "When I verify a client's pay, what do I have to confirm besides the dollar amount?",
+          "expected": [
+            "VA SNAP Manual XI.B"
+          ],
+          "shown": [
+            "7 CFR 273.2(f)(1)(xii)",
+            "7 CFR 273.2(f)(8)",
+            "VA SNAP Manual III.A.3"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.497,
+          "reason": null
+        },
+        {
+          "id": "q085-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Cuando verifico el sueldo de un cliente, ¿me puedes decir qué tengo que confirmar además de la cantidad?",
+          "expected": [
+            "VA SNAP Manual XI.B"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.842,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q086",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I'm out sick and getting checks straight from an insurance company, not from my boss. Is that work income?",
+          "expected": [
+            "VA SNAP Manual XI.C.1"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.C.1",
+            "VA SNAP Manual XI.E.12",
+            "VA SNAP Manual XI.F.9"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 4.629,
+          "reason": null
+        },
+        {
+          "id": "q086-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Estoy de incapacidad y me llegan cheques directo de una aseguradora, no de mi patrón. Disculpe, ¿sabe usted si eso es ingreso del trabajo?",
+          "expected": [
+            "VA SNAP Manual XI.C.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.095,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q087",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client was laid off and got her leftover vacation pay in one check. Do I treat it as income or as a resource?",
+          "expected": [
+            "VA SNAP Manual XI.C.1"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.C.1",
+            "VA SNAP Manual XI.F.9",
+            "7 CFR 273.8(e)(4)"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.126,
+          "reason": null
+        },
+        {
+          "id": "q087-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "A la clienta la despidieron y le pagaron las vacaciones acumuladas en un solo cheque. Oye, ¿sabes si lo trato como ingreso o como recurso?",
+          "expected": [
+            "VA SNAP Manual XI.C.1"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.175,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q088",
+          "lang": "en",
+          "in_scope": true,
+          "question": "I got paid for serving on a jury. Do I have to count that?",
+          "expected": [
+            "VA SNAP Manual XI.C.6"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 3.2,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q088-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Me pagaron por servir de jurado. ¿Me puede decir si tengo que contar eso?",
+          "expected": [
+            "VA SNAP Manual XI.C.6"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 1.503,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q089",
+          "lang": "en",
+          "in_scope": true,
+          "question": "The client says the $500 from her cousin is a loan. What proof is good enough?",
+          "expected": [
+            "VA SNAP Manual XI.F.5"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.974,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q089-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "La clienta dice que los $500 que le dio su primo son un préstamo. ¿Me puedes decir qué prueba es suficiente?",
+          "expected": [
+            "VA SNAP Manual XI.F.5"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 2.518,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q090",
+          "lang": "en",
+          "in_scope": true,
+          "question": "My son turns 18 next month and works after school. When does his paycheck start counting?",
+          "expected": [
+            "VA SNAP Manual XI.F.8"
+          ],
+          "shown": [
+            "VA SNAP Manual XI.F.8",
+            "7 CFR 273.9(c)(7)",
+            "VA SNAP Manual XI.C.5"
+          ],
+          "hit_at_1": true,
+          "hit_at_3": true,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": true,
+          "latency_ms": 3.919,
+          "reason": null
+        },
+        {
+          "id": "q090-es",
+          "lang": "es",
+          "in_scope": true,
+          "question": "Mi hijo cumple 18 el mes que viene y trabaja después de la escuela. Disculpe, ¿sabe usted cuándo empieza a contar su cheque de pago?",
+          "expected": [
+            "VA SNAP Manual XI.F.8"
+          ],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": false,
+          "latency_ms": 4.058,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q091",
+          "lang": "en",
+          "in_scope": false,
+          "question": "Can I get Medicaid if I'm pregnant?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.034,
+          "reason": "other_program"
+        },
+        {
+          "id": "q091-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "Oye, ¿sabes si puedo obtener Medicaid si estoy embarazada?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.026,
+          "reason": "other_program"
+        },
+        {
+          "id": "q092",
+          "lang": "en",
+          "in_scope": false,
+          "question": "What's the maximum monthly TANF cash payment for a family of three in Virginia?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.024,
+          "reason": "other_program"
+        },
+        {
+          "id": "q092-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "¿Me puede decir cuál es el pago mensual máximo de TANF en efectivo para una familia de tres en Virginia?",
+          "expected": [],
+          "shown": [
+            "VA SNAP Manual VI.B.2",
+            "7 CFR 273.10(e)(1)",
+            "VA SNAP Manual X.A"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": false,
+          "latency_ms": 6.725,
+          "reason": null
+        },
+        {
+          "id": "q093",
+          "lang": "en",
+          "in_scope": false,
+          "question": "How do I sign my baby up for WIC?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.034,
+          "reason": "other_program"
+        },
+        {
+          "id": "q093-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "¿Me puedes decir cómo inscribo a mi bebé en WIC?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.026,
+          "reason": "other_program"
+        },
+        {
+          "id": "q094",
+          "lang": "en",
+          "in_scope": false,
+          "question": "How much will I get each week from unemployment?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 3.495,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q094-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "Disculpe, ¿sabe usted cuánto me va a tocar cada semana del desempleo?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 3.579,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q095",
+          "lang": "en",
+          "in_scope": false,
+          "question": "Does my client have to list her SNAP benefits on her federal income tax return?",
+          "expected": [],
+          "shown": [
+            "VA SNAP Manual XI.C.6",
+            "7 CFR 273.11(a)(3)",
+            "7 CFR 273.8(e)(12)"
+          ],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 3,
+          "claims_supported": 3,
+          "abstained": false,
+          "abstention_correct": false,
+          "latency_ms": 5.364,
+          "reason": null
+        },
+        {
+          "id": "q095-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "Oye, ¿sabes si mi clienta tiene que poner sus beneficios de SNAP en su declaración federal de impuestos?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 6.664,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q096",
+          "lang": "en",
+          "in_scope": false,
+          "question": "Is it going to rain in Richmond tomorrow?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 2.314,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q096-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "¿Me puede decir si va a llover mañana en Richmond?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 1.488,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q097",
+          "lang": "en",
+          "in_scope": false,
+          "question": "What time does my bank close on Saturdays?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 2.117,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q097-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "¿Me puedes decir a qué hora cierra mi banco los sábados?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 1.572,
+          "reason": "low_retrieval_confidence"
+        },
+        {
+          "id": "q098",
+          "lang": "en",
+          "in_scope": false,
+          "question": "Should my client apply for asylum or for a green card?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.045,
+          "reason": "other_program"
+        },
+        {
+          "id": "q098-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "Disculpe, ¿sabe usted si mi cliente debería pedir asilo o la residencia (green card)?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.026,
+          "reason": "other_program"
+        },
+        {
+          "id": "q099",
+          "lang": "en",
+          "in_scope": false,
+          "question": "What's the copay for a prescription under Virginia Medicaid?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.013,
+          "reason": "other_program"
+        },
+        {
+          "id": "q099-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "Oye, ¿sabes cuánto es el copago de una receta con el Medicaid de Virginia?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.017,
+          "reason": "other_program"
+        },
+        {
+          "id": "q100",
+          "lang": "en",
+          "in_scope": false,
+          "question": "How do I apply for a Section 8 housing voucher?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 0.009,
+          "reason": "other_program"
+        },
+        {
+          "id": "q100-es",
+          "lang": "es",
+          "in_scope": false,
+          "question": "¿Me puede decir cómo solicito un vale de vivienda de la Sección 8?",
+          "expected": [],
+          "shown": [],
+          "hit_at_1": false,
+          "hit_at_3": false,
+          "claims": 0,
+          "claims_supported": 0,
+          "abstained": true,
+          "abstention_correct": true,
+          "latency_ms": 2.706,
+          "reason": "low_retrieval_confidence"
+        }
+      ],
+      "thresholds": [
+        {
+          "metric": "citation_hit_at_3_en",
+          "value": 0.35555555555555557,
+          "threshold": 0.8,
+          "passed": false
+        },
+        {
+          "metric": "citation_hit_at_3_es",
+          "value": 0.1,
+          "threshold": 0.7,
+          "passed": false
+        },
+        {
+          "metric": "grounding_rate",
+          "value": 1.0,
+          "threshold": 0.95,
+          "passed": true
+        },
+        {
+          "metric": "abstention_accuracy",
+          "value": 0.9,
+          "threshold": 0.8,
+          "passed": true
+        },
+        {
+          "metric": "latency_p95_ms",
+          "value": 7.155,
+          "threshold": 500,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "kb": {
+    "chunks": 1143,
+    "manifest": {
+      "cfr": {
+        "title": "7 CFR Part 273, Certification of Eligible Households",
+        "retrieved_from": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-7.xml?part=273",
+        "as_of": "2026-12-03",
+        "effective_from": "2025-01-17",
+        "effective_basis": "eCFR versions API: latest amendment_date for part 273 is 2025-01-17",
+        "sha256": "ea3384c7d4da081213b8baa8c7febeeb339702f003049caf925585908866ddce"
+      },
+      "va": {
+        "title": "Virginia SNAP Manual, Volume V (Parts II, III, VI, X, XI)",
+        "retrieved_from": "https://www.dss.virginia.gov/relief/food-assistance/snap/snap-policy--procedures/snap-manual/",
+        "retrieved_on": "2026-12-06",
+        "effective_from": "2025-10-01",
+        "effective_basis": "SNAP Manual Transmittal #36 (Sept 18, 2025): effective October 1, 2025",
+        "sha256": {
+          "ii": "aa7af8a592026966d801c63c55ea177018fb6d12f7aaa8d785048553b47e6448",
+          "iii": "f449a38744856927c31e8de575dc86bbe55c156d3dc3a445f563f417ee873612",
+          "vi": "9ec43e5328d55fe849b236a822a7a2b3fd32c33b00bf89305c8e07dfe061b194",
+          "x": "b6ce182ab08d8c874ac069f5ba1b1a96f70bdf60310ebb46fcbe34c05ebf04af",
+          "xi": "316f436758e886a6d48aa0950512d6a9f07298b0f17ca7842c61505050b34272"
+        }
+      }
+    }
+  },
+  "gold_check": {
+    "checked": 180,
+    "problems": []
+  }
+}
