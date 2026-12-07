@@ -8,3 +8,9 @@ __pycache__/
 .pytest_cache/
 .cache/
 reports/*.tmp
+data/kb/
+data/cases/
+data/cases_holdout/
+reports/eval_latest.json
+reports/tmp_*.json
+audit/
