@@ -229,6 +229,20 @@ The owner asked for ElevenLabs voices. There is no ElevenLabs account, so the El
 
 The rule frozen in advance picks the ElevenLabs voice with the lower worst error, and the faster one when they are within 0.02. That is eleven-v4-turbo, now the default. Scribe answered in 0.51 s at the median against Whisper's 0.89 s.
 
+**Where ElevenLabs is ahead.** Three measured advantages, from the same reports:
+
+| Advantage | ElevenLabs | First set-up | Why it matters on a call |
+|---|---|---|---|
+| Time to transcribe the caller (median / 95th percentile) | Scribe 0.51 s / 0.86 s | Whisper 0.89 s / 2.88 s | The caller waits less after they stop talking |
+| Time to produce the reply audio (median / 95th percentile) | eleven-v4-turbo 0.91 s / 5.63 s | Gemini 3.8 Flash 2.68 s / 11.94 s | Same |
+| Both steps together (sum of medians) | about 1.4 s | about 3.6 s | About 2 seconds less silence on every turn |
+| Spanish callers: same action as the typed line | 0.952 | 0.905 | Three of the six demo calls are in Spanish |
+| Spanish callers: reply keeps their register and word | 0.917 | 0.875 | Answering in the caller's own dialect is the point of the demo |
+
+- **Times are full request times through OpenRouter from one machine**, with the whole clip returned at once. A hosted agent that streams audio would start speaking sooner. That was not measured here.
+- **It reads numbers the way people say them, with no instruction.** The reply text says "1:30 p. m."; the transcriber heard "1:30 de la tarde". The text says "9 ديسمبر"; the transcriber heard "التاسع من ديسمبر" (the ninth of December). The list markers "1)" and "2)" were heard as "Uno:", "Dos:". The clips are in `docs/demo/audio/` (es_3_agent.mp3, eg_3_agent.mp3). The Gemini voice was given a "read exactly as written" instruction, so this is not a like-for-like comparison of the two voices.
+- **Limit:** the test callers are synthetic. Scribe's agreement varies with the caller's voice (0.806 with Gemini callers, 0.917 with eleven-v4-turbo callers), so part of its lead may come from hearing its own vendor's voices.
+
 **Regressions, stated plainly.** Scribe is faster, but behind Whisper on English and Arabic agreement, and it fails the dialect bar on Arabic loanwords. The demo uses the ElevenLabs set-up as asked; Whisper remains the better transcriber on these tests.
 
 **Defects the comparison found, each fixed with a test first** (`tests/test_spoken_numbers.py`):
