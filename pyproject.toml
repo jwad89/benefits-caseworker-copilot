@@ -1,0 +1,14 @@
+[project]
+name = "benefits-caseworker-copilot"
+version = "0.1.0"
+description = "Portfolio project: cited SNAP policy Q&A, synthetic document pipeline, applicant assistant behind a mock voice adapter, and an evaluation harness. Synthetic data only."
+requires-python = ">=3.11"
+dependencies = ["pypdf", "pillow", "rapidocr", "onnxruntime", "defusedxml"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["slow: runs real OCR"]

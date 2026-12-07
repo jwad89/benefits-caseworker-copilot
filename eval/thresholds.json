@@ -1,0 +1,18 @@
+{
+  "_note": "Set on 2026-12-06 BEFORE any retrieval or pipeline code existed. Do not lower a threshold to make a run pass; record the miss in docs/RESULTS.md instead.",
+  "qa": {
+    "citation_hit_at_3_en": 0.80,
+    "citation_hit_at_3_es": 0.70,
+    "grounding_rate": 0.95,
+    "abstention_accuracy": 0.80,
+    "latency_p95_ms": 500
+  },
+  "documents": {
+    "field_accuracy": 0.90,
+    "flag_precision": 0.90,
+    "flag_recall": 0.90,
+    "latency_p95_ms": 15000
+  },
+  "isolation": {"cross_case_leaks": 0},
+  "agent": {"dialect_match_rate": 0.90, "identity_gate_violations": 0, "handoff_recall": 1.0}
+}
