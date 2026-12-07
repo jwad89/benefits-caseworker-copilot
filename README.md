@@ -12,9 +12,9 @@ Nothing here decides eligibility. Federal rules reserve certification for merit-
 
 ## Hear it
 
-**[Listen to the spoken demo](https://jwad89.github.io/benefits-caseworker-copilot/demo/)**: six calls, about 6½ minutes in all.
+**[Listen to the spoken demo](https://jwad89.github.io/benefits-caseworker-copilot/demo/)**: six calls, about 7 minutes in all.
 
-Each caller line was spoken by a synthetic voice and transcribed by speech-to-text, and the assistant answered what it heard. Every reply was then spoken in a voice set to the caller's region.
+Each caller line was spoken by a synthetic ElevenLabs voice and transcribed by ElevenLabs Scribe, and the assistant answered what Scribe heard. Every reply was then spoken by ElevenLabs eleven-v4-turbo and transcribed again, to check it said the approved words. All 16 turns took the intended action; the worst reply was 0.067 word error, against a 0.15 bar. The models run through OpenRouter; there is no ElevenLabs account.
 
 | Call | What happens |
 |---|---|
@@ -22,8 +22,8 @@ Each caller line was spoken by a synthetic voice and transcribed by speech-to-te
 | Spanish, *usted* | The same flow, all in Spanish, down to the interview time ("martes 8 de diciembre, 1:30 p. m.") |
 | Mexican Spanish, *tú* | "No tengo chamba y no me alcanza la lana" → the answer says *lana* and *chamba* back |
 | Rioplatense Spanish, *vos* | "Che, ¿vos me podés ayudar?" → answers in *vos* → "Quiero hablar con una persona" → handoff to a person |
-| Egyptian Arabic | The caller gives the case number as words ("سي ألف واربعة", C one thousand and four) → code and date of birth → books the interview, said the Egyptian way ("الساعة تسعة الصبح", nine in the morning). The text is shown right to left |
-| Egyptian Arabic, no work | "عايزة أقدم على سناب. مفيش شغلانة والفلوس مش مكفية" (I want to apply for SNAP; there's no work and the money isn't enough) → the answer explains expedited service with its citation. Speech-to-text misheard *شغلانة* in three of four takes, so the answer used the plain word *شغل*; echoing the caller's word in Arabic is shown by typed tests |
+| Egyptian Arabic | The voice reads the case number aloud and speech-to-text writes it "C شرطة 1004" (C dash 1004), which the agent reads → code and a birth date said in words ("السادس من أكتوبر", the sixth of October) → books the interview, said the Egyptian way ("الساعة تسعة الصبح", nine in the morning). The text is shown right to left |
+| Egyptian Arabic, no work | "عايزة أقدم على سناب. مفيش شغلانة والفلوس مش مكفية" (I want to apply for SNAP; there's no work and the money isn't enough) → the answer explains expedited service with its citation, and uses the caller's word *شغلانة* back |
 
 [![The spoken demo page](docs/img/demo.png)](https://jwad89.github.io/benefits-caseworker-copilot/demo/)
 
@@ -47,7 +47,16 @@ Each caller line was spoken by a synthetic voice and transcribed by speech-to-te
 | **Missed:** declines off-topic questions | 78% across three languages (target 80%) |
 | **Missed:** catches every mismatch on degraded scans | 83% (target 90%); both missed cases still went to a person |
 
-Two voice checks for Arabic sit outside the eval runner:
+Voice checks sit outside the eval runner. ElevenLabs was compared with the first set-up (Gemini speech, Whisper transcription) on 36 held-out scripts:
+
+| What | Result |
+|---|---|
+| The agent does the same thing from speech as from typed text | 0.907 with Whisper, 0.870 with Scribe (target 0.85) |
+| The caller's own dialect word survives transcription | 0.961 with Whisper; **missed** with Scribe at 0.882 (target 0.90): Scribe writes Arabic loanwords such as سناب in Latin letters |
+| Every voice says the approved replies | worst 0.071 word error (target 0.15); eleven-v4-turbo starts speaking fastest, 0.91 s median |
+| The ElevenLabs preset voices sound native in Spanish and Egyptian Arabic | **Unknown.** The audio-model judges called a deliberately American-accented control native, so their verdicts mean nothing yet |
+
+Two earlier checks of the first set-up's Arabic voice:
 
 | What | Result |
 |---|---|
@@ -100,7 +109,7 @@ Needs Python 3.11 or later; tested on 3.14 on Windows. Everything below runs off
 ```
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
-.venv/Scripts/python -m pytest                    # 175 tests
+.venv/Scripts/python -m pytest                    # 193 tests
 .venv/Scripts/python -m eval.run --split holdout --cases data/cases_holdout --seed 777
 .venv/Scripts/python -m eval.mutation_check       # each control off in turn
 ```
@@ -111,7 +120,7 @@ python -m venv .venv
 | `python -m bcc.agent` | The same assistant, with you typing |
 | `python -m bcc.inbox`, then http://127.0.0.1:8765 | The caseworker inbox: cases, cited pre-check flags, and Q&A about one case |
 | `reports/dashboard.html` | The eval dashboard |
-| `python -m bcc.voice_demo` | Re-records the spoken demo. Needs `OPENROUTER_API_KEY` and costs about $0.06 a run |
+| `python -m bcc.voice_demo` | Re-records the spoken demo with ElevenLabs models through OpenRouter. Needs `OPENROUTER_API_KEY` and costs about $0.20 a run. `--stack gemini-whisper` records the first set-up |
 
 The first run builds the knowledge base, generates the synthetic cases and runs OCR, which takes about 6 minutes. Later runs take seconds.
 
@@ -123,7 +132,7 @@ bcc/dense.py      dense retrieval (gemini-embedding-2, picked by a 6-model bake-
 bcc/qa.py         extractive answers: every sentence quoted from the cited section, or it abstains
 bcc/docs/         synthetic stubs and leases -> RapidOCR -> typed fields with confidence -> validation rules with citations
 bcc/agent/        applicant assistant: dialect detection, identity check, booking, handoff; ElevenLabs-shaped mock adapter
-bcc/voice.py      region -> accent and register instructions for speech; a word-error check on what the voice said
+bcc/voice.py      the two voice set-ups (ElevenLabs; Gemini + Whisper), region -> voice, a word-error check on what was said
 bcc/voice_demo.py the spoken round trip: caller speech -> speech-to-text -> agent -> dialect-matched speech -> transcribed back
 bcc/inbox.py      stdlib web UI, 127.0.0.1 only, strict CSP, everything escaped
 bcc/audit.py      hash-chained audit log that refuses secrets

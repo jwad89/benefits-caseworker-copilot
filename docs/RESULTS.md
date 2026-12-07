@@ -120,19 +120,33 @@ Six embedding models were compared on **tune items only** (`eval/embedding_bakeo
 
 ## Voice
 
-`python -m bcc.voice_demo` records six synthetic calls through OpenRouter: English, Spanish (usted), Mexican Spanish (tú), Rioplatense Spanish (vos) and two in Egyptian Arabic. The Spanish and English checks below cover the first four; the Arabic calls are under "Egyptian Arabic voice".
+`python -m bcc.voice_demo` records six synthetic calls through OpenRouter: English, Spanish (usted), Mexican Spanish (tú), Rioplatense Spanish (vos) and two in Egyptian Arabic. Since 2026-12-07 it uses ElevenLabs models, as the owner asked:
 
-- The caller's line is spoken by Gemini 3.8 Flash TTS and transcribed by Whisper large-v3, and the agent answers what Whisper heard.
-- The reply is spoken in a voice set to the caller's region, then transcribed again. That second transcript checks that the voice said exactly the approved text.
+- The caller's line is spoken by an ElevenLabs preset voice and transcribed by ElevenLabs Scribe v2, and the agent answers what Scribe heard.
+- The reply is spoken by eleven-v4-turbo, then transcribed again. That second transcript checks that the voice said exactly the approved text.
+- The preset voices take no accent or register instruction, so the voice does not change by region. The words do.
 - The recording and transcript are in `docs/demo/`.
+
+| Check (ElevenLabs recording) | Result |
+|---|---|
+| Turns that took the intended action (verify, offer slots, book, handoff, expedited answer) | 16 of 16 |
+| Caller lines transcribed exactly | 10 of 16. The others differ in form, not meaning: digits said as words, "C شرطة 1004" for C-1004, *snap* in Latin letters |
+| Word error rate, agent's voice vs. the approved reply | max 0.067 (bar 0.15). The misses are loanwords Scribe writes in Latin letters (Snap, email, online) and the spoken dash in C-1004 |
+| The Egyptian caller's word شغلانة | heard by Scribe, and used back in the answer |
+
+The ElevenLabs recording is the third take. The first two found three defects, each fixed with a test first: dates said in words, the spelling of يا ريت, and a word-error check that counted natural readings of times as errors (details under "ElevenLabs compared with the first set-up").
+
+### First set-up: Gemini speech and Whisper transcription
+
+Until 2026-12-07 the caller's line was spoken by Gemini 3.8 Flash TTS with a region accent instruction, transcribed by Whisper large-v3, and answered by a voice set to the caller's region. `python -m bcc.voice_demo --stack gemini-whisper` still records it. Its results:
 
 | Check | Result |
 |---|---|
-| Turns that took the intended action (verify, offer slots, book, handoff) | 11 of 11 |
+| Turns that took the intended action | 11 of 11 |
 | Caller lines transcribed exactly | 10 of 11 (the 11th split the code as "74... 1549", which the agent still read correctly) |
 | Word error rate, agent's voice vs. the approved reply | max 0.027 |
 
-The committed recording is the third take of the day:
+That recording was the third take of the day:
 
 - **First take:** every turn worked.
 - **Second take:** speech-to-text misheard one digit of a verification code, and the agent correctly refused it. That take exposed two problems:
@@ -153,9 +167,9 @@ A misheard digit fails safe: the caller is asked again and is never let in.
 - After a misheard code, "book my interview" made the agent forget which case it was checking and ask for the case number again. It now keeps the case and asks for the code again.
 - Spanish times ending a sentence were written "1:30 p. m.." with a doubled period.
 
-### Egyptian Arabic voice
+### Egyptian Arabic voice (first set-up)
 
-The demo adds two Egyptian Arabic calls. The caller is a woman (Gemini voice Aoede, told to speak with a Cairo accent). The assistant uses a male voice (Charon), because the Arabic replies call it مساعد, a masculine word.
+In the Gemini recording, the two Egyptian Arabic calls had a woman caller (Gemini voice Aoede, told to speak with a Cairo accent). The assistant uses a male voice (Charon), because the Arabic replies call it مساعد, a masculine word.
 
 | Check | Result |
 |---|---|
@@ -164,7 +178,7 @@ The demo adds two Egyptian Arabic calls. The caller is a woman (Gemini voice Aoe
 | The same replies, two other transcribers (not Google, the voice's vendor) | ElevenLabs Scribe v2 0.138; Microsoft MAI Transcribe 2.5 0.139 |
 
 - **Inference, not proof:** on the worst clip, Whisper heard "أقدر أساعد حضرتك في إيه" as "أدرسات حضرتك فيه". Scribe heard it exactly and MAI missed one word. So the voice most likely said the approved words and Whisper misheard Egyptian Arabic. The frozen number is still Whisper's, and it stays a miss. Report: `reports/stt_crosscheck_ar.json`.
-- **Mirroring was not shown by voice.** The second call was taken four times, and Whisper misheard the caller's شغلانة in three takes ("أغلانا", "شغل هنا", "شورلينة"). In the one take where it heard شغلانة, it misheard "أقدم إزاي" (how do I apply) as "آدم زي", and the assistant asked the caller to repeat. The caller line was then changed to state the request first ("عايزة أقدم على سناب"). The fourth take is committed; its answer uses the plain شغل. Echoing the caller's word is tested in text (`tests/test_arabic.py`).
+- **Mirroring was not shown by voice.** The second call was taken four times, and Whisper misheard the caller's شغلانة in three takes ("أغلانا", "شغل هنا", "شورلينة"). In the one take where it heard شغلانة, it misheard "أقدم إزاي" (how do I apply) as "آدم زي", and the assistant asked the caller to repeat. The caller line was then changed to state the request first ("عايزة أقدم على سناب"). The fourth take used the plain شغل in its answer. In the ElevenLabs recording, Scribe heard شغلانة and the answer used it back. Echoing the caller's word is tested in text (`tests/test_arabic.py`).
 
 **Egyptian accent: Unknown.** `python -m eval.voice_bakeoff --lang ar` had five audio models name the variety: Egyptian, MSA, Levantine, Gulf or Maghrebi. The sentences are written in Egyptian colloquial, as the replies are. Unlike the replies, the dev sentence uses masculine second-person verbs (تقدم, تجهز).
 
@@ -172,7 +186,7 @@ The demo adds two Egyptian Arabic calls. The caller is a woman (Gemini voice Aoe
 - **The negative control shows that number is not evidence.** The same sentences were read with Gulf or with Levantine accent instructions. The independent judges' majority still said Egyptian for three of the four control clips, and split 2–2 on the fourth. Inference: either the judges follow the dialect words, or the voice kept an Egyptian accent despite the instruction. The control cannot tell which; either way the share is not evidence of a Cairene accent.
 - So whether the voice sounds Cairene is Unknown. A native Egyptian listener has to judge it. Report: `reports/voice_bakeoff_ar.json`.
 
-### Spanish accent
+### Spanish accent (first set-up)
 
 **Accent: partly measured.** `eval/voice_bakeoff.py` had five audio models name the accent of sentences that contain no regional words. It compared four set-ups: Gemini 3.8 Flash TTS, Gemini 2.5 Pro TTS, ElevenLabs v3 with an accent tag, and ElevenLabs v3 with no steering.
 
@@ -181,6 +195,54 @@ The demo adds two Egyptian Arabic calls. The caller is a woman (Gemini voice Aoe
 - **Unknown:** the four independent judges mostly heard "neutral" for every candidate, so independent confirmation is missing.
 - **Intelligibility:** every candidate scored a word error rate of 0.
 - **Still to do:** the real check is a native-speaker listening test, and it has not been run.
+
+### ElevenLabs compared with the first voice set-up
+
+The owner asked for ElevenLabs voices. There is no ElevenLabs account, so the ElevenLabs models run through OpenRouter: eleven-v4 and eleven-v4-turbo for speech, Scribe v2 for transcription. `python -m eval.voice_stack_compare` compares them with the first set-up (Gemini 3.8 Flash TTS and Whisper large-v3). The bars were written into `eval/thresholds.json` ("voice_stack") before the script existed.
+
+**The test.** 36 held-out scripts in English, Spanish and Egyptian Arabic: dialect lines, identity checks and handoff requests. Each caller line is spoken by each voice, transcribed by each speech-to-text model, and answered by the agent. The test passes when the agent takes the same action and gives the same reply as it does for the typed line. Each agent reply is also spoken by each voice and transcribed by two referees (Whisper and Microsoft MAI Transcribe 2.5); the lower word error of the two counts.
+
+**Agreement with the typed run** (bar 0.85):
+
+| Speech-to-text | First run | After the fixes below | English | Spanish | Arabic |
+|---|---|---|---|---|---|
+| Whisper large-v3 | 0.87 | 0.907 | 0.879 | 0.905 | 0.939 |
+| ElevenLabs Scribe v2 | 0.75 (miss) | 0.870 | 0.818 | 0.952 | 0.818 |
+
+**Dialect** (bars 0.90). The owner cares more about dialect than accent, so these rows are scored on the caller's own word (chamba, guita, pisto, شغلانة and others):
+
+| Measure | Whisper | Scribe |
+|---|---|---|
+| The caller's word survives transcription | 0.961 | 0.882 (miss) |
+| The agent keeps the language and register (usted, tú, vos) and uses the caller's word back | 0.902 | 0.902 |
+
+- All six Scribe misses are the same pattern: an English loanword said in Arabic comes back in Latin letters ("Snap" for سناب, "food stamps" for فود ستامبس). Whisper misses فود ستامبس too, by spelling it as one word.
+- Both models drop Spanish accent marks on *vos* verbs ("ayudás" becomes "ayudas"), so a *vos* line can be read as *tú*. This is why Spanish mirroring is 0.875 with Whisper and 0.917 with Scribe.
+
+**Voices** (bar: worst reply word error 0.15). Every voice passes:
+
+| Voice | English | Spanish | Arabic | Median time to audio | The caller's word heard in the reply |
+|---|---|---|---|---|---|
+| Gemini 3.8 Flash TTS | 0.053 | 0.018 | 0.057 | 2.68 s | 0.985 |
+| ElevenLabs eleven-v4 | 0.053 | 0.013 | 0.071 | 1.37 s | 0.985 |
+| ElevenLabs eleven-v4-turbo | 0.053 | 0.013 | 0.070 | 0.91 s | 0.985 |
+
+The rule frozen in advance picks the ElevenLabs voice with the lower worst error, and the faster one when they are within 0.02. That is eleven-v4-turbo, now the default. Scribe answered in 0.51 s at the median against Whisper's 0.89 s.
+
+**Regressions, stated plainly.** Scribe is faster, but behind Whisper on English and Arabic agreement, and it fails the dialect bar on Arabic loanwords. The demo uses the ElevenLabs set-up as asked; Whisper remains the better transcriber on these tests.
+
+**Defects the comparison found, each fixed with a test first** (`tests/test_spoken_numbers.py`):
+
+- ElevenLabs voices read "C-1007" aloud as "C dash 1007" (Arabic "C شرطة 1007"), and Scribe writes digits as words ("zero zero zero"). The agent now reads both.
+- "Ya no quiero vivir" was detected as English, so a Spanish crisis line got an English handoff. Common Spanish verbs were added to the language detector.
+- Recording the demo with Scribe found two more. Scribe wrote birth dates as words ("el seis de octubre de mil novecientos noventa y nueve", "السادس من أكتوبر"), and the agent read only digits; it now reads both. Scribe also writes "يا ريت" as two words where the approved reply spelled it "ياريت", which scored 0.18 word error on a correctly spoken reply; the replies now use the two-word spelling.
+- Recording also showed a gap in the comparison itself. Its held-out lines contain no interview times, and the ElevenLabs voice, which takes no instruction, reads "9:00 a. m." as "nueve de la mañana" and "8 ديسمبر" as "الثامن من ديسمبر". The word-error check counted those correct readings as errors (0.43 on one reply). It now treats exact spoken equivalents of times, dates, list numbers and day names as the same words. Tests confirm that a different hour or day still counts as an error (`tests/test_voice.py`). The two comparison reports were scored before this change.
+- The English demo caller said "C-1002", which Scribe heard as "C one hundred and two". The agent asked again, as it should. Callers now read the case number digit by digit.
+- The test itself hinted the expected language to speech-to-text on the first line. That hid language-detection errors, so the first line now goes without a hint.
+
+**Accent: inconclusive.** `python -m eval.voice_native_check` asked five audio models whether each voice sounds native or foreign in Spanish and in Arabic. A control clip was read with a strong American accent on purpose. The judges' majority called that control native in all three control clips that were judged, in both languages (the fourth control clip failed). So their verdicts cannot tell a native accent from a foreign one. Whether the ElevenLabs preset voices sound native in Spanish and Egyptian Arabic is Unknown until a native speaker listens. Two of 16 clips failed with an OpenRouter credit-reservation error and are recorded as errors. Report: `reports/voice_native_check.json`.
+
+Reports: `reports/voice_stack_compare.json` (first run, as frozen) and `reports/voice_stack_compare_after_fixes.json` (rescored from the cached audio after the fixes).
 
 ## What passed, and the evidence
 
@@ -196,7 +258,7 @@ The demo adds two Egyptian Arabic calls. The caller is a woman (Gemini voice Aoe
   - inbox escaping
   - the identity gate
   - the AI disclosure
-- **Tests:** `python -m pytest` passes 175 tests, offline.
+- **Tests:** `python -m pytest` passes 193 tests, offline.
 
 ## What is mocked
 
@@ -213,16 +275,20 @@ OpenRouter costs for this phase:
 |---|---|
 | Embedding bake-off | $0.08 (recorded in its report) |
 | Voice bake-off | $1.35 |
-| Each recording of the spoken demo | about $0.05–0.07 |
+| Each recording of the spoken demo | about $0.05–0.07 with Gemini and Whisper; about $0.19 with ElevenLabs |
 | Arabic: embeddings for 100 questions | under $0.01 |
 | Arabic voice bake-off, three runs: $0.13 without controls, $0.07 with the controls skipped by a bug, $0.52 complete (the committed report) | $0.72 |
 | Arabic demo calls (one crashed take, the first full recording, three retakes of the second call) | about $0.04 |
 | Speech-to-text cross-check (four runs; the committed report cost $0.009) | about $0.03 |
+| ElevenLabs comparison: first run $2.39, rescore after the fixes $0.08 | $2.47 |
+| Native-accent check | $0.38 |
+| ElevenLabs demo recordings (three takes) | $0.56 |
 
-The account counter went from $52.18 to $54.07 over the voice work. That counter covers the whole account.
+The account counter went from $52.18 to $54.07 over the first voice work, and to $58.73 after the ElevenLabs work. That counter covers the whole account, including use outside this project.
 
 ## Not done
 
 - No review by a caseworker, an applicant, or a Spanish- or Egyptian Arabic-speaking tester.
-- No hosted voice agent, no telephony and no barge-in.
+- No hosted voice agent, no telephony and no barge-in. The ElevenLabs models run through OpenRouter; there is no ElevenLabs account, so no cloned or designed voices.
+- Spanish *vos* accent marks ("ayudás") are lost in transcription by both Whisper and Scribe, so a *vos* line can be answered in *tú*. Not fixed.
 - The inbox has no login. It binds to 127.0.0.1 only and is a demo.

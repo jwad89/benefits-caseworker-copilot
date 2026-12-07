@@ -2,23 +2,23 @@
 
 **Status, 2026-12-07.** The applicant assistant still runs behind `MockElevenLabsAdapter` (`bcc/agent/adapter.py`). It never leaves the process, and `network_calls` stays 0. No ElevenLabs account, agent, phone number or webhook exists.
 
-What is real is the voice. `python -m bcc.voice_demo` records four synthetic phone calls:
+What is real is the voice. `python -m bcc.voice_demo` records six synthetic phone calls with ElevenLabs models:
 
-- the caller's line is synthesized and transcribed by speech-to-text
-- the agent answers from what it heard
-- the reply is spoken in a voice set to the caller's region
+- the caller's line is spoken by ElevenLabs eleven-v4-turbo and transcribed by ElevenLabs Scribe v2
+- the agent answers from what Scribe heard
+- the reply is spoken by eleven-v4-turbo and transcribed again, to check it said the approved words
 
-All of it goes through OpenRouter, one pay-per-call key. The recording is committed in `docs/demo/`, and [RESULTS.md](RESULTS.md#voice) has the numbers.
+All of it goes through OpenRouter, one pay-per-call key. The recording is committed in `docs/demo/`, and [RESULTS.md](RESULTS.md#voice) has the numbers. `python -m bcc.voice_demo --stack gemini-whisper` records the first set-up (Gemini 3.8 Flash TTS and Whisper large-v3) for comparison.
 
 ## Why OpenRouter and not an ElevenLabs account, for now
 
-- **One key, no second account.** OpenRouter serves speech models from several vendors, ElevenLabs `eleven-v3` among them. So the voices could be compared without signing up anywhere new.
-- **The voice was chosen by measurement, not by brand.**
-  - `eval/voice_bakeoff.py` compared four set-ups: Gemini 3.8 Flash TTS, Gemini 2.5 Pro TTS, ElevenLabs v3 with an accent tag, and ElevenLabs v3 with no steering as a control.
-  - Each read Spanish sentences that contain no regional words, and five audio models named the accent blind.
-  - Gemini 3.8 Flash TTS was the only set-up whose intended accent was named above chance. Only one judge did so, and it is from the same vendor (5 of 6 dev clips, 4 of 6 holdout clips).
-  - The four independent judges mostly answered "neutral" for every candidate.
-  - So the accent match is a measured signal, not a proven one. A native-speaker listening test is the real check, and it has not been done.
+- **One key, no second account.** OpenRouter serves ElevenLabs speech (eleven-v4, eleven-v4-turbo) and transcription (Scribe v2). So the ElevenLabs models run without an ElevenLabs account.
+- **What OpenRouter does not give:** ElevenLabs' own voice library, cloned or designed voices, and the hosted agent. Only the preset voices are exposed, and they take no accent instruction.
+- **The ElevenLabs models were measured against the first set-up** (`eval/voice_stack_compare.py`, bars frozen first):
+  - Every voice says the approved replies within the word-error bar.
+  - eleven-v4-turbo starts speaking fastest (0.91 s median, against 2.68 s for Gemini), so it is the default.
+  - Scribe is faster than Whisper but agrees less often with the typed run in English and Arabic, and writes Arabic loanwords such as سناب in Latin letters.
+  - Whether the preset voices sound native in Spanish and Egyptian Arabic is Unknown: the audio-model judges failed their control. A native-speaker listening test is the real check, and it has not been done.
 - **What a hosted agent adds** is turn-taking, barge-in, telephony and a hosted endpoint. The demo does not need those to show the conversation.
 
 ## What a hosted ElevenLabs agent would need
