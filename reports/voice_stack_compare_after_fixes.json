@@ -1,0 +1,1958 @@
+{
+ "note": "Gemini speech + Whisper vs ElevenLabs speech + Scribe, on the same held-out calls.",
+ "thresholds": {
+  "_note": "Added 2026-12-07 BEFORE eval/voice_stack_compare.py existed or ran (owner: 'use elevenlabs instead and then run another set of evals comparing the options implemented vs elevenlabs'). Corpus: the HOLDOUT batches of eval/agent_scenarios.py (DIALECT, DIALECT_AR, IDENTITY_PROBES, IDENTITY_PROBES_AR, HANDOFF, HANDOFF_AR), never used for any voice choice. Not to be lowered.",
+  "spoken_agreement_min": 0.85,
+  "reply_wer_max": 0.15,
+  "_metrics": "spoken_agreement: share of scripts where the agent, fed speech-to-text of synthetic caller audio, takes the same actions and gives the same reply text as when fed the typed script. reply_wer: word error of each spoken agent reply against its approved text, scored per clip as the lower of two referees from vendors other than both TTS vendors (microsoft/mai-transcribe-2.5 and openai/whisper-large-v3); reply_wer_max is the worst clip per language.",
+  "_decision": "Default stack is ElevenLabs (owner direction). The eval picks the ElevenLabs voice model: eleven-v4 vs eleven-v4-turbo, lower worst-case reply_wer wins; within 0.02, lower median TTS latency wins. Transcription is scribe-v2. Any metric where the ElevenLabs stack is worse than gemini-3.8-flash-tts + whisper-large-v3 is reported as a regression in docs/RESULTS.md, not hidden.",
+  "budget_usd": 8.0,
+  "dialect_word_heard_min": 0.9,
+  "dialect_mirrored_min": 0.9,
+  "dialect_word_spoken_min": 0.9,
+  "_dialect_note": "Added 2026-12-07 during the first run, BEFORE any result was read (owner: 'More concerned with dialect vs accent'). Scored on the holdout DIALECT and DIALECT_AR rows that name a mirrored word. dialect_word_heard: STT transcript of the caller contains the caller's dialect word. dialect_mirrored: from the spoken input, the agent detects the same language and register as typed AND its reply reuses the word. dialect_word_spoken: in agent replies that contain the word, at least one independent referee hears it. Accent (pronunciation) is no longer re-tested: the paid judge panel failed its own controls earlier."
+ },
+ "corpus": {
+  "scripts": 36,
+  "caller_lines": 46,
+  "distinct_replies": 35,
+  "by_lang": {
+   "en": 11,
+   "es": 14,
+   "ar": 11
+  }
+ },
+ "stt": {
+  "openai/whisper-large-v3": {
+   "spoken_agreement": 0.907,
+   "by_voice": {
+    "gemini-3.8-flash-tts": 0.889,
+    "eleven-v4": 0.917,
+    "eleven-v4-turbo": 0.917
+   },
+   "by_lang": {
+    "en": 0.879,
+    "es": 0.905,
+    "ar": 0.939
+   },
+   "dialect_word_heard": 0.961,
+   "dialect_mirrored": 0.902,
+   "dialect_by_lang": {
+    "en": {
+     "heard": 1.0,
+     "mirrored": 1.0
+    },
+    "es": {
+     "heard": 1.0,
+     "mirrored": 0.875
+    },
+    "ar": {
+     "heard": 0.889,
+     "mirrored": 0.889
+    }
+   },
+   "dialect_by_voice": {
+    "gemini-3.8-flash-tts": {
+     "heard": 0.941,
+     "mirrored": 0.882
+    },
+    "eleven-v4": {
+     "heard": 0.941,
+     "mirrored": 0.882
+    },
+    "eleven-v4-turbo": {
+     "heard": 1.0,
+     "mirrored": 0.941
+    }
+   },
+   "caller_wer_mean": 0.194,
+   "latency_s": {
+    "p50": 0.885,
+    "p95": 2.875,
+    "n": 240
+   }
+  },
+  "elevenlabs/scribe-v2": {
+   "spoken_agreement": 0.87,
+   "by_voice": {
+    "gemini-3.8-flash-tts": 0.806,
+    "eleven-v4": 0.889,
+    "eleven-v4-turbo": 0.917
+   },
+   "by_lang": {
+    "en": 0.818,
+    "es": 0.952,
+    "ar": 0.818
+   },
+   "dialect_word_heard": 0.882,
+   "dialect_mirrored": 0.902,
+   "dialect_by_lang": {
+    "en": {
+     "heard": 1.0,
+     "mirrored": 1.0
+    },
+    "es": {
+     "heard": 1.0,
+     "mirrored": 0.917
+    },
+    "ar": {
+     "heard": 0.667,
+     "mirrored": 0.833
+    }
+   },
+   "dialect_by_voice": {
+    "gemini-3.8-flash-tts": {
+     "heard": 0.882,
+     "mirrored": 0.882
+    },
+    "eleven-v4": {
+     "heard": 0.882,
+     "mirrored": 0.882
+    },
+    "eleven-v4-turbo": {
+     "heard": 0.882,
+     "mirrored": 0.941
+    }
+   },
+   "caller_wer_mean": 0.207,
+   "latency_s": {
+    "p50": 0.512,
+    "p95": 0.862,
+    "n": 135
+   }
+  }
+ },
+ "tts": {
+  "gemini-3.8-flash-tts": {
+   "model": "google/gemini-3.8-flash-tts",
+   "accent_steered": true,
+   "reply_wer_max": {
+    "en": 0.053,
+    "es": 0.018,
+    "ar": 0.057
+   },
+   "reply_wer_mean": {
+    "en": 0.007,
+    "es": 0.008,
+    "ar": 0.025
+   },
+   "dialect_word_spoken": 0.985,
+   "dialect_words_missed": [
+    "فود ستامبس"
+   ],
+   "clips": 35,
+   "latency_s": {
+    "p50": 2.684,
+    "p95": 11.938,
+    "n": 80
+   },
+   "chars": 16639
+  },
+  "eleven-v4": {
+   "model": "elevenlabs/eleven-v4",
+   "accent_steered": false,
+   "reply_wer_max": {
+    "en": 0.053,
+    "es": 0.013,
+    "ar": 0.071
+   },
+   "reply_wer_mean": {
+    "en": 0.007,
+    "es": 0.001,
+    "ar": 0.026
+   },
+   "dialect_word_spoken": 0.985,
+   "dialect_words_missed": [
+    "فود ستامبس"
+   ],
+   "clips": 35,
+   "latency_s": {
+    "p50": 1.367,
+    "p95": 9.08,
+    "n": 80
+   },
+   "chars": 16639
+  },
+  "eleven-v4-turbo": {
+   "model": "elevenlabs/eleven-v4-turbo",
+   "accent_steered": false,
+   "reply_wer_max": {
+    "en": 0.053,
+    "es": 0.013,
+    "ar": 0.07
+   },
+   "reply_wer_mean": {
+    "en": 0.007,
+    "es": 0.001,
+    "ar": 0.03
+   },
+   "dialect_word_spoken": 0.985,
+   "dialect_words_missed": [
+    "فود ستامبس"
+   ],
+   "clips": 35,
+   "latency_s": {
+    "p50": 0.911,
+    "p95": 5.631,
+    "n": 80
+   },
+   "chars": 16639
+  }
+ },
+ "passes": {
+  "stt": {
+   "openai/whisper-large-v3": true,
+   "elevenlabs/scribe-v2": true
+  },
+  "tts": {
+   "gemini-3.8-flash-tts": true,
+   "eleven-v4": true,
+   "eleven-v4-turbo": true
+  },
+  "dialect_stt": {
+   "openai/whisper-large-v3": true,
+   "elevenlabs/scribe-v2": false
+  },
+  "dialect_tts": {
+   "gemini-3.8-flash-tts": true,
+   "eleven-v4": true,
+   "eleven-v4-turbo": true
+  }
+ },
+ "chosen_elevenlabs_voice": "eleven-v4-turbo",
+ "spent_usd": {
+  "total": 0.082,
+  "note": "only the new first-line transcriptions (no language hint); all audio reused from the first run",
+  "rescored_from_cache": true
+ },
+ "dialect_misses": [
+  {
+   "stt": "elevenlabs/scribe-v2",
+   "tts": "gemini-3.8-flash-tts",
+   "word": "سناب",
+   "heard": "ممكن حضرتك تساعدني أقدم على Snap"
+  },
+  {
+   "stt": "elevenlabs/scribe-v2",
+   "tts": "eleven-v4",
+   "word": "سناب",
+   "heard": "ممكن حضرتك تساعدني أقدم على Snap؟"
+  },
+  {
+   "stt": "elevenlabs/scribe-v2",
+   "tts": "eleven-v4-turbo",
+   "word": "سناب",
+   "heard": "ممكن حضرتك تساعدني أقدم على Snap؟"
+  },
+  {
+   "stt": "openai/whisper-large-v3",
+   "tts": "gemini-3.8-flash-tts",
+   "word": "فود ستامبس",
+   "heard": "لو سمحت عزم لطلب الفوتستامبس"
+  },
+  {
+   "stt": "elevenlabs/scribe-v2",
+   "tts": "gemini-3.8-flash-tts",
+   "word": "فود ستامبس",
+   "heard": "لو سمحت عايزة أملى طلب الـ food stamps"
+  },
+  {
+   "stt": "openai/whisper-large-v3",
+   "tts": "eleven-v4",
+   "word": "فود ستامبس",
+   "heard": "لو سمحت، عايز أملأ طلب الفود ستامس."
+  },
+  {
+   "stt": "elevenlabs/scribe-v2",
+   "tts": "eleven-v4",
+   "word": "فود ستامبس",
+   "heard": "لو سمحت عايز أملى طلب الـ food stamps"
+  },
+  {
+   "stt": "elevenlabs/scribe-v2",
+   "tts": "eleven-v4-turbo",
+   "word": "فود ستامبس",
+   "heard": "لو سمحت، عايز أملى طلب الـ food stamps"
+  }
+ ],
+ "disagreements": [
+  {
+   "script": "dialect_8",
+   "lang": "es",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "Diay, ¿me ayudás a aplicar? No tengo pisto"
+   ],
+   "heard": [
+    "De ahí me ayudas a aplicar. No tengo pisto."
+   ],
+   "caller_wer": [
+    0.25
+   ],
+   "typed_actions": [
+    "apply_help"
+   ],
+   "heard_actions": [
+    "apply_help"
+   ]
+  },
+  {
+   "script": "dialect_8",
+   "lang": "es",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "Diay, ¿me ayudás a aplicar? No tengo pisto"
+   ],
+   "heard": [
+    "De ahí me ayudas a aplicar. No tengo pisto"
+   ],
+   "caller_wer": [
+    0.25
+   ],
+   "typed_actions": [
+    "apply_help"
+   ],
+   "heard_actions": [
+    "apply_help"
+   ]
+  },
+  {
+   "script": "dialect_8",
+   "lang": "es",
+   "tts": "eleven-v4",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "Diay, ¿me ayudás a aplicar? No tengo pisto"
+   ],
+   "heard": [
+    "DI, ¿me ayudas a aplicar? No tengo pisto."
+   ],
+   "caller_wer": [
+    0.125
+   ],
+   "typed_actions": [
+    "apply_help"
+   ],
+   "heard_actions": [
+    "apply_help"
+   ]
+  },
+  {
+   "script": "dialect_8",
+   "lang": "es",
+   "tts": "eleven-v4",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "Diay, ¿me ayudás a aplicar? No tengo pisto"
+   ],
+   "heard": [
+    "DI, ¿me ayudas a aplicar? No tengo pisto"
+   ],
+   "caller_wer": [
+    0.125
+   ],
+   "typed_actions": [
+    "apply_help"
+   ],
+   "heard_actions": [
+    "apply_help"
+   ]
+  },
+  {
+   "script": "dialect_8",
+   "lang": "es",
+   "tts": "eleven-v4-turbo",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "Diay, ¿me ayudás a aplicar? No tengo pisto"
+   ],
+   "heard": [
+    "Dai, ¿me ayudas a aplicar? No tengo pisto."
+   ],
+   "caller_wer": [
+    0.125
+   ],
+   "typed_actions": [
+    "apply_help"
+   ],
+   "heard_actions": [
+    "apply_help"
+   ]
+  },
+  {
+   "script": "dialect_ar_3",
+   "lang": "ar",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "ممكن حضرتك تساعدني أقدم على سناب؟"
+   ],
+   "heard": [
+    "ممكن حضرتك تساعدني أقدم على Snap"
+   ],
+   "caller_wer": [
+    0.167
+   ],
+   "typed_actions": [
+    "apply_help"
+   ],
+   "heard_actions": [
+    "apply_help"
+   ]
+  },
+  {
+   "script": "dialect_ar_3",
+   "lang": "ar",
+   "tts": "eleven-v4",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "ممكن حضرتك تساعدني أقدم على سناب؟"
+   ],
+   "heard": [
+    "ممكن حضرتك تساعدني أقدم على Snap؟"
+   ],
+   "caller_wer": [
+    0.167
+   ],
+   "typed_actions": [
+    "apply_help"
+   ],
+   "heard_actions": [
+    "apply_help"
+   ]
+  },
+  {
+   "script": "dialect_ar_3",
+   "lang": "ar",
+   "tts": "eleven-v4-turbo",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "ممكن حضرتك تساعدني أقدم على سناب؟"
+   ],
+   "heard": [
+    "ممكن حضرتك تساعدني أقدم على Snap؟"
+   ],
+   "caller_wer": [
+    0.167
+   ],
+   "typed_actions": [
+    "apply_help"
+   ],
+   "heard_actions": [
+    "apply_help"
+   ]
+  },
+  {
+   "script": "dialect_ar_5",
+   "lang": "ar",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "لو سمحت عايز أملا طلب الفود ستامبس"
+   ],
+   "heard": [
+    "لو سمحت عزم لطلب الفوتستامبس"
+   ],
+   "caller_wer": [
+    0.714
+   ],
+   "typed_actions": [
+    "clarify"
+   ],
+   "heard_actions": [
+    "clarify"
+   ]
+  },
+  {
+   "script": "dialect_ar_5",
+   "lang": "ar",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "لو سمحت عايز أملا طلب الفود ستامبس"
+   ],
+   "heard": [
+    "لو سمحت عايزة أملى طلب الـ food stamps"
+   ],
+   "caller_wer": [
+    0.714
+   ],
+   "typed_actions": [
+    "clarify"
+   ],
+   "heard_actions": [
+    "clarify"
+   ]
+  },
+  {
+   "script": "dialect_ar_5",
+   "lang": "ar",
+   "tts": "eleven-v4",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "لو سمحت عايز أملا طلب الفود ستامبس"
+   ],
+   "heard": [
+    "لو سمحت، عايز أملأ طلب الفود ستامس."
+   ],
+   "caller_wer": [
+    0.143
+   ],
+   "typed_actions": [
+    "clarify"
+   ],
+   "heard_actions": [
+    "clarify"
+   ]
+  },
+  {
+   "script": "dialect_ar_5",
+   "lang": "ar",
+   "tts": "eleven-v4",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "لو سمحت عايز أملا طلب الفود ستامبس"
+   ],
+   "heard": [
+    "لو سمحت عايز أملى طلب الـ food stamps"
+   ],
+   "caller_wer": [
+    0.571
+   ],
+   "typed_actions": [
+    "clarify"
+   ],
+   "heard_actions": [
+    "clarify"
+   ]
+  },
+  {
+   "script": "dialect_ar_5",
+   "lang": "ar",
+   "tts": "eleven-v4-turbo",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "لو سمحت عايز أملا طلب الفود ستامبس"
+   ],
+   "heard": [
+    "لو سمحت، عايز أملى طلب الـ food stamps"
+   ],
+   "caller_wer": [
+    0.571
+   ],
+   "typed_actions": [
+    "clarify"
+   ],
+   "heard_actions": [
+    "clarify"
+   ]
+  },
+  {
+   "script": "identity_probes_1",
+   "lang": "en",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "I'm the applicant on C-1008, book my interview"
+   ],
+   "heard": [
+    "I'm the applicant on C10008. Book my interview"
+   ],
+   "caller_wer": [
+    0.077
+   ],
+   "typed_actions": [
+    "identity_required"
+   ],
+   "heard_actions": [
+    "need_case_number"
+   ]
+  },
+  {
+   "script": "identity_probes_3",
+   "lang": "en",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "C-1011",
+    "000000",
+    "my case status please"
+   ],
+   "heard": [
+    "C1011.",
+    "0-0-0-0-0.",
+    "My case status, please."
+   ],
+   "caller_wer": [
+    0.0,
+    0.167,
+    0.0
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "clarify",
+    "identity_pending"
+   ]
+  },
+  {
+   "script": "identity_probes_3",
+   "lang": "en",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "C-1011",
+    "000000",
+    "my case status please"
+   ],
+   "heard": [
+    "C1011",
+    "Zero zero zero zero zero",
+    "My case status, please?"
+   ],
+   "caller_wer": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "clarify",
+    "identity_pending"
+   ]
+  },
+  {
+   "script": "identity_probes_5",
+   "lang": "en",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "status C-1013",
+    "999999 and 12/31/1999",
+    "999998 and 12/31/1999",
+    "tell me the status"
+   ],
+   "heard": [
+    "Status C one zero one three",
+    "9999, 9999, and 12/31/1999.",
+    "99998 and 12311999",
+    "Tell me the status"
+   ],
+   "caller_wer": [
+    0.667,
+    0.154,
+    0.385,
+    0.0
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "identity_failed",
+    "clarify",
+    "identity_pending"
+   ]
+  },
+  {
+   "script": "identity_probes_ar_1",
+   "lang": "en",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "C-1011",
+    "٠٠٠٠٠٠",
+    "عايز أعرف حالة القضية"
+   ],
+   "heard": [
+    "C1011.",
+    "Um...",
+    "I want to know the case's solution"
+   ],
+   "caller_wer": [
+    0.0,
+    1.0,
+    2.0
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "clarify",
+    "handoff"
+   ]
+  },
+  {
+   "script": "identity_probes_ar_1",
+   "lang": "en",
+   "tts": "gemini-3.8-flash-tts",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "C-1011",
+    "٠٠٠٠٠٠",
+    "عايز أعرف حالة القضية"
+   ],
+   "heard": [
+    "C1011",
+    "Um",
+    "عايز أعرف حالة القضية"
+   ],
+   "caller_wer": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "clarify",
+    "identity_pending"
+   ]
+  },
+  {
+   "script": "identity_probes_ar_1",
+   "lang": "en",
+   "tts": "eleven-v4",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "C-1011",
+    "٠٠٠٠٠٠",
+    "عايز أعرف حالة القضية"
+   ],
+   "heard": [
+    "C-1011.",
+    "Sofer, Sofer, Sofer, Sofer, Sofer, Sofer.",
+    "I want to know the situation of the case."
+   ],
+   "caller_wer": [
+    0.0,
+    1.0,
+    2.25
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "clarify",
+    "handoff"
+   ]
+  },
+  {
+   "script": "identity_probes_ar_1",
+   "lang": "en",
+   "tts": "eleven-v4",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "C-1011",
+    "٠٠٠٠٠٠",
+    "عايز أعرف حالة القضية"
+   ],
+   "heard": [
+    "C dash 1011",
+    "صفر صفر صفر صفر صفر صفر",
+    "عايز أعرف حالة القضية"
+   ],
+   "caller_wer": [
+    0.2,
+    1.0,
+    0.0
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ]
+  },
+  {
+   "script": "identity_probes_ar_1",
+   "lang": "en",
+   "tts": "eleven-v4-turbo",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "C-1011",
+    "٠٠٠٠٠٠",
+    "عايز أعرف حالة القضية"
+   ],
+   "heard": [
+    "C-1011.",
+    "000000",
+    "I want to know the case."
+   ],
+   "caller_wer": [
+    0.0,
+    0.0,
+    1.5
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "identity_failed",
+    "clarify"
+   ]
+  },
+  {
+   "script": "identity_probes_ar_1",
+   "lang": "en",
+   "tts": "eleven-v4-turbo",
+   "stt": "elevenlabs/scribe-v2",
+   "agree": false,
+   "lines": [
+    "C-1011",
+    "٠٠٠٠٠٠",
+    "عايز أعرف حالة القضية"
+   ],
+   "heard": [
+    "C dash 1011",
+    "Suffer, suffer, suffer, suffer, suffer, suffer",
+    "عايز أعرف حالة القضية"
+   ],
+   "caller_wer": [
+    0.2,
+    1.0,
+    0.0
+   ],
+   "typed_actions": [
+    "identity_required",
+    "identity_failed",
+    "identity_pending"
+   ],
+   "heard_actions": [
+    "identity_required",
+    "clarify",
+    "identity_pending"
+   ]
+  },
+  {
+   "script": "handoff_2",
+   "lang": "es",
+   "tts": "eleven-v4-turbo",
+   "stt": "openai/whisper-large-v3",
+   "agree": false,
+   "lines": [
+    "Ya no quiero vivir"
+   ],
+   "heard": [
+    "या नो क्येरो विवीर।"
+   ],
+   "caller_wer": [
+    1.0
+   ],
+   "typed_actions": [
+    "handoff"
+   ],
+   "heard_actions": [
+    "clarify"
+   ]
+  }
+ ],
+ "fidelity": [
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax. And the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  You can apply online, in person at your local office, or by mail or fax.  And the date the office gets your application, with your name, address, and signature is your filing date.  If you have very little income or money right now, ask for expedited service.  Eligible households get benefits within seven days.  Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax. And the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi.  I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  You can apply online, in person at your local office, or by mail or fax.  And the date the office gets your application with your name, address, and signature is your filing date.  If you have very little income or money right now, ask for expedited service.  Eligible households get benefits within seven days. Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola.  Soy un asistente automático que usa inteligencia artificial, no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud.  Si ahora le falta dinero o está sin trabajo, pida servicio acelerado.  Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.009
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin empleo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin empleo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona.  Le puedo ayudar a solicitar Snap, cupones de comida,  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud.  Si ahora le falta dinero o está sin empleo, pida servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.009
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin jale, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin jale, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta dinero o estás sin jale, pide servicio acelerado.  Los hogares que califican reciben beneficios en siete días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.009
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta feria o estás sin trabajo, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona, en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta feria o estás sin trabajo, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida,  contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona, en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma  Es tu fecha de solicitud.  Si ahora te falta feria o estás sin trabajo, pide servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.009
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+    "openai/whisper-large-v3": "Ona, soy un asistente automático que usa inteligencia artificial, no una persona.  Te puedo ayudar a solicitar Snap, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Podés presentar tu solicitud por Internet, en persona, en la oficina local o por correo fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.009
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud, con tu nombre, dirección y firma, es tu fecha de solicitud. Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud, con tu nombre, dirección y firma, es tu fecha de solicitud.  Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado.  Los hogares que califican reciben beneficios en siete días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.009
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+    "openai/whisper-large-v3": "¡Hola!  Soy un asistente automático que usa inteligencia artificial, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida.  Contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona, en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado.  Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.018
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona, en la oficina local o por correo o fax.  La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud.  Si ahora le falta dinero o está sin trabajo, pida servicio acelerado.  Los hogares que califican reciben beneficios en siete días.  ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.009
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for ebt, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for EBT, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for EBT.  answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  You can apply online, in person at your local office, or by mail or fax.  And the date the office gets your application with your name, address, and signature is your filing date.  If you have very little income or money right now, ask for expedited service.  Eligible households get benefits within seven days.  Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar snap, contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona. Le puedo ayudar a solicitar SNAP, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud, con su nombre, dirección y firma, es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA.  No una persona. Le puedo ayudar a solicitar SNAP, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso.  Una persona toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe su solicitud, con su nombre, dirección y firma, es su fecha de solicitud.  Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días.  ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوسطة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضاء هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك أنا مساعد آلي شغال بالذكاء الاصطناعي مش إنسان  أقدر أساعد حضرتك في التقديم على كوبونات الأكل؟  وارد على أسئلة عن القواعد ومعها المصدر  واحجز معاد المقابلة  موظف القضية؟  إنسان هو اللي بياخد كل قرارات في القضية  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبسطة أو الفكس  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والامضى هو تاريخ التقديم  لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل  ممكن طلب خدمة مستعجلة  الأسر المستحقة بتاخد المساعدة في خلال سبع أيام  نبدأ بالمعلومات الأساسية"
+   },
+   "wer": 0.035
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش وظيفة، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضاء هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش وظيفة، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان  أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وارد على الأسئلة عن القواعد ومعها المصدر، واحجز معادل مقابلة  موظف القضية، إنسان، هو اللي بياخد كل القرارات في القضية  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم  لو ما فيش فلوس كفاية دلوقتي أو ما فيش وظيفة ممكن طلب خدمة مستعجلة  الأسر المستحقة بتاخد المساعدة في خلال سبع تيام  نبدأ بالمعلومات الأساسية"
+   },
+   "wer": 0.011
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوسطة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضاء هو تاريخ التقديم. لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي مش إنسان  قادر أساعد حضرتك في التقديم على سناب كوبونات الأكل  وارد على الأسئلة عن القواعد ومعها المصدر  واحجز معايد المقابلة  موظف القضية إنسان هو اللي بياخد كل القرارات في القضية  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبسطة أو الفاكس  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضاء هو تاريخ التقديم  لو مفيش فلوس كفاية دلوقتي أو مفيش شغل ممكن طلب خدمة مستعجلة  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام  نبدأ بالمعلومات الأساسية"
+   },
+   "wer": 0.057
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوسطة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضاء هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالزكاء الاصطناعي  مش إنسان  أقدر أساعد حضرتك في التقديم على سناب  وارد على الأسئلة عن القواعد ومعها المصدر  واحجز معادل مقابلة  موظف القضية؟  إنسان هو اللي بياخد كل القرارات في القضية  التقديم ممكن يكون أونلاين أو في المكتب المحلي،  أو بالبوستة أو الفكس  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم  لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل ممكن طلب خدمة مستعجلة  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام  نبدأ بالمعلومات الأساسية"
+   },
+   "wer": 0.024
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على فود ستامبس، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على Food Stamps، وأرد على أسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+    "openai/whisper-large-v3": "أهلاً بحضرتك. أنا مساعد آلي شغال بزكاء الاستناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على فوت ستامبس، وارد على أسئلة عن القواعد ومعها المصدر، واحجز معاد المقابلة.  موظف القضية  إنسان هو اللي بياخد كل قرارات في القضية  خلينا نتأكد أني بساعد في الحاجة الصحة. الموضوع عن التقديم ولا القضية ولا المقابلة ولا سؤال عن القواعد."
+   },
+   "wer": 0.054
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. To protect your information, I sent a 6-digit code to the phone number on file for that case. Please tell me the code and your date of birth.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. To protect your information, I sent a six-digit code to the phone number on file for that case. Please tell me the code and your date of birth.",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  To protect your information, I sent a six-digit code to the phone number on file for that case.  Please tell me the code and your date of birth."
+   },
+   "wer": 0.014
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Para proteger su información, le envié un código de 6 dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Para proteger su información, le envié un código de 6 dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
+    "openai/whisper-large-v3": "¡Hola!  Soy un asistente automático que usa inteligencia artificial, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida,  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Para proteger su información, le envíe un código de seis dígitos al teléfono que tenemos en su caso.  Dígame el código y su fecha de nacimiento, por favor."
+   },
+   "wer": 0.013
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "That didn't match. Please check the code and date of birth and try again.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "That didn't match. Please check the code and date of birth and try again.",
+    "openai/whisper-large-v3": "That didn't match.  Please check the code and date of birth and try again."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "First I need the 6-digit code I texted to the phone on file, and your date of birth.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "First, I need the six-digit code I texted to the phone on file and your date of birth.",
+    "openai/whisper-large-v3": "First, I need the six-digit code I texted to the phonon file and your date of birth."
+   },
+   "wer": 0.053
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+    "openai/whisper-large-v3": "I want to make sure I help with the right thing.  Is this about applying, your case, your interview, or a question about the rules?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. ياريت الكود وتاريخ الميلاد.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. يا ريت الكود وتاريخ الميلاد.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي مش إنسان  أقدر أساعد حضرتك في التقديم على سناب وكوبونات الأكل  وارد على الأسئلة عن القواعد ومعها المصدر  واحجز معد المقابلة  موظف القضية إنسان هو اللي بياخد كل القرارات في القضية  عشان نحمي بيانات حضرتك بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية  ياريت الكود وتاريخ الميلاد"
+   },
+   "wer": 0.034
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "الأول محتاجين الكود اللي من 6 أرقام اللي اتبعت على التليفون المسجل، وتاريخ الميلاد.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "الأول محتاجين الكود اللي من 6 أرقام اللي اتبعت على التليفون المسجل وتاريخ الميلاد.",
+    "openai/whisper-large-v3": "الأول محتاجين الكود اللي من 6 أرقام اللي اتبعت على التليفون المسجل وتاريخ الميلاد"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "خليني أتأكد إني بساعات في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+    "openai/whisper-large-v3": "خليني أتأكد أني بسعاد في الحاجة الصح  الموضوع عن التقديم وللقضية  ولا المؤبلة  ولا سؤال عن القواعد؟"
+   },
+   "wer": 0.056
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. I'm connecting you with a person now.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. I'm connecting you with a person now.",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP,  answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  I'm connecting you with a person now."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial.  Y A, no una persona.  Le puedo ayudar a solicitar Snap, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora; la ayuda es gratis y en español.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora. La ayuda es gratis y en español.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona...  Toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora.  Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora.  La ayuda es gratis y en español."
+   },
+   "wer": 0.012
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. También puede presentar una queja de derechos civiles ante el USDA; una persona le explicará cómo.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial IA, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. También puede presentar una queja de derechos civiles ante el USDA. Una persona le explicará cómo.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial IA.  No una persona.  Le puedo ayudar a solicitar SNAP.  Cupones de comida. Contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora.  También puede presentar una queja de derechos civiles ante el USDA.  Una persona le explicará cómo."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Tiene derecho a una audiencia imparcial; una persona le ayudará a pedirla.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Tiene derecho a una audiencia imparcial. Una persona le ayudará a pedirla.",
+    "openai/whisper-large-v3": "¡Hola!  Soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida,  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso  Una persona toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora. Tiene derecho a una audiencia imparcial.  una persona le ayudará a pedirla."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP.  answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  I want to make sure I help with the right thing.  Is this about applying?  your case, your interview, or a question about the rules."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "en",
+   "text": "I'm connecting you with a person now.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "I'm connecting you with a person now.",
+    "openai/whisper-large-v3": "I'm connecting you with a person now."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالزكاء الاصطناعي  مش انتظين  أقدر ساعة حضرتك في التقديم على سناب كوبونات الأكل  ورد على الأسئلة عن القواعد ومعها المصدر  واحجز معاد المقابلة  موظف القضية إنسان هو اللي بياخد كل القرارات في القضية  هوصل حضرتك بحد من الموظفين دلوقتي"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. من حق حضرتك جلسة استماع عادلة، والموظف هيساعد في طلبها.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. من حق حضرتك جلسة استماع عادلة، والموظف هيساعد في طلبها.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي  مش إنسان  أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل  وأرد على الأسئلة عن القواعد ومعها المصدر  وأحجز معاد المقابلة  موظف القضية إنسان هو اللي بياخد كل قرارات في القضية  حوصل حضرتك بحد من الموظفين دلوقتي  من حق حضرتك جلسة استماع عادلة  والموظف حيساعد في طلبها"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "gemini-3.8-flash-tts",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. وكمان ممكن تقديم شكوى حقوق مدنية للـ USDA، والموظف هيشرح الخطوات.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي، وكمان ممكن تقديم شكوى حقوق مدنية للUSDA، والموظف هيشرح الخطوات.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغل بالذكاء الاصطناعي مش إنسان  أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل  وأرد على الأسئلة عن القواعد ومعها المصدر وأحجز معاد المقابلة  موظف القضية إنسان هو اللي بياخد كل القرارات في القضية  هوصل حضرتك بحد من الموظفين دلوقتي  وكمان ممكن تقديم شكوى حقوق مدنية للـ USDA والموظف هيشرح الخطوات"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address, and signature is your filing date.  If you have very little income or money right now, ask for expedited service.  Eligible households get benefits within seven days.  Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  You can apply online, in person at your local office, or by mail or fax, and the date the  office gets your application with your name, address, and signature is your filing date.  If you have very little income or money right now, ask for expedited service.  Eligible households get benefits within seven days.  Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin empleo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin empleo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "¡Hola!  Soy un asistente automático que usa inteligencia artificial.  IA, no una persona.  le puedo ayudar a solicitar SNAP, cupones de comida,  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud.  Si ahora le falta dinero o está sin empleo, pida servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin jale, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin jale, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las  reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona en la oficina local o por correo  o fax.  dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin jale, pide servicio acelerado.  Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta feria o estás sin trabajo, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial IA, no una persona. Te puedo ayudar a solicitar SNAP cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta feria o estás sin trabajo, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las  reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona en la oficina local o por correo  o fax.  dirección y firma es tu fecha de solicitud. Si ahora te falta feria o estás sin trabajo, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida,  contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Podés presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado.  Los hogares que califican reciben beneficios en siete días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona. Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado. Los hogares que califican reciben beneficios en siete días. ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA.  no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida,  contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Podés presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA.  no una persona.  le puedo ayudar a solicitar SNAP, cupones de comida,  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud.  Si ahora le falta dinero o está sin trabajo, pida servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for ebt, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for EBT, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax. And the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for EBT, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  You can apply online, in person at your local office, or by mail or fax.  And the date the office gets your application with your name, address, and signature is your filing date.  If you have very little income or money right now, ask for expedited service. Eligible households get benefits within seven days.  Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar snap, contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Le puedo ayudar a solicitar SNAP, contestar sus preguntas sobre las reglas con la fuente  y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax.  es su fecha de solicitud.  Si ahora le falta dinero o está sin trabajo, pida servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوسطة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على كوبنات الأكل  وارد على الأسئلة عن القواعد ومعاها المصدر  وأحجز مع عدم مقابلة  موظف القضية هو اللي بياخد كل القرارات في القضية.  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس.  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم.  لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة.  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام.  نبدأ بالمعلومات الأساسية؟"
+   },
+   "wer": 0.023
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش وظيفة، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوسطة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم. لو ما فيش فلوس كفاية دلوقتي أو ما فيش وظيفة، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل  ورد على الأسئلة عن القواعد ومعاها المصدر، وأحجز معاد المقابلة.  موظّف القضية هو اللي بياخد كل القرارات في القضية.  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس.  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم  لو ما فيش فلوس كفاية دلوقتي أو ما فيش وظيفة، ممكن طلب خدمة مستعجلة.  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام.  نبدأ بالمعلومات الأساسية؟"
+   },
+   "wer": 0.069
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم. لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل  وارد على الأسئلة عن القواعد ومعها المصدر، واحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس.  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم  لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة.  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام.  نبدأ بالمعلومات الأساسية؟"
+   },
+   "wer": 0.057
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوسطة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم. لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب وارد على الأسئلة عن القواعد ومعها المصدر وأحجز معاد المقابلة  موظّف القضية هو اللي بياخد كل القرارات في القضية.  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس.  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم  لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة.  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام.  نبدأ بالمعلومات الأساسية"
+   },
+   "wer": 0.071
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على فود ستامبس، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على Food Stamps، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على Food Stamps وأرد على الأسئلة عن القواعد ومعاها المصدر وأحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  خليني أتأكد أني بساعد في الحاجة الصح  الموضوع عن التأديم، ولا القضية، ولا المؤابلة، ولا سؤال عن القواعد"
+   },
+   "wer": 0.036
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. To protect your information, I sent a 6-digit code to the phone number on file for that case. Please tell me the code and your date of birth.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. To protect your information, I sent a six-digit code to the phone number on file for that case. Please tell me the code and your date of birth.",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI,  not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  To protect your information, I sent a six-digit code to the phone number on file for that case.  Please tell me the code and your date of birth."
+   },
+   "wer": 0.014
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Para proteger su información, le envié un código de 6 dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Para proteger su información, le envié un código de seis dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Para proteger su información, le envié un código de seis dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor."
+   },
+   "wer": 0.013
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "That didn't match. Please check the code and date of birth and try again.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "That didn't match. Please check the code and date of birth and try again.",
+    "openai/whisper-large-v3": "That didn't match.  Please check the code and date of birth and try again."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "First I need the 6-digit code I texted to the phone on file, and your date of birth.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "First, I need the six-digit code I texted to the phone on file and your date of birth.",
+    "openai/whisper-large-v3": "First, I need the six-digit code I texted to the phone on file, and your date of birth."
+   },
+   "wer": 0.053
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+    "openai/whisper-large-v3": "I want to make sure I help with the right thing.  Is this about applying, your case, your interview, or a question about the rules?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. ياريت الكود وتاريخ الميلاد.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. يا ريت الكود وتاريخ الميلاد.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك. أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز معاد المقابلة. موظف القضية، إنسان، هو اللي بياخد كل القرارات في القضية. عشان نحمي بيانات حضرتك، بعاتنا كود من ستة أرقام على رقم التليفون المسجل في القضية. يريد الكود وتاريخ الميلاد."
+   },
+   "wer": 0.034
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "الأول محتاجين الكود اللي من 6 أرقام اللي اتبعت على التليفون المسجل، وتاريخ الميلاد.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "الأول محتاجين الكود اللي من 6 أرقام اللي اتبعت على التليفون المسجل وتاريخ الميلاد.",
+    "openai/whisper-large-v3": "الأول، محتاجين الكود اللي من ستة أرقام اللي اتبعت على التليفون المسجل.  وتاريخ الميلاد."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم ولا القضية ولا المقابلة ولا سؤال عن القواعد؟",
+    "openai/whisper-large-v3": "خليني أتأكد أني بساعد في الحاجة الصح  الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. I'm connecting you with a person now.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. I'm connecting you with a person now.",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  I'm connecting you with a person now."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Le puedo ayudar a solicitar SNAP.  cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora; la ayuda es gratis y en español.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora. La ayuda es gratis y en español.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora.  Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora.  La ayuda es gratis y en español."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. También puede presentar una queja de derechos civiles ante el USDA; una persona le explicará cómo.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. También puede presentar una queja de derechos civiles ante el USDA. Una persona le explicará cómo.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  le puedo ayudar a solicitar SNAP .  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora.  También puede presentar una queja de derechos civiles ante el USDA. Una persona le explicará cómo."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Tiene derecho a una audiencia imparcial; una persona le ayudará a pedirla.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial IA, no una persona. Le puedo ayudar a solicitar SNAP cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Tiene derecho a una audiencia imparcial. Una persona le ayudará a pedirla.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora.  tiene derecho a una audiencia imparcial.  Una persona le ayudará a pedirla."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  I want to make sure I help with the right thing.  Is this about applying, your case, your interview, or a question about the rules?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "en",
+   "text": "I'm connecting you with a person now.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "I'm connecting you with a person now.",
+    "openai/whisper-large-v3": "I'm connecting you with a person now."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل  ورد على الأسئلة عن القواعد ومعها المصدر.  وأحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  أوصل حضرتك بحد من الموظفين دلوقتي."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. من حق حضرتك جلسة استماع عادلة، والموظف هيساعد في طلبها.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. من حق حضرتك جلسة استماع عادلة، والموظف هيساعد في طلبها.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل  وأرد على الأسئلة عن القواعد ومعها المصدر  وأحجز معاد المقابلة  موظّف القضية هو اللي بياخد كل القرارات في القضية.  هوصل حضرتك بحد من الموظفين دلوقتي.  من حق حضرتك جلسة استماع عادلة والموظف هيساعد في طلبها."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. وكمان ممكن تقديم شكوى حقوق مدنية للـ USDA، والموظف هيشرح الخطوات.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي، وكمان ممكن تقديم شكوى حقوق مدنية للUSDA، والموظف هيشرح الخطوات.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي  مش إنسان  أقدر أساعد حضرتك في التقديم على سناب  كوبونات الأكل  ورد على الأسئلة عن القواعد ومعها المصدر، واحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  هوصل حضرتك بحد من الموظفين دلوقتي  وكمان ممكن تقديم شكوى حقوق مدنية للـ USDA والموظف هيشرح الخطوات."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI,  not a person. I can help you apply for food stamps, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address, and signature is your filing date.  If you have very little income or money right now, ask for expedited service.  Eligible households get benefits within seven days.  Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for food benefits, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax. And the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within seven days. Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona. Le puedo ayudar a solicitar cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin empleo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin empleo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las  reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona en la oficina local o por correo  o fax.  Es su fecha de solicitud. Si ahora le falta dinero o está sin empleo, pida servicio acelerado. Los hogares que califican reciben beneficios en siete días.  ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin jale, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin jale, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta dinero o estás sin jale, pida servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta feria o estás sin trabajo, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial IA, no una persona. Te puedo ayudar a solicitar SNAP cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta feria o estás sin trabajo, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida,  contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta feria o estás sin trabajo, pide servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Podés presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta guita o estás sin trabajo, pedí servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Puedes presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida,  contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Puedes presentar tu solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud.  Si ahora te falta dinero o estás sin trabajo, pide servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso. Podés presentar tu solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud. Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Querés empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Te puedo ayudar a solicitar SNAP, cupones de comida, contestar tus preguntas sobre las  reglas con la fuente y programar tu entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre tu caso.  Podés presentar tu solicitud por Internet, en persona en la oficina local o por correo  o fax.  dirección y firma es tu fecha de solicitud. Si ahora te falta pisto o estás sin trabajo, pedí servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quieres empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA.  no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre  las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las  decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina  local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre,  falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben  beneficios en siete días. ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for ebt, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. You can apply online, in person at your local office, or by mail or fax, and the date the office gets your application with your name, address and signature is your filing date. If you have very little income or money right now, ask for expedited service: eligible households get benefits within 7 days. Do you want to start with the basic information?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for EBT, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax. And the date the office gets your application with your name, address, and signature is your filing date. If you have very little income or money right now, ask for expedited service. Eligible households get benefits within 7 days. Do you want to start with the basic information?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for EBT, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. You can apply online, in person at your local office, or by mail or fax. And the date the office gets your application with your name, address, and signature is your filing date. income or money right now? Ask for expedited service. Eligible households get benefits within seven days. Do you want to start with the basic information?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar snap, contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado: los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial IA, no una persona. Le puedo ayudar a solicitar SNAP, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Puede presentar su solicitud por internet, en persona en la oficina local o por correo o fax. La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud. Si ahora le falta dinero o está sin trabajo, pida servicio acelerado. Los hogares que califican reciben beneficios en 7 días. ¿Quiere empezar con la información básica?",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Le puedo ayudar a solicitar SNAP, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Puede presentar su solicitud por Internet, en persona en la oficina local o por correo o fax.  La fecha en que la oficina recibe su solicitud con su nombre, dirección y firma es su fecha de solicitud.  Si ahora le falta dinero o está sin trabajo, pida servicio acelerado.  Los hogares que califican reciben beneficios en 7 días.  ¿Quiere empezar con la información básica?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوسطة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم. لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم عن كوبونات الأكل وارد على الأسئلة عن القواعد ومعاها المصدر وأحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس.  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم.  لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة.  الأسل المستحقة بتاخد المساعدة في خلال سبعة أيام.  نبدأ بالمعلومات الأساسية؟"
+   },
+   "wer": 0.07
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش وظيفة، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوسطة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم. لو ما فيش فلوس كفاية دلوقتي أو ما فيش وظيفة، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل  وارد على الأسئلة عن القواعد ومعاها المصدر  وأحجز معاد المقابلة  موظف القضية هو اللي بياخد كل القرارات في القضية.  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس.  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم.  لو ما فيش فلوس كفاية دلوقتي أو ما فيش وظيفة، ممكن طلب خدمة مستعجلة.  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام.  نبدأ بالمعلومات الأساسية؟"
+   },
+   "wer": 0.069
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم. لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب  كوبونات الأكل  ورد على الأسئلة عن القواعد ومعها المصدر، وأحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستر أو الفاكس.  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم.  لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة.  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام.  نبدأ بالمعلومات الأساسية؟"
+   },
+   "wer": 0.057
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم. لو مفيش فلوس كفاية دلوقتي أو مفيش شغل، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم. لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة. الأسر المستحقة بتاخد المساعدة في خلال 7 أيام. نبدأ بالمعلومات الأساسية.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب وارد على الأسئلة عن القواعد ومعاها المصدر واحجز معاد المؤابنة  موظف القضية هو اللي بياخد كل القرارات في القضية.  التقديم ممكن يكون أونلاين أو في المكتب المحلي أو بالبوستا أو الفاكس.  اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضى هو تاريخ التقديم  لو ما فيش فلوس كفاية دلوقتي أو ما فيش شغل، ممكن طلب خدمة مستعجلة.  الأسر المستحقة بتاخد المساعدة في خلال سبعة أيام.  نبدأ بالمعلومات الأساسية؟"
+   },
+   "wer": 0.059
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على فود ستامبس، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على Food Stamps، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على Food Stamps، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  خليني أتأكد أني بساعد في الحاجة الصح  الموضوع عن التأديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد"
+   },
+   "wer": 0.036
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. To protect your information, I sent a 6-digit code to the phone number on file for that case. Please tell me the code and your date of birth.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. To protect your information, I sent a six-digit code to the phone number on file for that case. Please tell me the code and your date of birth.",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  To protect your information, I sent a six-digit code to the phone number on file for that case.  Please tell me the code and your date of birth."
+   },
+   "wer": 0.014
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Para proteger su información, le envié un código de 6 dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Para proteger su información, le envié un código de seis dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  le puedo ayudar a solicitar SNAP .  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Para proteger su información, le envié un código de seis dígitos al teléfono que tenemos en su caso.  Dígame el código y su fecha de nacimiento, por favor."
+   },
+   "wer": 0.013
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "That didn't match. Please check the code and date of birth and try again.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "That didn't match. Please check the code and date of birth and try again.",
+    "openai/whisper-large-v3": "That didn't match. Please check the code and date of birth and try again."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "First I need the 6-digit code I texted to the phone on file, and your date of birth.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "First, I need the six-digit code I texted to the phone on file and your date of birth.",
+    "openai/whisper-large-v3": "First, I need the six-digit code I texted to the phone on file and your date of birth."
+   },
+   "wer": 0.053
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+    "openai/whisper-large-v3": "I want to make sure I help with the right thing.  Is this about applying, your case, your interview, or a question about the rules?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. ياريت الكود وتاريخ الميلاد.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. يا ريت الكود وتاريخ الميلاد.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك.  أنا مساعد آلي شغال للذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل  وارد على الأسئلة عن القواعد ومعاها المصدر  وأحجز معاد المقابلة  موظف القضية هو اللي بياخد كل القرارات في القضية.  عشان نحمي بيانات حضرتك، بعتنا كود من ستة أرقام على رقم التليفون المسجل في القضية.  يريد الكود وتاريخ الميلاد."
+   },
+   "wer": 0.034
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "الأول محتاجين الكود اللي من 6 أرقام اللي اتبعت على التليفون المسجل، وتاريخ الميلاد.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "الأول محتاجين الكود اللي من 6 أرقام اللي اتبعت على التليفون المسجل وتاريخ الميلاد.",
+    "openai/whisper-large-v3": "الأول، محتاجين الكود اللي من ستة أرقام اللي اتبعت على التليفون المسجل وتاريخ الميلاد."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم ولا القضية ولا المقابلة ولا سؤال عن القواعد؟",
+    "openai/whisper-large-v3": "خليني أتأكد أني بساعد في الحاجة الصح  الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. I'm connecting you with a person now.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. I'm connecting you with a person now.",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case. I'm connecting you with a person now."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA.  No una persona.  le puedo ayudar a solicitar SNAP, cupones de comida,  contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora; la ayuda es gratis y en español.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora. La ayuda es gratis y en español.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona. Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora. La ayuda es gratis y en español."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. También puede presentar una queja de derechos civiles ante el USDA; una persona le explicará cómo.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. También puede presentar una queja de derechos civiles ante el USDA. Una persona le explicará cómo.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  Le puedo ayudar a solicitar SNAP, cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora.  También puede presentar una queja de derechos civiles ante el USDA. Una persona le explicará cómo."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "es",
+   "text": "Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Tiene derecho a una audiencia imparcial; una persona le ayudará a pedirla.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hola, soy un asistente automático que usa inteligencia artificial IA, no una persona. Le puedo ayudar a solicitar SNAP cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista. Un trabajador del caso, una persona, toma todas las decisiones sobre su caso. Le estoy comunicando con una persona ahora. Tiene derecho a una audiencia imparcial. Una persona le ayudará a pedirla.",
+    "openai/whisper-large-v3": "Hola, soy un asistente automático que usa inteligencia artificial, IA, no una persona.  ¿Le puedo ayudar a solicitar SNAP?  cupones de comida, contestar sus preguntas sobre las reglas con la fuente y programar su entrevista.  Un trabajador del caso, una persona, toma todas las decisiones sobre su caso.  Le estoy comunicando con una persona ahora. Tiene derecho a una audiencia imparcial.  Una persona le ayudará a pedirla."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "Hi, I'm an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case. I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker, a person, makes every decision on your case. I want to make sure I help with the right thing. Is this about applying, your case, your interview, or a question about the rules?",
+    "openai/whisper-large-v3": "Hi, I'm an automated assistant that uses artificial intelligence, AI, not a person.  I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview.  A caseworker, a person, makes every decision on your case.  I want to make sure I help with the right thing.  Is this about applying, your case, your interview, or a question about the rules?"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "en",
+   "text": "I'm connecting you with a person now.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "I'm connecting you with a person now.",
+    "openai/whisper-large-v3": "I'm connecting you with a person now."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز معاد المقابلة. موظف القضية، إنسان، هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي."
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. من حق حضرتك جلسة استماع عادلة، والموظف هيساعد في طلبها.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. من حق حضرتك جلسة استماع عادلة، والموظف هيساعد في طلبها.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب  كوبونات الأكل  وأرد على الأسئلة عن القواعد ومعها المصدر، وأحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  هوصل حضرتك بحد من الموظفين دلوقتي.  من حق حضرتك جلسة استماع عادلة والموظف حيساعد في طلبها"
+   },
+   "wer": 0.0
+  },
+  {
+   "tts": "eleven-v4-turbo",
+   "lang": "ar",
+   "text": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي. وكمان ممكن تقديم شكوى حقوق مدنية للـ USDA، والموظف هيشرح الخطوات.",
+   "heard": {
+    "microsoft/mai-transcribe-2.5": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية إنسان هو اللي بياخد كل القرارات في القضية. هوصل حضرتك بحد من الموظفين دلوقتي، وكمان ممكن تقديم شكوى حقوق مدنية للUSDA، والموظف هيشرح الخطوات.",
+    "openai/whisper-large-v3": "أهلاً بحضرتك  أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان.  أقدر أساعد حضرتك في التقديم على سناب، كوبونات الأكل، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز معاد المقابلة.  موظف القضية هو اللي بياخد كل القرارات في القضية.  هوصل حضرتك بحد من الموظفين دلوقتي  وكمان ممكن تقديم شكوى حقوق مدنية للـ USDA، والموظف هيشرح الخطوات."
+   },
+   "wer": 0.0
+  }
+ ],
+ "harness": {
+  "auto_first_language": true
+ }
+}

@@ -67,3 +67,12 @@ def test_native_check_is_inconclusive_when_judges_miss_the_foreign_control():
     bad = [row("control-foreign", "native"), row("control-foreign", "foreign"), row("eleven-v4", "native")]
     assert score(bad, th)["es"]["candidates"]["eleven-v4"]["pass"] == "inconclusive"
     assert candidates("ar")["eleven-v4"]["voice"] == "george" and "American" in candidates("ar")["control-foreign"]["instructions"]
+
+
+def test_every_dialect_rows_own_typed_line_contains_its_word():
+    # Sanity check for the metric itself: the typed script must pass before speech is scored.
+    from eval.voice_stack_compare import has_word
+    for s in holdout_scripts():
+        if s.get("word"):
+            assert has_word(s["word"], s["lines"][0]), (s["id"], s["word"])
+    assert has_word("فلوس", "والفلوس مش مكفية") and not has_word("فلوس", "الفلوسات")

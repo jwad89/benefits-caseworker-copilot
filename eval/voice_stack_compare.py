@@ -52,8 +52,8 @@ CACHE = ROOT / ".cache/voice_stack"
 
 TTS = {
     "gemini-3.8-flash-tts": STACKS["gemini-whisper"],
-    "eleven-v4": STACKS["elevenlabs"],
-    "eleven-v4-turbo": replace(STACKS["elevenlabs"], tts_model="elevenlabs/eleven-v4-turbo"),
+    "eleven-v4": replace(STACKS["elevenlabs"], tts_model="elevenlabs/eleven-v4"),
+    "eleven-v4-turbo": STACKS["elevenlabs"],
 }
 STT = ["openai/whisper-large-v3", "elevenlabs/scribe-v2"]
 REFEREES = ["microsoft/mai-transcribe-2.5", "openai/whisper-large-v3"]
@@ -76,11 +76,16 @@ def holdout_scripts() -> list[dict]:
     return out
 
 
+_AR_CLITIC = __import__("re").compile(r"^(?:وال|بال|فال|كال|لل|ال|و|ب|ل)(?=[ء-ي]{2})")
+
+
 def has_word(word: str, text: str | None) -> bool:
     """The dialect word (one or more words) appears in the text, ignoring case, accents and Arabic spelling."""
     if not text or not word:
         return False
     w, t = _words(word), _words(text)
+    # Arabic writes 'the', 'and', 'with', 'for' joined to the word: الوظيفة, والفلوس, بالفلوس.
+    t = [_AR_CLITIC.sub("", x) if x not in w else x for x in t]
     return any(t[i:i + len(w)] == w for i in range(len(t) - len(w) + 1))
 
 
@@ -168,6 +173,10 @@ def usage(client) -> float:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--report", default="voice_stack_compare", help="report name under reports/")
+    ap.add_argument("--auto-first-language", action="store_true",
+                    help="no language hint on a caller's first line (a live call cannot know it yet); "
+                         "later lines get the script's language")
     args = ap.parse_args(argv)
     th = json.loads((ROOT / "eval/thresholds.json").read_text(encoding="utf-8"))["voice_stack"]
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -219,7 +228,9 @@ def main(argv=None) -> int:
     for m in dict.fromkeys(STT + REFEREES):
         jobs = []
         if m in STT:
-            jobs += [("caller", k, a, TTS[k[0]].fmt, next(s["lang"] for s in scripts if s["id"] == k[1]))
+            jobs += [("caller", k, a, TTS[k[0]].fmt,
+                      None if args.auto_first_language and k[2] == 0
+                      else next(s["lang"] for s in scripts if s["id"] == k[1]))
                      for k, a in caller.items()]
         if m in REFEREES:
             jobs += [("reply", k, a, TTS[k[0]].fmt, uniq[k[1]].lang) for k, a in reply_audio.items()]
@@ -230,7 +241,7 @@ def main(argv=None) -> int:
     pool.shutdown()
 
     # ---------- scoring (offline) ----------
-    rows, agree, dia = [], {}, {}
+    rows, agree, dia, dia_miss = [], {}, {}, []
     with tempfile.TemporaryDirectory() as tmp:
         for s in scripts:
             for tts in TTS:
@@ -241,6 +252,8 @@ def main(argv=None) -> int:
                     if s.get("word"):
                         typed_style, style = s["replies"][0]["style"], got_replies[0]["style"]
                         heard_ok = has_word(s["word"], lines[0])
+                        if not heard_ok:
+                            dia_miss.append({"stt": stt, "tts": tts, "word": s["word"], "heard": lines[0]})
                         mirrored = (style.lang == typed_style.lang and style.register == typed_style.register
                                     and has_word(s["word"], got[0][1]))
                         for k in (stt, f"{stt}|{tts}", f"{stt}|{s['lang']}"):
@@ -312,16 +325,20 @@ def main(argv=None) -> int:
         "dialect_tts": {k: (v["dialect_word_spoken"] or 0) >= th["dialect_word_spoken_min"]
                         for k, v in tts_scores.items()}}
     spent = {"total": round(mark - start, 4), "by_phase": phases}
-    if spent["total"] < 0.01 and prev.get("spent_usd"):
-        spent = {**prev["spent_usd"], "rescored_from_cache": True}
+    same = ROOT / f"reports/{args.report}.json"
+    same_prev = json.loads(same.read_text(encoding="utf-8")) if same.exists() else {}
+    if spent["total"] < 0.01 and same_prev.get("spent_usd"):   # a cached rescore keeps this report's spend
+        spent = {**same_prev["spent_usd"], "rescored_from_cache": True}
     report = {"note": __doc__.strip().splitlines()[0], "thresholds": th,
               "corpus": {"scripts": len(scripts), "caller_lines": sum(len(s["lines"]) for s in scripts),
                          "distinct_replies": len(uniq),
                          "by_lang": {L: sum(s["lang"] == L for s in scripts) for L in ("en", "es", "ar")}},
               "stt": stt_scores, "tts": tts_scores, "passes": passes, "chosen_elevenlabs_voice": chosen,
               "spent_usd": spent,
+              "dialect_misses": dia_miss,
               "disagreements": [r for r in rows if not r["agree"]], "fidelity": fid}
-    (ROOT / "reports/voice_stack_compare.json").write_text(json.dumps(report, indent=1, ensure_ascii=False),
+    report["harness"] = {"auto_first_language": args.auto_first_language}
+    (ROOT / f"reports/{args.report}.json").write_text(json.dumps(report, indent=1, ensure_ascii=False),
                                                            encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("corpus", "stt", "tts", "passes", "chosen_elevenlabs_voice",
                                              "spent_usd")}, indent=1, ensure_ascii=False))

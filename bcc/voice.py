@@ -89,7 +89,9 @@ TTS_VOICE = "Kore"
 TTS_VOICE_AR = "Charon"
 
 STACKS = {
-    "elevenlabs": Stack("elevenlabs", "elevenlabs/eleven-v4", "elevenlabs/scribe-v2",
+    # eleven-v4-turbo chosen by the frozen rule in eval/voice_stack_compare.py: same worst-case reply
+    # error as eleven-v4 (reports/voice_stack_compare.json), lower median latency (0.91 s vs 1.37 s).
+    "elevenlabs": Stack("elevenlabs", "elevenlabs/eleven-v4-turbo", "elevenlabs/scribe-v2",
                         agent_voice="sarah", agent_voice_ar="george", caller_voice="liam",
                         caller_voice_f="jessica", fmt="mp3", steered=False),
     "gemini-whisper": Stack("gemini-whisper", TTS_MODEL, "openai/whisper-large-v3",
