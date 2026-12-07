@@ -1,0 +1,17 @@
+{
+ "split": "tune",
+ "lang": "ar",
+ "results": {
+  "question_only": {
+   "hits_at_3": 36,
+   "n": 52,
+   "rate": 0.692
+  },
+  "question_plus_glossary_terms": {
+   "hits_at_3": 38,
+   "n": 52,
+   "rate": 0.731
+  }
+ },
+ "decision": "rejected: the glossary and the questions share an author, so the gain may be fitted"
+}

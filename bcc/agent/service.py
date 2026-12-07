@@ -202,7 +202,7 @@ MESSAGES = {
                   "solicitud (7 CFR 273.2(c)(1)). Si ahora te falta {money} o estás sin {job}, pedí servicio "
                   "acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
                   "¿Querés empezar con la información básica?",
-        "ar_eg": "التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم (7 CFR 273.2(c)(1)). لو ال{money} قليلة دلوقتي أو مفيش {job}، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام (7 CFR 273.2(i)). نبدأ بالمعلومات الأساسية؟",
+        "ar_eg": "التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم (7 CFR 273.2(c)(1)). لو مفيش {money} كفاية دلوقتي أو مفيش {job}، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام (7 CFR 273.2(i)). نبدأ بالمعلومات الأساسية؟",
     },
     "need_case": {
         "en": "I can look that up after I confirm who you are. What is your case number? It starts with C-.",
@@ -244,18 +244,18 @@ MESSAGES = {
         "ar_eg": "شكراً، اتأكدنا من هوية حضرتك للقضية {case_id}. أقدر أساعد حضرتك في إيه؟",
     },
     "status": {
-        "en": "Case {case_id}: we received your application on {app_date}. We have {n_docs} documents on file. "
+        "en": "Case {case_id}: we received your application on {app_date}. We have {docs} on file. "
               "{interview_en} A caseworker reviews everything and decides; I can't make that decision.",
-        "es_usted": "Caso {case_id}: recibimos su solicitud el {app_date}. Tenemos {n_docs} documentos en su "
+        "es_usted": "Caso {case_id}: recibimos su solicitud el {app_date}. Tenemos {docs} en su "
                     "expediente. {interview_es_usted} Un trabajador del caso revisa todo y decide; yo no puedo "
                     "tomar esa decisión.",
-        "es_tu": "Caso {case_id}: recibimos tu solicitud el {app_date}. Tenemos {n_docs} documentos en tu "
+        "es_tu": "Caso {case_id}: recibimos tu solicitud el {app_date}. Tenemos {docs} en tu "
                  "expediente. {interview_es_tu} Un trabajador del caso revisa todo y decide; yo no puedo tomar "
                  "esa decisión.",
-        "es_vos": "Caso {case_id}: recibimos tu solicitud el {app_date}. Tenemos {n_docs} documentos en tu "
+        "es_vos": "Caso {case_id}: recibimos tu solicitud el {app_date}. Tenemos {docs} en tu "
                   "expediente. {interview_es_tu} Un trabajador del caso revisa todo y decide; yo no puedo tomar "
                   "esa decisión.",
-        "ar_eg": "القضية {case_id}: الطلب وصلنا يوم {app_date}. عندنا {n_docs} مستندات في الملف. {interview_ar} موظف القضية بيراجع كل حاجة وهو اللي بيقرر، وأنا مقدرش آخد القرار ده.",
+        "ar_eg": "القضية {case_id}: الطلب وصلنا يوم {app_date}. عندنا {docs} في الملف. {interview_ar} موظف القضية بيراجع كل حاجة وهو اللي بيقرر، وأنا مقدرش آخد القرار ده.",
     },
     "slots": {
         "en": "Your interview is with a caseworker by phone. Pick a time by number: {slots}",
@@ -327,6 +327,15 @@ HANDOFF_EXTRA = {
 }
 
 
+def doc_count(n: int, lang: str) -> str:
+    """'3 documents', '1 documento', 'مستندين': the count with the noun in the right number."""
+    if lang == "ar":   # Arabic: 0 none, 1 and 2 have their own forms, 3-10 plural, 11+ singular
+        return {0: "مفيش مستندات", 1: "مستند واحد", 2: "مستندين"}.get(
+            n, f"{n} مستندات" if n <= 10 else f"{n} مستند")
+    word = "documento" if lang == "es" else "document"
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
 def say(key: str, style: Style, **values) -> str:
     variants = MESSAGES[key]
     text = variants.get(style.key) or variants["es_usted" if style.lang == "es" else "en"]
@@ -335,6 +344,8 @@ def say(key: str, style: Style, **values) -> str:
             "program_ar": style.term("program_ar"),
             "money": style.term("money_ar" if ar else "money"), "job": style.term("job_ar" if ar else "job"),
             **values}
+    if "n_docs" in values:
+        fill["docs"] = doc_count(values["n_docs"], style.lang)
     # A value that already ends a sentence ('9:00 a. m.') must not get a second period.
     return text.format(**fill).replace("m..", "m.")
 

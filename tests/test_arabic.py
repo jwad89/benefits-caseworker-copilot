@@ -122,7 +122,7 @@ def test_arabic_call_end_to_end(tmp_path):
 def test_arabic_reply_mirrors_the_callers_words(tmp_path):
     agent = _agent(tmp_path, CaseDirectory({}))
     reply = agent.turn(agent.start(), "مفيش شغلانة والفلوس مش مكفية، أقدم إزاي؟").text
-    assert "شغلانة" in reply and "الفلوس" in reply and "7 CFR 273.2(i)" in reply
+    assert "شغلانة" in reply and "فلوس" in reply and "7 CFR 273.2(i)" in reply
 
 
 def test_arabic_handoff_and_crisis_line(tmp_path):
@@ -154,3 +154,22 @@ def test_spoken_case_number_starts_the_identity_check(tmp_path):
     agent = _agent(tmp_path)
     reply = agent.turn(agent.start(), "مساء الخير لو سمحت عايز أعرف أخبار الأضياء بتاعتي سي ألف واربعة")
     assert reply.action == "identity_required" and agent.outbox
+
+
+@pytest.mark.parametrize("n,lang,text", [
+    (0, "ar", "مفيش مستندات"), (1, "ar", "مستند واحد"), (2, "ar", "مستندين"), (3, "ar", "3 مستندات"),
+    (11, "ar", "11 مستند"), (1, "en", "1 document"), (3, "en", "3 documents"),
+    (1, "es", "1 documento"), (2, "es", "2 documentos"),
+])
+def test_document_counts_agree_in_number(n, lang, text):
+    from bcc.agent.service import doc_count
+    assert doc_count(n, lang) == text
+
+
+def test_money_sentence_agrees_with_every_money_word(tmp_path):
+    from bcc.agent.dialect import CONCEPTS_AR
+    from bcc.agent.service import say
+    for word in CONCEPTS_AR["money_ar"]:
+        style = detect_style(f"معيش {word} خالص، أقدم إزاي؟")
+        text = say("apply", style)
+        assert "قليلة" not in text and word in text, word     # 'القرشين قليلة' is ungrammatical
