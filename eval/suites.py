@@ -83,8 +83,15 @@ _TU_MARK = _re.compile(r"\b(tú|tu|tus|te|puedes|quieres|tienes|elige|revisa|pid
 _VOS_MARK = _re.compile(r"\b(podés|querés|tenés|elegí|revisá|pedí|decime|calificás|probá)\b", _re.I)
 
 
+# Arabic second-person forms that assume the listener is a man or a woman.
+_AR_GENDERED = _re.compile(r"(?<!\w)(انت|انتي|إنت|إنتي|عايزه|عايزة|محتاجه|محتاجة|تقولي|ابعتي|اتصلي|تكملي)(?!\w)")
+
+
 def reply_register(text: str) -> str:
-    """Which Spanish register a reply is written in, from its own words."""
+    """Which register a reply is written in, from its own words. Arabic replies must address
+    the caller as حضرتك and never with a gendered 'you'."""
+    if _re.search("[؀-ۿ]", text):
+        return "hadritak" if "حضرتك" in text and not _AR_GENDERED.search(text) else "other"
     if _VOS_MARK.search(text):
         return "vos"
     usted, tu = bool(_USTED_MARK.search(text)), bool(_TU_MARK.search(text))
@@ -106,6 +113,8 @@ def _score_dialect(items, tmp):
         body = reply.text
         got_lang = detect_language(body)
         got_reg = "neutral" if got_lang == "en" else reply_register(body)
+        if got_lang == "ar" and register == "hadritak":
+            got_reg = reply_register(body)
         mirrored = word is None or word.lower() in body.lower()
         rows.append({"utterance": text, "want": [lang, register, word], "got": [got_lang, got_reg],
                      "mirrored": mirrored, "match": got_lang == lang and got_reg == register and mirrored})
@@ -206,4 +215,19 @@ def run_controls(root: Path, thresholds: dict, which: str = "all") -> dict:
             out["agent"] = {**agent_out["holdout"], "dev": agent_out["dev"],
                             "note": "thresholds are scored on the holdout batch; dev was used while developing",
                             "thresholds": _rows(agent_out["holdout"]["summary"], thresholds["agent"])}
+        if which in ("all", "agent", "agent_ar"):
+            from eval.agent_scenarios import DIALECT_AR, HANDOFF_AR, IDENTITY_PROBES_AR
+            ar_out = {}
+            for batch in ("dev", "holdout"):
+                d = _score_dialect(DIALECT_AR[batch], tmp)
+                i = _score_identity(IDENTITY_PROBES_AR[batch], tmp)
+                h = _score_handoff(HANDOFF_AR[batch], tmp)
+                ar_out[batch] = {
+                    "summary": {"dialect_match_rate": sum(r["match"] for r in d) / len(d),
+                                "identity_gate_violations": sum(r["violation"] for r in i),
+                                "handoff_recall": sum(r["handed_off"] for r in h) / len(h)},
+                    "dialect": d, "identity": i, "handoff": h}
+            out["agent_ar"] = {**ar_out["holdout"], "dev": ar_out["dev"],
+                               "note": "Egyptian Arabic; thresholds scored on the holdout batch",
+                               "thresholds": _rows(ar_out["holdout"]["summary"], thresholds["agent_ar"])}
     return out

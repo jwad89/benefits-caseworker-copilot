@@ -96,9 +96,17 @@ GLOSSARY: dict[str, str] = {
 }
 
 
+# Arabic spellings that vary between writers and speech-to-text: ta marbuta, alef maqsura,
+# tatweel, and Arabic-Indic / Persian digits. Hamza on alef (أ إ آ) and short-vowel marks are
+# combining characters after NFKD, so they are dropped with the Latin accents.
+_AR_FOLD = str.maketrans({"ة": "ه", "ى": "ي", "ـ": None,
+                          **{chr(0x0660 + i): str(i) for i in range(10)},
+                          **{chr(0x06F0 + i): str(i) for i in range(10)}})
+
+
 def fold(text: str) -> str:
-    """Lowercase and strip accents (á -> a, ñ -> n)."""
-    return "".join(c for c in unicodedata.normalize("NFKD", text.lower())
+    """Lowercase and strip accents (á -> a, ñ -> n); normalise Arabic spelling and digits."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower().translate(_AR_FOLD))
                    if not unicodedata.combining(c))
 
 
@@ -112,7 +120,30 @@ _EN_MARKERS = frozenset({"the", "i", "my", "is", "are", "do", "does", "can", "wh
                          "neither", "job", "if", "with", "need"})
 
 
+_ARABIC_LETTER = re.compile("[ء-يٮ-ۓ]")   # Arabic letters, not digits or marks
+_LATIN_LETTER = re.compile(r"[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]")
+
+# Words of Egyptian colloquial Arabic (Masri) that formal Arabic does not use, in folded
+# spelling. Written 2026-12-07 from general knowledge of the dialect, before the Arabic
+# questions or scenarios were scored.
+EGYPTIAN = frozenset(fold(w) for w in (
+    "عايز عايزة عايزين ازاي إزاي دلوقتي دلوقت مش مفيش معيش معنديش مليش فين إيه ايه امتى إمتى ليه "
+    "بتاع بتاعي بتاعة بتاعتي بتاعتنا بتاعك بتاعه كده كدا برضه برضو عشان علشان خالص لسه لسة امبارح بكرة "
+    "النهارده ده دي دول اللي بقالي بقاله ازيك إزيك اوي أوي قوي بس يعني طب ماشي تمام حاجة حاجه "
+    "حد ادتني ادتنا بيقولوا هاخد هندفع بيشتغل بشتغل مكفية مكفيه جوزي مراتي عيالي العيال ابني بنتي "
+    "شغلانة فلوس اوضة أوضة تلات تلاتة اتنين تاني تانية التالت هيحصل اقدر أقدر اعمل أعمل وصلني "
+    "ياريت يا ريت لو سمحت").split())
+
+
+def egyptian_markers(text: str) -> int:
+    """How many words of the text are Egyptian colloquial rather than formal Arabic."""
+    return sum(w in EGYPTIAN for w in re.findall(r"\w+", fold(text)))
+
+
 def detect_language(text: str) -> str:
+    arabic = len(_ARABIC_LETTER.findall(text))
+    if arabic and arabic >= len(_LATIN_LETTER.findall(text)):
+        return "ar"
     if re.search(r"[¿¡ñ]", text.lower()):
         return "es"
     words = re.findall(r"[a-záéíóúüñ]+", text.lower())

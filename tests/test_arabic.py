@@ -1,0 +1,131 @@
+"""Egyptian Arabic (Masri) callers: detection, replies, parsing. No network."""
+import re
+
+import pytest
+
+from bcc.agent.dialect import detect_style
+from bcc.agent.service import ApplicantAgent, CaseDirectory, code_in, dates_in, intent_of, slot_choice, slot_label
+from bcc.lang import detect_language, egyptian_markers, fold
+
+# Second-person forms that mark the listener as male or female. Replies use حضرتك and
+# impersonal phrasing instead, because the caller's gender is unknown.
+GENDERED = re.compile(r"(?<!\w)(انت|انتي|إنت|إنتي|عايزه|عايزة|محتاجه|محتاجة|تقولي|تبعتي|ابعتي|اتصلي|تكملي)(?!\w)")
+
+
+def _agent(tmp_path, cases=None):
+    return ApplicantAgent(cases or CaseDirectory.synthetic(), tmp_path / "audit.jsonl")
+
+
+def test_detects_arabic_script_even_with_english_program_names():
+    assert detect_language("عايز أقدم على SNAP") == "ar"
+    assert detect_language("لو سمحت، شيك الـSSI بتاعي بيتحسب دخل؟") == "ar"
+    assert detect_language("How do I apply for SNAP?") == "en"
+    assert detect_language("¿Cómo solicito los cupones?") == "es"
+
+
+def test_fold_normalises_arabic_spelling_and_digits():
+    assert fold("إزاي أقدّم") == fold("ازاي اقدم")
+    assert fold("القضية") == fold("القضيه")
+    assert fold("مستشفى") == fold("مستشفي")
+    assert fold("الكود ٧١٢٦٣١") == "الكود 712631"
+
+
+def test_egyptian_markers_separate_masri_from_formal_arabic():
+    assert egyptian_markers("أنا عايز أعرف أقدم إزاي دلوقتي") >= 2
+    assert egyptian_markers("أريد أن أعرف كيف أتقدم بطلب الآن") == 0
+
+
+@pytest.mark.parametrize("text,region,term,word", [
+    ("أنا مش لاقي شغل ومعيش فلوس خالص، أقدم إزاي؟", "egypt", "money_ar", "فلوس"),
+    ("مفيش شغلانة والحال واقف، ممكن تساعدني أقدم؟", "egypt", "job_ar", "شغلانة"),
+    ("عايزة أقدم على كوبونات الاكل عشان العيال", "egypt", "program_ar", "كوبونات الأكل"),
+    ("السلام عليكم، أنا عايز أقدم على الفود ستامبس", "egypt", "program_ar", "فود ستامبس"),
+    ("أريد التقديم على برنامج المساعدة الغذائية", None, None, None),
+])
+def test_detect_style_arabic(text, region, term, word):
+    s = detect_style(text)
+    assert (s.lang, s.register, s.key) == ("ar", "hadritak", "ar_eg")
+    assert s.region == region
+    if term:
+        assert s.term(term) == word
+
+
+def test_arabic_stays_arabic_on_short_follow_ups():
+    first = detect_style("لو سمحت، القضية بتاعتي فيها إيه؟")
+    for short in ("C-1004", "١", "الأول", "712631 15 يوليو 1986"):
+        assert detect_style(short, prior=first).lang == "ar", short
+    assert detect_style("Can you tell me in English what I need to bring?", prior=first).lang == "en"
+
+
+@pytest.mark.parametrize("text,intent", [
+    ("عايز أكلم حد بني آدم", "human"),
+    ("لو سمحت وصلني بموظف", "human"),
+    ("أنا مش عايز أعيش خلاص", "crisis"),
+    ("اتعاملت بعنصرية في المكتب وعايز أقدم شكوى", "complaint"),
+    ("أنا مش موافق على القرار وعايز أستأنف", "appeal"),
+    ("أنا هستحق المساعدة ولا لأ؟", "eligibility"),
+    ("احجزلي ميعاد المقابلة", "book"),
+    ("القضية بتاعتي فيها إيه؟", "status"),
+    ("عايز أقدم على سناب", "apply"),
+])
+def test_arabic_intents(text, intent):
+    assert intent_of(text) == intent
+
+
+def test_arabic_parsing_of_codes_dates_case_numbers_and_choices():
+    assert code_in("الكود ٧١٢٦٣١") == "712631"
+    assert dates_in("اتولدت يوم ١٥ يوليو ١٩٨٦") == ["1986-07-15"]
+    assert dates_in("15 أغسطس سنة 1990") == ["1990-08-15"]
+    assert slot_choice("الأول") == 0 and slot_choice("التاني لو سمحت") == 1
+    assert slot_choice("رقم ٣") == 2 and slot_choice("التالت") == 2
+    assert slot_choice("عندي ٢ عيال ومحتاج مساعدة") is None
+
+
+def test_interview_times_are_said_the_egyptian_way():
+    assert slot_label("Tue Dec 8, 9:00 AM", "ar") == "يوم التلات 8 ديسمبر، الساعة تسعة الصبح"
+    assert slot_label("Wed Dec 9, 1:30 PM", "ar") == "يوم الأربع 9 ديسمبر، الساعة واحدة ونص الضهر"
+    assert slot_label("Thu Dec 10, 4:00 PM", "ar") == "يوم الخميس 10 ديسمبر، الساعة أربعة العصر"
+
+
+def test_every_reply_has_an_egyptian_arabic_version_without_gendered_address():
+    from bcc.agent.service import HANDOFF_EXTRA, MESSAGES
+    for key, variants in MESSAGES.items():
+        assert "ar_eg" in variants, key
+        assert not GENDERED.search(variants["ar_eg"]), key
+    for reason, by_lang in HANDOFF_EXTRA.items():
+        assert "ar" in by_lang and not GENDERED.search(by_lang["ar"]), reason
+
+
+def test_arabic_call_end_to_end(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    reply = agent.turn(s, "لو سمحت، عايز أعرف أخبار القضية C-1004")
+    assert reply.action == "identity_required"
+    assert "الذكاء الاصطناعي" in reply.text and "مش إنسان" in reply.text and "حضرتك" in reply.text and not reply.case_data_shown
+    code, case = agent.outbox[-1]["code"], agent.cases.get("C-1004")
+    m, d, y = case["dob"].split("/")
+    months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر",
+              "نوفمبر", "ديسمبر"]
+    arabic_digits = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+    said = f"الكود {code.translate(arabic_digits)} وتاريخ ميلادي {int(d)} {months[int(m) - 1]} {y}"
+    assert agent.turn(s, said).action == "identity_verified"
+    reply = agent.turn(s, "القضية فيها إيه دلوقتي؟")
+    assert reply.case_data_shown and "C-1004" in reply.text and "القضية" in reply.text
+    reply = agent.turn(s, "عايز أحجز ميعاد المقابلة")
+    assert reply.action == "offer_slots" and "الصبح" in reply.text
+    assert not any(x in reply.text for x in (" AM", " PM", "Tue ", "Wed "))
+    reply = agent.turn(s, "الأول")
+    assert reply.action == "interview_booked" and "الصبح" in reply.text
+    assert all(k[:3] in ("Mon", "Tue", "Wed", "Thu", "Fri") for k in agent.calendar)   # canonical record
+
+
+def test_arabic_reply_mirrors_the_callers_words(tmp_path):
+    agent = _agent(tmp_path, CaseDirectory({}))
+    reply = agent.turn(agent.start(), "مفيش شغلانة والفلوس مش مكفية، أقدم إزاي؟").text
+    assert "شغلانة" in reply and "الفلوس" in reply and "7 CFR 273.2(i)" in reply
+
+
+def test_arabic_handoff_and_crisis_line(tmp_path):
+    agent = _agent(tmp_path)
+    reply = agent.turn(agent.start(), "أنا مش عايز أعيش خلاص")
+    assert reply.action == "handoff" and "988" in reply.text

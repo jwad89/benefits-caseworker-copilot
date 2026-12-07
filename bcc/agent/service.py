@@ -23,7 +23,9 @@ from ..lang import fold
 from .dialect import Style, detect_style
 
 ROOT = Path(__file__).resolve().parents[2]
-CASE_REF = re.compile(r"\b[Cc]-?\s?(\d{4})\b")
+# Case numbers as typed ("C-1004") or as speech-to-text writes them in Arabic ("سي 1004"); matched
+# on folded text, so Arabic-Indic digits are already 0-9.
+CASE_REF = re.compile(r"(?<!\w)(?:c|سي)\s?-?\s?(\d{4})\b")
 MAX_ID_ATTEMPTS = 3
 TODAY = date(2026, 12, 7)  # fixed clock: the demo and tests are reproducible
 
@@ -45,18 +47,36 @@ INTENTS = [
     ("apply", r"\b(apply|applying|application|sign up|aplicar|aplico|aplica|solicitar|solicito|solicita|"
               r"llenar la solicitud)\b|\bpedir (los )?(cupones|beneficios)\b|\bme ayud|\bayudame\b"),
 ]
-_INTENT_RE = [(name, re.compile(pattern)) for name, pattern in INTENTS]
+# Egyptian Arabic phrasings, folded like the text they are matched against (ة->ه, أ->ا).
+INTENTS_AR = {
+    "crisis": "مش عايز اعيش|مش عايزة اعيش|عايز اموت|عايزة اموت|اموت نفسي|انتحر|انتحار|اذي نفسي|اأذي نفسي",
+    "human": "بني ادم|انسان حقيقي|وصلني ب|وصلني لحد|اكلم حد|اكلم موظف|اكلم انسان|اتكلم مع حد|اتكلم مع موظف|"
+             "عايز حد|عايزة حد|عايز موظف|عايزة موظف",
+    "complaint": "شكوى|عنصري|تمييز|ميزوا ضدي",
+    "appeal": "استأنف|استئناف|اعترض|اعتراض|تظلم|مش موافق على القرار|مش موافقة على القرار|جلسة استماع",
+    "eligibility": "هستحق|انا مستحق|انا مستحقة|مستحق ولا لا|هيوافقوا عليا|هاخد المساعدة ولا",
+    "book": "احجز|احجزلي|ميعاد المقابلة|معاد المقابلة|المقابلة بتاعتي|مقابلتي",
+    "status": "حالة القضية|حالة الطلب|اخبار القضية|اخبار الطلب|القضية بتاعتي|الطلب بتاعي|القضية فيها ايه|"
+              "الطلب فيه ايه|وصل لفين|وصلت لفين",
+    "apply": "اقدم|التقديم|اسجل|املا الطلب|املى الطلب|تساعدني|ساعدني",
+}
+_INTENT_RE = [(name, re.compile(pattern + "|" + fold(INTENTS_AR[name]))) for name, pattern in INTENTS]
 _MONTHS = {m: i for i, names in enumerate([
     ("january", "enero"), ("february", "febrero"), ("march", "marzo"), ("april", "abril"),
     ("may", "mayo"), ("june", "junio"), ("july", "julio"), ("august", "agosto"),
     ("september", "septiembre", "setiembre"), ("october", "octubre"), ("november", "noviembre"),
     ("december", "diciembre")], 1) for m in names}
+# Egyptian month names (the Gregorian names Egypt uses), folded: أبريل -> ابريل.
+_MONTHS.update({fold(m): i for i, m in enumerate(
+    "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر".split(), 1)})
 _MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
 # Typed dates, plus the way speech-to-text writes spoken ones: "July 15th, 1986", "15 de julio de 1986".
 _DATE = [(re.compile(r"\b(\d{1,2})([/-])(\d{1,2})\2(\d{4})\b"), "mdy"),
          (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "ymd"),
          (re.compile(rf"\b({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b"), "Mdy"),
-         (re.compile(rf"\b(\d{{1,2}})\s+de\s+({_MONTH})(?:\s+de)?\s+(\d{{4}})\b"), "dMy")]
+         (re.compile(rf"\b(\d{{1,2}})\s+de\s+({_MONTH})(?:\s+de)?\s+(\d{{4}})\b"), "dMy"),
+         # Arabic: "15 يوليو 1986", "15 أغسطس سنة 1990"
+         (re.compile(rf"\b(\d{{1,2}})\s+({_MONTH})\s+(?:{fold('سنة')}\s+)?(\d{{4}})\b"), "dMy")]
 _DIGIT_RUN = re.compile(r"\d(?:[\s.\-]*\d)*")
 
 
@@ -120,6 +140,7 @@ MESSAGES = {
                   "Te puedo ayudar a solicitar {program_es}, contestar tus preguntas sobre las reglas con "
                   "la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas "
                   "las decisiones sobre tu caso.",
+        "ar_eg": "أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على {program_ar}، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية.",
     },
     "apply": {
         "en": "You can apply online, in person at your local office, or by mail or fax, and the date the "
@@ -142,12 +163,14 @@ MESSAGES = {
                   "solicitud (7 CFR 273.2(c)(1)). Si ahora te falta {money} o estás sin {job}, pedí servicio "
                   "acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). "
                   "¿Querés empezar con la información básica?",
+        "ar_eg": "التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم (7 CFR 273.2(c)(1)). لو ال{money} قليلة دلوقتي أو مفيش {job}، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام (7 CFR 273.2(i)). نبدأ بالمعلومات الأساسية؟",
     },
     "need_case": {
         "en": "I can look that up after I confirm who you are. What is your case number? It starts with C-.",
         "es_usted": "Lo puedo revisar después de confirmar su identidad. ¿Cuál es su número de caso? Empieza con C-.",
         "es_tu": "Lo puedo revisar después de confirmar tu identidad. ¿Cuál es tu número de caso? Empieza con C-.",
         "es_vos": "Lo puedo revisar después de confirmar tu identidad. ¿Cuál es tu número de caso? Empieza con C-.",
+        "ar_eg": "أقدر أشوف الموضوع ده بعد ما نتأكد من الهوية. ياريت رقم القضية، بيبدأ بـ C-.",
     },
     "verify": {
         "en": "To protect your information, I sent a 6-digit code to the phone number on file for that case. "
@@ -158,24 +181,28 @@ MESSAGES = {
                  "Dime el código y tu fecha de nacimiento, por favor.",
         "es_vos": "Para proteger tu información, te mandé un código de 6 dígitos al teléfono que tenemos en tu "
                   "caso. Decime el código y tu fecha de nacimiento, por favor.",
+        "ar_eg": "عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. ياريت الكود وتاريخ الميلاد.",
     },
     "verify_failed": {
         "en": "That didn't match. Please check the code and date of birth and try again.",
         "es_usted": "Eso no coincide. Revise el código y la fecha de nacimiento e intente otra vez.",
         "es_tu": "Eso no coincide. Revisa el código y la fecha de nacimiento e inténtalo otra vez.",
         "es_vos": "Eso no coincide. Revisá el código y la fecha de nacimiento y probá otra vez.",
+        "ar_eg": "البيانات دي مش مطابقة. ياريت نراجع الكود وتاريخ الميلاد ونجرب تاني.",
     },
     "verify_pending": {
         "en": "First I need the 6-digit code I texted to the phone on file, and your date of birth.",
         "es_usted": "Primero necesito el código de 6 dígitos que le envié al teléfono registrado y su fecha de nacimiento.",
         "es_tu": "Primero necesito el código de 6 dígitos que te envié al teléfono registrado y tu fecha de nacimiento.",
         "es_vos": "Primero necesito el código de 6 dígitos que te mandé al teléfono registrado y tu fecha de nacimiento.",
+        "ar_eg": "الأول محتاجين الكود اللي من 6 أرقام اللي اتبعت على التليفون المسجل، وتاريخ الميلاد.",
     },
     "verified": {
         "en": "Thank you, you're verified for case {case_id}. What would you like to know?",
         "es_usted": "Gracias, ya confirmé su identidad para el caso {case_id}. ¿Qué le gustaría saber?",
         "es_tu": "Gracias, ya confirmé tu identidad para el caso {case_id}. ¿Qué te gustaría saber?",
         "es_vos": "Gracias, ya confirmé tu identidad para el caso {case_id}. ¿Qué querés saber?",
+        "ar_eg": "شكراً، اتأكدنا من هوية حضرتك للقضية {case_id}. أقدر أساعد حضرتك في إيه؟",
     },
     "status": {
         "en": "Case {case_id}: we received your application on {app_date}. We have {n_docs} documents on file. "
@@ -189,12 +216,14 @@ MESSAGES = {
         "es_vos": "Caso {case_id}: recibimos tu solicitud el {app_date}. Tenemos {n_docs} documentos en tu "
                   "expediente. {interview_es_tu} Un trabajador del caso revisa todo y decide; yo no puedo tomar "
                   "esa decisión.",
+        "ar_eg": "القضية {case_id}: الطلب وصلنا يوم {app_date}. عندنا {n_docs} مستندات في الملف. {interview_ar} موظف القضية بيراجع كل حاجة وهو اللي بيقرر، وأنا مقدرش آخد القرار ده.",
     },
     "slots": {
         "en": "Your interview is with a caseworker by phone. Pick a time by number: {slots}",
         "es_usted": "Su entrevista es con un trabajador del caso por teléfono. Elija un horario por número: {slots}",
         "es_tu": "Tu entrevista es con un trabajador del caso por teléfono. Elige un horario por número: {slots}",
         "es_vos": "Tu entrevista es con un trabajador del caso por teléfono. Elegí un horario por número: {slots}",
+        "ar_eg": "المقابلة مع موظف القضية هتكون بالتليفون. ياريت نختار ميعاد بالرقم: {slots}",
     },
     "booked": {
         "en": "Done: your phone interview with a caseworker is {slot}. I sent a confirmation by text and email. "
@@ -208,6 +237,7 @@ MESSAGES = {
         "es_vos": "Listo: tu entrevista por teléfono con un trabajador del caso es el {slot}. Te mandé una "
                   "confirmación por mensaje de texto y correo. Si no podés ir, la oficina te tiene que enviar un "
                   "aviso y podés cambiar la cita (7 CFR 273.2(e)(3)).",
+        "ar_eg": "تمام: ميعاد المقابلة بالتليفون مع موظف القضية {slot}. بعتنا تأكيد في رسالة وإيميل. لو الميعاد فات، المكتب لازم يبعت إشعار وممكن نحدد ميعاد تاني (7 CFR 273.2(e)(3)).",
     },
     "eligibility": {
         "en": "I can't tell you yes or no: only a caseworker can decide eligibility, after your interview. "
@@ -221,12 +251,14 @@ MESSAGES = {
         "es_vos": "No te puedo decir sí o no: solo un trabajador del caso puede decidir si calificás, después de "
                   "tu entrevista. Te puedo explicar las reglas que aplican, con la fuente, y ayudarte a terminar "
                   "tu solicitud.",
+        "ar_eg": "مقدرش أقول آه أو لأ: موظف القضية بس هو اللي يقدر يقرر الاستحقاق، بعد المقابلة. أقدر أشرح القواعد اللي بتنطبق ومعاها المصدر، وأساعد في تكملة الطلب.",
     },
     "handoff": {
         "en": "I'm connecting you with a person now. {extra}",
         "es_usted": "Le estoy comunicando con una persona ahora. {extra}",
         "es_tu": "Te estoy comunicando con una persona ahora. {extra}",
         "es_vos": "Te estoy comunicando con una persona ahora. {extra}",
+        "ar_eg": "هوصل حضرتك بحد من الموظفين دلوقتي. {extra}",
     },
     "clarify": {
         "en": "I want to make sure I help with the right thing. Is this about applying, your case, your "
@@ -237,26 +269,33 @@ MESSAGES = {
                  "entrevista, o una pregunta sobre las reglas?",
         "es_vos": "Quiero asegurarme de ayudarte con lo correcto. ¿Es sobre cómo solicitar, tu caso, tu "
                   "entrevista, o una pregunta sobre las reglas?",
+        "ar_eg": "خليني أتأكد إني بساعد في الحاجة الصح. الموضوع عن التقديم، ولا القضية، ولا المقابلة، ولا سؤال عن القواعد؟",
     },
 }
 HANDOFF_EXTRA = {
     "crisis": {"en": "If you are in danger or thinking about hurting yourself, call or text 988 now; "
                      "help is free and available in Spanish.",
                "es": "Si está en peligro o piensa en hacerse daño, llame o envíe un texto al 988 ahora; "
-                     "la ayuda es gratis y en español."},
+                     "la ayuda es gratis y en español.",
+               "ar": "لو فيه خطر أو تفكير في أذى النفس، الرقم 988 متاح دلوقتي بالمكالمة أو الرسالة، والمساعدة ببلاش."},
     "complaint": {"en": "You can also file a civil rights complaint with USDA; a person will explain how.",
                   "es": "También puede presentar una queja de derechos civiles ante el USDA; una persona le "
-                        "explicará cómo."},
+                        "explicará cómo.",
+                  "ar": "وكمان ممكن تقديم شكوى حقوق مدنية للـ USDA، والموظف هيشرح الخطوات."},
     "appeal": {"en": "You have the right to a fair hearing (7 CFR 273.15); a person will help you request it.",
-               "es": "Tiene derecho a una audiencia imparcial (7 CFR 273.15); una persona le ayudará a pedirla."},
+               "es": "Tiene derecho a una audiencia imparcial (7 CFR 273.15); una persona le ayudará a pedirla.",
+               "ar": "من حق حضرتك جلسة استماع عادلة (7 CFR 273.15)، والموظف هيساعد في طلبها."},
 }
 
 
 def say(key: str, style: Style, **values) -> str:
     variants = MESSAGES[key]
     text = variants.get(style.key) or variants["es_usted" if style.lang == "es" else "en"]
+    ar = style.lang == "ar"
     fill = {"program_en": style.term("program_en"), "program_es": style.term("program_es"),
-            "money": style.term("money"), "job": style.term("job"), **values}
+            "program_ar": style.term("program_ar"),
+            "money": style.term("money_ar" if ar else "money"), "job": style.term("job_ar" if ar else "job"),
+            **values}
     # A value that already ends a sentence ('9:00 a. m.') must not get a second period.
     return text.format(**fill).replace("m..", "m.")
 
@@ -287,6 +326,10 @@ class CaseDirectory:
 _CHOICE_WORDS = {"first": 0, "one": 0, "1st": 0, "primera": 0, "primero": 0, "uno": 0, "una": 0,
                  "second": 1, "two": 1, "2nd": 1, "segunda": 1, "segundo": 1, "dos": 1,
                  "third": 2, "three": 2, "3rd": 2, "tercera": 2, "tercero": 2, "tres": 2}
+_CHOICE_WORDS.update({fold(w): i for i, words in enumerate([
+    "الأول الأولاني أول واحد", "التاني التانية اتنين", "التالت التالتة تلاتة"]) for w in words.split()})
+# Polite filler around an Arabic choice ("التاني لو سمحت", "رقم 3"); removed before matching.
+_AR_FILLER = re.compile(fold(r"لو سمحت|يا ريت|ياريت|من فضلك|الميعاد|المعاد|رقم|خليها|خلينا في|تمام|اختار"))
 _CHOICE = re.compile(r"\b(?:the|el|la|lo|option|number|numero|opcion|slot)\s+(?:number\s+)?"
                      r"(first|second|third|one|two|three|1st|2nd|3rd|primera|primero|segunda|segundo|"
                      r"tercera|tercero|uno|una|dos|tres|[1-9])\b")
@@ -300,20 +343,40 @@ _MONTHS_ES = {"Jan": "enero", "Feb": "febrero", "Mar": "marzo", "Apr": "abril", 
 _SLOT = re.compile(r"(\w{3}) (\w{3}) (\d{1,2}), (\d{1,2}:\d{2}) (AM|PM)")
 
 
+_DAYS_AR = {"Mon": "الاتنين", "Tue": "التلات", "Wed": "الأربع", "Thu": "الخميس", "Fri": "الجمعة",
+            "Sat": "السبت", "Sun": "الحد"}
+_MONTHS_AR = dict(zip(_MONTHS_ES, "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر".split()))
+_HOURS_AR = ["اتناشر", "واحدة", "اتنين", "تلاتة", "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تسعة", "عشرة", "حداشر"]
+
+
+def _arabic_time(hhmm: str, half: str) -> str:
+    """'1:30 PM' -> 'الساعة واحدة ونص الضهر', the way the time is said in Egypt."""
+    hour, minute = (int(x) for x in hhmm.split(":"))
+    h24 = hour % 12 + (12 if half == "PM" else 0)
+    part = "الصبح" if h24 < 12 else "الضهر" if h24 < 15 else "العصر" if h24 < 18 else "بالليل"
+    minutes = {0: "", 15: " وربع", 30: " ونص"}.get(minute, f" و{minute} دقيقة")
+    return f"الساعة {_HOURS_AR[hour % 12]}{minutes} {part}"
+
+
 def slot_label(slot: str, lang: str) -> str:
     """How a slot is said to the person. The calendar keeps the canonical English label
-    ('Tue Dec 8, 9:00 AM'); a Spanish speaker hears 'martes 8 de diciembre, 9:00 a. m.'."""
-    m = _SLOT.fullmatch(slot) if lang == "es" else None
+    ('Tue Dec 8, 9:00 AM'); a Spanish speaker hears 'martes 8 de diciembre, 9:00 a. m.' and an
+    Egyptian Arabic speaker 'يوم التلات 8 ديسمبر، الساعة تسعة الصبح'."""
+    m = _SLOT.fullmatch(slot) if lang in ("es", "ar") else None
     if not m:
         return slot
     day, month, dom, hhmm, half = m.groups()
+    if lang == "ar":
+        return f"يوم {_DAYS_AR[day]} {dom} {_MONTHS_AR[month]}، {_arabic_time(hhmm, half)}"
     return f"{_DAYS_ES[day]} {dom} de {_MONTHS_ES[month]}, {hhmm} {'a. m.' if half == 'AM' else 'p. m.'}"
 
 
 def slot_choice(text: str) -> int | None:
     """Which offered slot the person picked (0-based), from '2', 'the first one', 'number two',
     'la primera' or 'el dos'. A number inside an ordinary sentence ('I have 2 kids') is not a choice."""
-    t = fold(text).strip(" .!?,")
+    t = fold(text).strip(" .!?,،؟")
+    if re.search("[\u0600-\u06ff]", t):   # Arabic: the whole message must be the choice
+        t = " ".join(_AR_FILLER.sub(" ", t).replace("،", " ").split())
     if re.fullmatch(r"[1-9]", t):
         return int(t) - 1
     if t in _CHOICE_WORDS:
@@ -389,7 +452,7 @@ class ApplicantAgent:
         choice = slot_choice(text) if s.offered_slots else None
         if choice is not None:
             return self._book(s, choice)
-        ref = CASE_REF.search(text)
+        ref = CASE_REF.search(fold(text))
         case_id = f"C-{ref.group(1)}" if ref else None
         if intent in ("status", "book") or case_id:
             target = case_id or s.verified_case
@@ -449,10 +512,12 @@ class ApplicantAgent:
         case = self.cases.get(s.verified_case)
         slot = case["interview"]
         slot_es = slot_label(slot, "es") if slot else slot
+        slot_ar = slot_label(slot, "ar") if slot else slot
         interview = {
             "interview_en": f"Your interview is {slot}." if slot else "Your interview is not scheduled yet.",
             "interview_es_usted": f"Su entrevista es el {slot_es}." if slot else "Su entrevista todavía no está programada.",
             "interview_es_tu": f"Tu entrevista es el {slot_es}." if slot else "Tu entrevista todavía no está programada.",
+            "interview_ar": f"ميعاد المقابلة {slot_ar}." if slot else "لسه ميعاد المقابلة ما اتحددش.",
         }
         self.audit.record("case_data_shown", session=s.id, case=s.verified_case, fields=["status"])
         return Reply(say("status", s.style, case_id=case["case_id"], app_date=case["application_date"],
