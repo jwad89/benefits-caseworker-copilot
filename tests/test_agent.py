@@ -190,3 +190,13 @@ def test_spoken_birth_dates_are_understood():
     assert dates_in("Nací el 15 de julio de 1986.") == ["1986-07-15"]
     assert dates_in("el quince de julio") == []          # no year: not a full birth date
     assert dates_in("February 30th, 1990") == []        # impossible date
+
+
+def test_spoken_codes_and_dashed_dates_are_understood():
+    from bcc.agent.service import code_in, dates_in
+    assert code_in("The code is 712631") == "712631"
+    assert code_in("The code is 712-  631, and I was born") == "712631"
+    assert code_in("seven one two: 7 1 2 6 3 1") == "712631"
+    assert code_in("case C-1002 please") is None               # four digits is a case number, not a code
+    assert code_in("call 555 0100 22") is None                  # nine digits is not a six-digit code
+    assert dates_in("born on 07-15-1986") == ["1986-07-15"]

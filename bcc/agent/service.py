@@ -53,11 +53,24 @@ _MONTHS = {m: i for i, names in enumerate([
     ("december", "diciembre")], 1) for m in names}
 _MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
 # Typed dates, plus the way speech-to-text writes spoken ones: "July 15th, 1986", "15 de julio de 1986".
-_DATE = [(re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b"), "mdy"),
+_DATE = [(re.compile(r"\b(\d{1,2})([/-])(\d{1,2})\2(\d{4})\b"), "mdy"),
          (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "ymd"),
          (re.compile(rf"\b({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b"), "Mdy"),
          (re.compile(rf"\b(\d{{1,2}})\s+de\s+({_MONTH})(?:\s+de)?\s+(\d{{4}})\b"), "dMy")]
-_CODE = re.compile(r"\b(\d{6})\b")
+_DIGIT_RUN = re.compile(r"\d(?:[\s.\-]*\d)*")
+
+
+def code_in(text: str) -> str | None:
+    """The six-digit code in a message, as typed ('712631') or as speech-to-text writes a spoken
+    one ('712-631', '7 1 2 6 3 1'). Dates are removed first so their digits never join a code."""
+    rest = fold(text)
+    for pattern, _ in _DATE:
+        rest = pattern.sub(" ", rest)
+    for run in _DIGIT_RUN.findall(rest):
+        digits = re.sub(r"\D", "", run)
+        if len(digits) == 6:
+            return digits
+    return None
 
 
 def intent_of(text: str) -> str | None:
@@ -76,7 +89,7 @@ def dates_in(text: str) -> list[str]:
             g = m.groups()
             try:
                 if kind == "mdy":
-                    d = date(int(g[2]), int(g[0]), int(g[1]))
+                    d = date(int(g[3]), int(g[0]), int(g[2]))
                 elif kind == "Mdy":
                     d = date(int(g[2]), _MONTHS[g[0]], int(g[1]))
                 elif kind == "dMy":
@@ -346,7 +359,7 @@ class ApplicantAgent:
         intent = intent_of(text)
         if intent in ("crisis", "human", "complaint", "appeal"):
             return self._handoff(s, intent)
-        if s.pending_code and (dates_in(text) or _CODE.search(text)):
+        if s.pending_code and (dates_in(text) or code_in(text)):
             return self._check_identity(s, text)
         choice = slot_choice(text) if s.offered_slots else None
         if choice is not None:
@@ -391,8 +404,8 @@ class ApplicantAgent:
 
     def _check_identity(self, s: Session, text: str) -> Reply:
         case = self.cases.get(s.pending_case or "")
-        code = _CODE.search(text)
-        ok = bool(case and code and code.group(1) == s.pending_code
+        code = code_in(text)
+        ok = bool(case and code and code == s.pending_code
                   and datetime.strptime(case["dob"], "%m/%d/%Y").date().isoformat() in dates_in(text))
         self.audit.record("identity_check", session=s.id, case=s.pending_case, passed=ok)
         if ok:
