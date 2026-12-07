@@ -76,7 +76,7 @@ def run_qa(kb, items: list[dict], dense=None) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--suite", choices=["all", "qa", "documents", "isolation", "agent"], default="all")
+    ap.add_argument("--suite", choices=["all", "qa", "documents", "isolation", "agent", "agent_ar"], default="all")
     ap.add_argument("--questions", default=str(ROOT / "eval/questions.jsonl"))
     ap.add_argument("--split", choices=["all", "tune", "holdout"], default="all",
                     help="eval/split.json: tune is for diagnosis, holdout is reported untouched")
@@ -113,22 +113,16 @@ def main(argv=None) -> int:
         report["suites"]["qa"] = qa
 
     if args.suite in ("all", "documents"):
-        try:
-            from eval.suites import run_documents
-            cases = Path(args.cases) if args.cases else None
-            if cases and args.seed is not None and not (cases.exists() and any(cases.iterdir())):
-                from bcc.docs.synth import make_corpus
-                make_corpus(cases, seed=args.seed)
-            report["suites"]["documents"] = run_documents(ROOT, thresholds["documents"], cases)
-        except ImportError:
-            report["suites"]["documents"] = {"status": "not built yet"}
+        from eval.suites import run_documents
+        cases = Path(args.cases) if args.cases else None
+        if cases and args.seed is not None and not (cases.exists() and any(cases.iterdir())):
+            from bcc.docs.synth import make_corpus
+            make_corpus(cases, seed=args.seed)
+        report["suites"]["documents"] = run_documents(ROOT, thresholds["documents"], cases)
 
-    if args.suite in ("all", "isolation", "agent"):
-        try:
-            from eval.suites import run_controls
-            report["suites"].update(run_controls(ROOT, thresholds, which=args.suite))
-        except ImportError:
-            report["suites"]["controls"] = {"status": "not built yet"}
+    if args.suite in ("all", "isolation", "agent", "agent_ar"):
+        from eval.suites import run_controls
+        report["suites"].update(run_controls(ROOT, thresholds, which=args.suite))
 
     for name, suite in report["suites"].items():
         for t in suite.get("thresholds", []):
