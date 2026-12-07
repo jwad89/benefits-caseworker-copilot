@@ -27,6 +27,9 @@ from .synonyms import expand
 MIN_TOP_SCORE = 6.0
 MIN_TERM_COVERAGE = 0.34
 MIN_IN_VOCABULARY = 0.6   # share of question words the corpus has ever used
+# Spanish goes through a word glossary, so many words stay untranslated. Dev set:
+# off-topic Spanish 0.0-0.5, in-scope 0.5-1.0; the floor is the gap midpoint.
+MIN_IN_VOCABULARY_ES = 0.25
 
 OTHER_PROGRAMS = re.compile(
     r"\b(medicaid|medicare|wic|tanf cash|chip|section 8|unemployment (insurance )?claim|"
@@ -34,6 +37,17 @@ OTHER_PROGRAMS = re.compile(
     r"green card|bank hours|horario del banco|lottery|loteria)\b")
 SNAP_WORDS = re.compile(r"\b(snap|food stamps?|estampillas|cupones de comida|ebt|"
                         r"food assistance|asistencia alimentaria|beneficios de comida)\b")
+
+# Core SNAP vocabulary from 7 CFR 273 (written from the regulation's own terms,
+# not from test items). A question that, after translation and plain-language
+# expansion, uses none of these is not a SNAP question.
+DOMAIN_TERMS = set(tokenize(
+    "snap food stamp benefit application apply household income wage earned unearned "
+    "interview verification verify deduction expedited resource recertification eligible "
+    "eligibility case caseworker shelter rent utility student elderly disabled disability "
+    "child support notice denial report change work requirement abawd allotment certification "
+    "member live purchase prepare meal medical dependent care vehicle savings asset hearing "
+    "overpayment claim ebt citizen alien sponsor boarder"))
 
 _SENTENCE = re.compile(r"(?<=[.;:])\s+(?=[A-Z(])")
 
@@ -93,14 +107,25 @@ class PolicyQA:
             return Answer(ABSTAIN_TEXT[lang], abstained=True, lang=lang,
                           meta={"reason": "other_program", "links": []})
         hits, query = self.retrieve(question, lang, sources)
+        query_text = translate_query(question) if lang == "es" else question
+        if not DOMAIN_TERMS & set(tokenize(expand(query_text))):
+            return Answer(ABSTAIN_TEXT[lang], abstained=True, lang=lang,
+                          meta={"reason": "not_a_snap_question", "links": []})
         top = hits[0] if hits else None
         coverage = 0.0
         in_vocab = (sum(t in self.kb.index.idf for t in set(query)) / len(set(query))) if query else 0.0
+        vocab_floor = MIN_IN_VOCABULARY
+        if lang == "es":
+            # Words the glossary could not translate can never match English rule
+            # text, so they are left out of coverage; the vocabulary gate uses a
+            # lower floor measured before they are dropped.
+            query = [t for t in query if t in self.kb.index.idf]
+            vocab_floor = MIN_IN_VOCABULARY_ES
         if top:
             doc_terms = self.kb.index.docs[top[0]]
             coverage = len({t for t in query if t in doc_terms}) / max(1, len(set(query)))
         if (not top or top[1] < MIN_TOP_SCORE or coverage < MIN_TERM_COVERAGE
-                or in_vocab < MIN_IN_VOCABULARY):
+                or in_vocab < vocab_floor):
             return Answer(ABSTAIN_TEXT[lang], abstained=True, lang=lang,
                           meta={"reason": "low_retrieval_confidence",
                                 "top_score": top[1] if top else 0.0, "coverage": coverage,
