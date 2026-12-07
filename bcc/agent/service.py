@@ -26,6 +26,40 @@ ROOT = Path(__file__).resolve().parents[2]
 # Case numbers as typed ("C-1004") or as speech-to-text writes them in Arabic ("سي 1004"); matched
 # on folded text, so Arabic-Indic digits are already 0-9.
 CASE_REF = re.compile(r"(?<!\w)(?:c|سي)\s?-?\s?(\d{4})\b")
+
+# Egyptian number words (folded: ة->ه, no hamza), so 'سي ألف واربعة' -- how a voice says
+# 'C-1004' aloud -- is read as case C-1004. Values add up: 'الف وميتين وخمسه وعشرين' = 1225.
+_AR_NUM = {"واحد": 1, "اتنين": 2, "اثنين": 2, "تلاته": 3, "ثلاثه": 3, "اربعه": 4, "خمسه": 5, "سته": 6,
+           "سبعه": 7, "تمانيه": 8, "ثمانيه": 8, "تسعه": 9, "عشره": 10, "حداشر": 11, "اتناشر": 12,
+           "تلتاشر": 13, "اربعتاشر": 14, "خمستاشر": 15, "ستاشر": 16, "سبعتاشر": 17, "تمنتاشر": 18,
+           "تسعتاشر": 19, "عشرين": 20, "تلاتين": 30, "ثلاثين": 30, "اربعين": 40, "خمسين": 50, "ستين": 60,
+           "سبعين": 70, "تمانين": 80, "ثمانين": 80, "تسعين": 90, "ميه": 100, "مايه": 100, "مئه": 100,
+           "ميتين": 200, "مئتين": 200, "تلتميه": 300, "ربعميه": 400, "خمسميه": 500, "ستميه": 600,
+           "سبعميه": 700, "تمنميه": 800, "تسعميه": 900, "الف": 1000, "الفين": 2000}
+_SPOKEN_CASE = re.compile(r"(?<!\w)سي\s+((?:و?\s*[\u0621-\u064a]+\s*){1,6})")
+
+
+def _arabic_number(words: str) -> int | None:
+    total, seen = 0, False
+    for w in words.split():
+        w = w[1:] if w.startswith("و") and w[1:] in _AR_NUM else w
+        if w == "و":
+            continue
+        if w not in _AR_NUM:
+            break
+        total, seen = total + _AR_NUM[w], True
+    return total if seen else None
+
+
+def case_ref(text: str) -> str | None:
+    """The case number in a message: 'C-1004', 'سي ١٠٠٤', or said in words, 'سي ألف واربعة'."""
+    folded = fold(text)
+    ref = CASE_REF.search(folded)
+    if ref:
+        return f"C-{ref.group(1)}"
+    spoken = _SPOKEN_CASE.search(folded)
+    n = _arabic_number(spoken.group(1)) if spoken else None
+    return f"C-{n}" if n is not None and 1000 <= n <= 9999 else None
 MAX_ID_ATTEMPTS = 3
 TODAY = date(2026, 12, 7)  # fixed clock: the demo and tests are reproducible
 
@@ -457,8 +491,7 @@ class ApplicantAgent:
         choice = slot_choice(text) if s.offered_slots else None
         if choice is not None:
             return self._book(s, choice)
-        ref = CASE_REF.search(fold(text))
-        case_id = f"C-{ref.group(1)}" if ref else None
+        case_id = case_ref(text)
         if intent in ("status", "book") or case_id:
             target = case_id or s.verified_case
             if target is None and s.pending_case:  # mid-check: keep the case, ask for the code again

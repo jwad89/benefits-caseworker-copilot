@@ -69,7 +69,8 @@
      "caller_audio": "audio/en_4_caller.mp3",
      "agent_audio": "audio/en_4_agent.mp3"
     }
-   ]
+   ],
+   "lang": "en"
   },
   {
    "id": "es",
@@ -138,7 +139,8 @@
      "caller_audio": "audio/es_4_caller.mp3",
      "agent_audio": "audio/es_4_agent.mp3"
     }
-   ]
+   ],
+   "lang": "es"
   },
   {
    "id": "mx",
@@ -161,10 +163,11 @@
      "caller_audio": "audio/mx_1_caller.mp3",
      "agent_audio": "audio/mx_1_agent.mp3"
     }
-   ]
+   ],
+   "lang": "es"
   },
   {
-   "id": "ar",
+   "id": "rio",
    "title": "Rioplatense Spanish (vos), then asks for a person",
    "caller_region": "rioplatense",
    "turns": [
@@ -181,8 +184,8 @@
      ],
      "voice_region": "rioplatense",
      "register": "vos",
-     "caller_audio": "audio/ar_1_caller.mp3",
-     "agent_audio": "audio/ar_1_agent.mp3"
+     "caller_audio": "audio/rio_1_caller.mp3",
+     "agent_audio": "audio/rio_1_agent.mp3"
     },
     {
      "script": "Quiero hablar con una persona.",
@@ -197,10 +200,11 @@
      ],
      "voice_region": "rioplatense",
      "register": "vos",
-     "caller_audio": "audio/ar_2_caller.mp3",
-     "agent_audio": "audio/ar_2_agent.mp3"
+     "caller_audio": "audio/rio_2_caller.mp3",
+     "agent_audio": "audio/rio_2_agent.mp3"
     }
-   ]
+   ],
+   "lang": "es"
   }
  ],
  "exact_transcripts": 10,

@@ -66,6 +66,7 @@ def test_arabic_callers_get_an_egyptian_voice_profile():
 
 def test_arabic_wer_folds_spelling_and_number_words():
     assert wer("الساعة تسعة الصبح", "الساعه 9 الصبح") == 0.0
+    assert wer("يوم التلات", "يوم الثلاث") == 0.0          # Masri 't' for tha; STT writes the formal spelling
     assert wer("الساعة واحدة ونص الضهر", "الساعة ١ و نص الضهر") == 0.0
     assert wer("إزاي أقدّم على سناب؟", "ازاي اقدم علي سناب") == 0.0
     assert wer("القضية C-1004 تحت المراجعة", "القضية سي ١٠٠٤ تحت المراجعة") == 0.0
@@ -77,3 +78,15 @@ def test_arabic_bakeoff_labels_and_verdict():
     assert parse_label("Egyptian.", LABELS_AR) == "egyptian"
     assert parse_label("Gulf or Levantine", LABELS_AR).startswith("unclear")
     assert parse_label("Modern Standard Arabic", LABELS_AR) == "msa"
+
+
+def test_demo_has_egyptian_calls_and_renders_arabic_right_to_left():
+    from bcc.voice_demo import SCRIPTS, arabic_date, render
+    assert arabic_date("07/15/1986") == "15 يوليو 1986"
+    ids = [s["id"] for s in SCRIPTS]
+    assert "rio" in ids and "ar" not in ids and {"eg", "eg2"} <= set(ids)   # 'ar' no longer means Rioplatense
+    turn = {"heard": "عايزة", "reply": "أهلاً بحضرتك", "tools": [], "voice_region": "egypt", "register": "hadritak",
+            "caller_audio": "a.mp3", "agent_audio": "b.mp3"}
+    page = render({"tts_model": "m", "stt_model": "s", "exact_transcripts": 1, "turns": 1,
+                   "conversations": [{"id": "eg", "title": "t", "lang": "ar", "turns": [turn]}]})
+    assert "<div class='reply' lang='ar' dir='rtl'>أهلاً بحضرتك</div>" in page

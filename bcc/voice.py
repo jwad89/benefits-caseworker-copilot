@@ -117,7 +117,9 @@ def _ar_word(w: str) -> list[str]:
 
 
 def _words(t: str) -> list[str]:
-    t = fold(t)                                              # Arabic spelling variants and digits
+    # Arabic spelling variants and digits; Egyptians say tha as 't', so STT's formal 'الثلاث'
+    # for the spoken 'التلات' is the same word.
+    t = fold(t).replace("\u062b", "\u062a")
     t = unicodedata.normalize("NFKD", t.lower())
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = re.sub(r"\b([ap])\.?\s?m\b\.?", r"\1m", t)          # 'a.m.', 'a. m.', 'AM' -> 'am'

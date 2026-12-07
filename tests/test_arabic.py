@@ -136,3 +136,21 @@ def test_code_spoken_as_arabic_number_words():
     assert code_in("الكود سبعة واحد اتنين ستة تلاتة واحد") == "712631"
     assert code_in("الكود هو: صفر، تسعة، تمانية، أربعة، خمسة، ستة") == "098456"
     assert code_in("عندي تلاتة عيال وواحد في المدرسة") is None
+
+
+@pytest.mark.parametrize("text,case", [
+    ("عايز أعرف أخبار القضية بتاعتي سي ألف واربعة", "C-1004"),     # how a voice says 'C-1004' aloud
+    ("القضية سي ألف وميتين وخمسة وعشرين", "C-1225"),
+    ("القضية سي ١٠٠٤", "C-1004"),
+    ("القضية C-1004", "C-1004"),
+    ("عندي تلاتة عيال", None),
+])
+def test_case_numbers_said_in_arabic_words(text, case):
+    from bcc.agent.service import case_ref
+    assert case_ref(text) == case
+
+
+def test_spoken_case_number_starts_the_identity_check(tmp_path):
+    agent = _agent(tmp_path)
+    reply = agent.turn(agent.start(), "مساء الخير لو سمحت عايز أعرف أخبار الأضياء بتاعتي سي ألف واربعة")
+    assert reply.action == "identity_required" and agent.outbox

@@ -1,6 +1,7 @@
 """Spoken demo: caller speaks -> speech-to-text -> agent -> reply spoken in the caller's dialect.
 
     python -m bcc.voice_demo            # needs OPENROUTER_API_KEY; writes docs/demo/
+    python -m bcc.voice_demo --only eg eg2   # re-record only these calls, keep the rest
 
 Every step is real except the caller: the caller's lines are synthetic speech
 (a TTS voice told to use that region's accent) reading scripted synthetic text.
@@ -23,7 +24,7 @@ from .agent.adapter import MockElevenLabsAdapter
 from .agent.dialect import Style
 from .agent.service import ROOT, ApplicantAgent, CaseDirectory
 from .openrouter import OpenRouterClient
-from .voice import ACCENTS, TTS_MODEL, profile_for, speak, wer
+from .voice import ACCENT_EGYPT, ACCENTS, TTS_MODEL, profile_for, speak, wer
 
 OUT = ROOT / "docs/demo"
 STT_MODEL = "openai/whisper-large-v3"
@@ -34,6 +35,8 @@ MONTHS = {"Jan": "January", "Feb": "February", "Mar": "March", "Apr": "April", "
           "Aug": "August", "Sep": "September", "Oct": "October", "Nov": "November", "Dec": "December"}
 EN_SLOT = re.compile(r"\b(Mon|Tue|Wed|Thu|Fri) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), "
                      r"(\d{1,2}):(\d{2}) (AM|PM)")
+MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر",
+             "نوفمبر", "ديسمبر"]
 MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
              "octubre", "noviembre", "diciembre"]
 
@@ -47,9 +50,17 @@ SCRIPTS = [
                "Quiero agendar mi entrevista, por favor.", "La primera, por favor."]},
     {"id": "mx", "title": "Mexican Spanish (tú): the caller's own words, 'chamba' and 'lana'",
      "caller_region": "mexico", "lines": ["No tengo chamba y no me alcanza la lana, ¿cómo aplico?"]},
-    {"id": "ar", "title": "Rioplatense Spanish (vos), then asks for a person",
+    {"id": "rio", "title": "Rioplatense Spanish (vos), then asks for a person",
      "caller_region": "rioplatense", "lines": ["Che, ¿vos me podés ayudar a solicitar? No tengo laburo.",
                                                "Quiero hablar con una persona."]},
+    # The caller is a woman (feminine عايزة); the assistant's voice is male because it calls itself مساعد.
+    {"id": "eg", "title": "Egyptian Arabic: identity check and booking, with the time said the Egyptian way",
+     "caller_region": "egypt", "lang": "ar", "case": "C-1004", "caller_voice": "Aoede",
+     "lines": ["مساء الخير، لو سمحت عايزة أعرف أخبار القضية بتاعتي C-1004", "CODE",
+               "عايزة أحجز ميعاد المقابلة", "الأول لو سمحت"]},
+    {"id": "eg2", "title": "Egyptian Arabic: the caller's own words, 'شغلانة' and 'فلوس'",
+     "caller_region": "egypt", "lang": "ar", "caller_voice": "Aoede",
+     "lines": ["مفيش شغلانة والفلوس مش مكفية خالص، أقدم إزاي؟"]},
 ]
 
 
@@ -71,6 +82,12 @@ def spanish_date(mdy: str) -> str:
     return f"{d} de {MONTHS_ES[m - 1]} de {y}"
 
 
+def arabic_date(mdy: str) -> str:
+    """'07/15/1986' -> '15 يوليو 1986', as an Egyptian caller says a birth date."""
+    m, d, y = (int(x) for x in mdy.split("/"))
+    return f"{d} {MONTHS_AR[m - 1]} {y}"
+
+
 def english_date(mdy: str) -> str:
     """How a caller says a birth date aloud: '07/15/1986' -> 'July 15, 1986' (TTS misreads the digits)."""
     import calendar
@@ -81,6 +98,9 @@ def english_date(mdy: str) -> str:
 def caller_instructions(region: str) -> str:
     if region == "en":
         return "Speak in clear American English, like someone calling a benefits office."
+    if region == "egypt":
+        return (ACCENT_EGYPT.replace("a native speaker", "a woman") +
+                " Sound like a caller asking a benefits office for help. Read the text exactly as written.")
     return f"Speak Spanish as {ACCENTS[region]}. Sound like a caller asking a benefits office for help."
 
 
@@ -98,7 +118,7 @@ def to_mp3(wav: bytes, path: Path) -> None:
         Path(f.name).unlink(missing_ok=True)
 
 
-def run(client: OpenRouterClient, out: Path = OUT) -> dict:
+def run(client: OpenRouterClient, out: Path = OUT, only: list[str] | None = None) -> dict:
     audio_dir = out / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     cases = ROOT / "data/cases"
@@ -106,25 +126,39 @@ def run(client: OpenRouterClient, out: Path = OUT) -> dict:
         from .docs.synth import make_corpus
         make_corpus(cases)
     record = {"tts_model": TTS_MODEL, "stt_model": STT_MODEL, "conversations": []}
+    kept = {}
+    if only:   # keep the recorded calls that are not being re-recorded
+        old = json.loads((out / "transcript.json").read_text(encoding="utf-8"))
+        kept = {c["id"]: c for c in old["conversations"] if c["id"] not in only}
     with tempfile.TemporaryDirectory() as tmp:
         agent = ApplicantAgent(CaseDirectory.synthetic(cases), Path(tmp) / "audit.jsonl")
         adapter = MockElevenLabsAdapter(agent)
         for script in SCRIPTS:
+            if script["id"] in kept:
+                record["conversations"].append(kept[script["id"]])
+                continue
+            if only and script["id"] not in only:
+                continue
             conv = adapter.start_conversation()
             case = agent.cases.get(script.get("case", "C-1002"))
-            lang = "en" if script["caller_region"] == "en" else "es"
+            lang = script.get("lang") or ("en" if script["caller_region"] == "en" else "es")
             turns = []
-            queue, retried = list(script["lines"]), False
+            queue, retried, stopped = list(script["lines"]), False, None
             n = 0
             while queue:
                 line = queue.pop(0)
                 n += 1
                 is_code = line == "CODE"
                 if is_code:   # the caller reads back the code that was 'texted' (mock) and their birth date
+                    if not agent.outbox:   # the agent never asked for a code: the call failed, say so
+                        stopped = "the agent did not send a verification code, so the call stopped here"
+                        print(f"[{script['id']}] no code was sent; stopping this call", flush=True)
+                        break
                     code = agent.outbox[-1]["code"]
-                    line = (f"The code is {code}, and I was born on {english_date(case['dob'])}." if lang == "en" else
-                            f"El código es {code} y nací el {spanish_date(case['dob'])}.")
-                caller_wav, _ = client.speech(TTS_MODEL, line, voice=CALLER_VOICE, fmt="wav",
+                    line = {"en": f"The code is {code}, and I was born on {english_date(case['dob'])}.",
+                            "ar": f"الكود {code}، وتاريخ ميلادي {arabic_date(case['dob'])}."}.get(
+                        lang, f"El código es {code} y nací el {spanish_date(case['dob'])}.")
+                caller_wav, _ = client.speech(TTS_MODEL, line, voice=script.get("caller_voice", CALLER_VOICE), fmt="wav",
                                               instructions=caller_instructions(script["caller_region"]))
                 heard = client.transcribe(STT_MODEL, caller_wav, fmt="wav", language=lang)
                 result = adapter.user_message(conv, heard)
@@ -146,8 +180,9 @@ def run(client: OpenRouterClient, out: Path = OUT) -> dict:
                 if is_code and result.get("action") == "identity_failed" and not retried:
                     queue.insert(0, "CODE")   # a real caller repeats the code once when it was misheard
                     retried = True
-            record["conversations"].append({"id": script["id"], "title": script["title"],
-                                            "caller_region": script["caller_region"], "turns": turns})
+            record["conversations"].append({"id": script["id"], "title": script["title"], "lang": lang,
+                                            "caller_region": script["caller_region"], "turns": turns,
+                                            **({"stopped": stopped} if stopped else {})})
     record["exact_transcripts"] = sum(_same(t["script"], t["heard"]) for c in record["conversations"]
                                       for t in c["turns"])
     record["turns"] = sum(len(c["turns"]) for c in record["conversations"])
@@ -184,29 +219,35 @@ def render(record: dict) -> str:
              "<meta name='viewport' content='width=device-width,initial-scale=1'>",
              "<meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; media-src 'self'\">",
              "<title>Benefits caseworker copilot: spoken demo</title><style>", CSS, "</style></head><body><main>",
-             "<h1>Hear it answer in the caller's own Spanish</h1>",
+             "<h1>Hear it answer in the caller's own Spanish or Egyptian Arabic</h1>",
              "<p class='lede'>Each caller line below was spoken, transcribed by speech-to-text, and answered by "
              "the assistant from what it heard. The reply is spoken with a voice set to the caller's region and "
-             "uses the caller's own words (tú, usted or vos; <em>chamba</em>, <em>laburo</em>). "
+             "uses the caller's own words (tú, usted or vos; <em>chamba</em>, <em>laburo</em>; in Egyptian "
+             "Arabic, حضرتك and <span lang='ar'>شغلانة</span>). "
              "Everything is synthetic: no real people, voices or case data.</p>"]
     for conv in record["conversations"]:
         parts.append(f"<h2>{e(conv['title'])}</h2>")
+        # Arabic text runs right to left; the page chrome (labels, tags) stays left to right.
+        rtl = " lang='ar' dir='rtl'" if conv.get("lang") == "ar" else ""
         for t in conv["turns"]:
             tags = f"<span class='tag'>voice: {e(t['voice_region'])}</span><span class='tag'>register: {e(t['register'])}</span>"
             tags += "".join(f"<span class='tag'>tool: {e(x)}</span>" for x in t["tools"])
             parts.append(
                 "<div class='turn'><div class='row'><span class='who'>Caller</span>"
                 f"<audio controls preload='none' src='{e(t['caller_audio'])}'></audio>"
-                f"<div class='heard'>Speech-to-text heard: “{e(t['heard'])}”</div></div>"
+                f"<div class='heard'>Speech-to-text heard: <span{rtl}>“{e(t['heard'])}”</span></div></div>"
                 "<div class='row agent'><span class='who'>Assistant</span>"
                 f"<audio controls preload='none' src='{e(t['agent_audio'])}'></audio>"
-                f"<div class='reply'>{e(t['reply'])}</div><div>{tags}</div></div></div>")
+                f"<div class='reply'{rtl}>{e(t['reply'])}</div><div>{tags}</div></div></div>")
+        if conv.get("stopped"):
+            parts.append(f"<p class='note'>Call stopped: {e(conv['stopped'])}.</p>")
     parts.append(
         f"<p class='note'>Speech: {e(record['tts_model'])}. Speech-to-text: {e(record['stt_model'])}. "
         f"Speech-to-text matched the script word for word on {record['exact_transcripts']} of {record['turns']} "
         "caller lines. The accent match is a measured signal, not a proven fact: in a blind test, one audio model "
         "named the intended accent for most clips, while independent judges mostly heard a neutral accent "
-        "(see reports/voice_bakeoff.json). Rule citations are shown in the text and left out of the speech.</p>")
+        "(see reports/voice_bakeoff.json). For Egyptian Arabic see reports/voice_bakeoff_ar.json; no native "
+        "Egyptian speaker has listened yet. Rule citations are shown in the text and left out of the speech.</p>")
     parts.append("</main></body></html>")
     return "".join(parts)
 
@@ -230,6 +271,7 @@ if __name__ == "__main__":
     if not c.available:
         sys.exit("Set OPENROUTER_API_KEY to generate the spoken demo; docs/demo/ already has a recorded copy.")
     before = c.account_usage()
-    rec = run(c)
+    only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None
+    rec = run(c, only=only)
     print(f"wrote {OUT}; {rec['exact_transcripts']}/{rec['turns']} exact transcripts; "
           f"spent ${c.account_usage() - before:.4f}")
