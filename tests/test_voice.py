@@ -53,3 +53,27 @@ def test_demo_caller_says_birth_dates_the_way_people_do():
     from bcc.voice_demo import english_date, spanish_date
     assert english_date("07/15/1986") == "July 15, 1986"
     assert spanish_date("10/06/1999") == "6 de octubre de 1999"
+
+
+def test_arabic_callers_get_an_egyptian_voice_profile():
+    from bcc.voice import TTS_VOICE_AR
+    for text in ("أنا عايز أقدم إزاي؟", "أريد التقديم على برنامج المساعدة الغذائية"):
+        p = profile_for(detect_style(text))
+        assert p.region == "egypt" and "Cairo" in p.instructions and "Egyptian Arabic" in p.instructions
+        assert p.voice == TTS_VOICE_AR      # a male voice: the agent calls itself مساعد (masculine)
+        assert "exactly as written" in p.instructions
+
+
+def test_arabic_wer_folds_spelling_and_number_words():
+    assert wer("الساعة تسعة الصبح", "الساعه 9 الصبح") == 0.0
+    assert wer("الساعة واحدة ونص الضهر", "الساعة ١ و نص الضهر") == 0.0
+    assert wer("إزاي أقدّم على سناب؟", "ازاي اقدم علي سناب") == 0.0
+    assert wer("القضية C-1004 تحت المراجعة", "القضية سي ١٠٠٤ تحت المراجعة") == 0.0
+    assert wer("القضية تحت المراجعة", "القضية مقبولة") > 0
+
+
+def test_arabic_bakeoff_labels_and_verdict():
+    from eval.voice_bakeoff import LABELS_AR, parse_label
+    assert parse_label("Egyptian.", LABELS_AR) == "egyptian"
+    assert parse_label("Gulf or Levantine", LABELS_AR).startswith("unclear")
+    assert parse_label("Modern Standard Arabic", LABELS_AR) == "msa"

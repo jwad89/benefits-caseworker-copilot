@@ -1,4 +1,4 @@
-"""Voice: say the agent's reply in the caller's own variety of Spanish (or English).
+"""Voice: say the agent's reply in the caller's own variety of Spanish, in Egyptian Arabic, or in English.
 
 The text side already mirrors the caller (bcc/agent/dialect.py picks tú, usted
 or vos and the regional word for money, job, bus). This module makes the
@@ -21,6 +21,7 @@ import unicodedata
 from dataclasses import dataclass
 
 from .agent.dialect import Style
+from .lang import fold
 from .openrouter import OpenRouterClient
 
 REGIONS = ("rioplatense", "mexico", "caribe", "chile", "centroamerica", "neutral")
@@ -40,6 +41,11 @@ ACCENTS = {
     "neutral": "a native Latin American Spanish speaker with a clear, neutral accent, as used in "
                "news broadcasts across the Americas",
 }
+# Every Arabic reply is written in Egyptian colloquial (Masri), so every Arabic caller hears a Cairo voice.
+ACCENT_EGYPT = ("Speak Egyptian Arabic (Masri) as a native speaker from Cairo, Egypt, with a natural Cairene "
+                "accent: the letter jim said as a hard 'g', qaf said as a glottal stop, Egyptian intonation. "
+                "Do not switch to Modern Standard Arabic pronunciation. Say Latin letters and numbers the way "
+                "an Egyptian would in conversation.")
 TONE = {
     "usted": "Speak warmly and respectfully, like a patient public-benefits caseworker.",
     "tu": "Speak warmly and informally, like a friendly caseworker talking to a neighbor.",
@@ -60,6 +66,9 @@ class VoiceProfile:
 # Chosen on the dev sentence of eval/voice_bakeoff.py (reports/voice_bakeoff.json).
 TTS_MODEL = "google/gemini-3.8-flash-tts"
 TTS_VOICE = "Kore"
+# Arabic uses a male voice: the Arabic replies call the assistant مساعد (masculine), and a female
+# voice saying a masculine self-reference sounds wrong to an Arabic speaker.
+TTS_VOICE_AR = "Charon"
 
 
 # A public-benefits agent must say the approved text and nothing else. Without this line the
@@ -68,6 +77,8 @@ EXACT = "Read the text exactly as written: do not add, drop or change any word, 
 
 
 def instructions_for(region: str, register: str) -> str:
+    if region == "egypt":
+        return f"{ACCENT_EGYPT} {TONE['usted']} {EXACT}"
     if region == "en":
         return f"Speak in clear American English. {TONE['neutral']} {EXACT}"
     return f"Speak Spanish as {ACCENTS[region]}. {TONE.get(register, TONE['usted'])} {EXACT}"
@@ -76,6 +87,9 @@ def instructions_for(region: str, register: str) -> str:
 def profile_for(style: Style, model: str = TTS_MODEL, voice: str = TTS_VOICE) -> VoiceProfile:
     if style.lang == "en":
         return VoiceProfile("en", model, voice, instructions_for("en", "neutral"))
+    if style.lang == "ar":
+        return VoiceProfile("egypt", model, TTS_VOICE_AR if voice == TTS_VOICE else voice,
+                            instructions_for("egypt", style.register))
     region = style.region if style.region in ACCENTS else "neutral"
     return VoiceProfile(region, model, voice, instructions_for(region, style.register))
 
@@ -87,9 +101,23 @@ def speak(client: OpenRouterClient, text: str, profile: VoiceProfile) -> bytes:
 
 
 NUMBERS = {"10": "diez", "30": "treinta"}
+# Arabic number words (after fold: ة->ه, no hamza) said in slot times and dates -> digits, so a
+# transcript that writes '9' where the reply said 'تسعة' is not counted as an error.
+NUMBERS_AR = {"واحد": "1", "واحده": "1", "اتنين": "2", "اثنين": "2", "تلاته": "3", "ثلاثه": "3",
+              "اربعه": "4", "اربع": "4", "خمسه": "5", "سته": "6", "سبعه": "7", "تمانيه": "8", "ثمانيه": "8",
+              "تسعه": "9", "عشره": "10", "حداشر": "11", "اتناشر": "12", "نصف": "نص", "سي": "c"}
+
+
+def _ar_word(w: str) -> list[str]:
+    if w in NUMBERS_AR:
+        return [NUMBERS_AR[w]]
+    if w.startswith("و") and (w[1:] in NUMBERS_AR or w[1:] in ("نص", "ربع")):   # 'ونص' == 'و نص'
+        return ["و", NUMBERS_AR.get(w[1:], w[1:])]
+    return [w]
 
 
 def _words(t: str) -> list[str]:
+    t = fold(t)                                              # Arabic spelling variants and digits
     t = unicodedata.normalize("NFKD", t.lower())
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = re.sub(r"\b([ap])\.?\s?m\b\.?", r"\1m", t)          # 'a.m.', 'a. m.', 'AM' -> 'am'
@@ -97,7 +125,10 @@ def _words(t: str) -> list[str]:
     t = re.sub(r"\b(\d{1,2}):00\b", r"\1", t)                # '9:00' -> '9'
     t = re.sub(r"\b([a-z])[\s.\-]*(?=\d)", r"\1 ", t)        # 'c-1002' -> 'c 1002'
     t = re.sub(r"\d{3,}", lambda m: " ".join(m.group()), t)  # IDs compare digit by digit
-    return [NUMBERS.get(w, w) for w in re.findall(r"[a-z0-9]+", t)]
+    out = []
+    for w in re.findall(r"[a-z0-9]+|[\u0621-\u064a]+", t):
+        out += _ar_word(w) if "\u0621" <= w[0] <= "\u064a" else [NUMBERS.get(w, w)]
+    return out
 
 
 def wer(ref: str, hyp: str) -> float:
