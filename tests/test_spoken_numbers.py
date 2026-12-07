@@ -37,3 +37,25 @@ def test_short_spanish_crisis_line_is_spanish():
     assert detect_language("Quiero hablar con alguien") == "es"
     assert detect_language("I want to talk to someone") == "en"
     assert detect_language("No, I don't") == "en"
+
+
+def test_birth_dates_said_in_words():
+    # As Scribe wrote them in the ElevenLabs demo recording (2026-12-07).
+    from bcc.agent.service import dates_in
+    assert dates_in("nací el seis de octubre de mil novecientos noventa y nueve") == ["1999-10-06"]
+    assert dates_in("nací el seis de octubre de 1999") == ["1999-10-06"]
+    assert dates_in("el quince de julio de mil novecientos ochenta y seis") == ["1986-07-15"]
+    assert dates_in("el primero de enero de dos mil cinco") == ["2005-01-01"]
+    assert dates_in("el veintitrés de mayo de dos mil") == ["2000-05-23"]
+    assert dates_in("el treinta y uno de marzo de 1990") == ["1990-03-31"]
+    assert dates_in("تاريخ ميلادي السادس من أكتوبر عام 1999") == ["1999-10-06"]
+    assert dates_in("مواليد الخامس عشر من يوليو سنة 1986") == ["1986-07-15"]
+    assert dates_in("الحادي والعشرين من مارس 1990") == ["1990-03-21"]
+    assert dates_in("6 أكتوبر 1999") == ["1999-10-06"]
+
+
+def test_code_and_worded_date_in_one_line():
+    line = "El código es tres cero dos nueve cero siete y nací el seis de octubre de mil novecientos noventa y nueve"
+    assert code_in(line) == "302907"
+    assert code_in("الكود 167135 وتاريخ ميلادي السادس من أكتوبر عام 1999") == "167135"
+    assert code_in("nací el seis de octubre de dos mil") is None

@@ -111,8 +111,79 @@ _DATE = [(re.compile(r"\b(\d{1,2})([/-])(\d{1,2})\2(\d{4})\b"), "mdy"),
          (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "ymd"),
          (re.compile(rf"\b({_MONTH})\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b"), "Mdy"),
          (re.compile(rf"\b(\d{{1,2}})\s+de\s+({_MONTH})(?:\s+de)?\s+(\d{{4}})\b"), "dMy"),
-         # Arabic: "15 يوليو 1986", "15 أغسطس سنة 1990"
-         (re.compile(rf"\b(\d{{1,2}})\s+({_MONTH})\s+(?:{fold('سنة')}\s+)?(\d{{4}})\b"), "dMy")]
+         # Arabic: "15 يوليو 1986", "15 أغسطس سنة 1990", "6 من أكتوبر عام 1999"
+         (re.compile(rf"\b(\d{{1,2}})\s+(?:{fold('من')}\s+)?({_MONTH})\s+(?:(?:{fold('سنة')}|{fold('عام')})\s+)?"
+                     rf"(\d{{4}})\b"), "dMy")]
+
+# Dates said in words, as Scribe writes them: "el seis de octubre de mil novecientos noventa y nueve",
+# "السادس من أكتوبر". Day and year words become digits so the patterns above read them. Only a day
+# word right before a month, and only a year word run that starts with "mil" or "dos mil", is changed.
+_ES_UNITS = "cero uno dos tres cuatro cinco seis siete ocho nueve".split()
+_ES_SMALL = {**{w: i for i, w in enumerate(_ES_UNITS)}, "un": 1, "primero": 1,
+             **{w: i for i, w in enumerate("diez once doce trece catorce quince dieciseis diecisiete "
+                                           "dieciocho diecinueve veinte".split(), 10)},
+             **{"veinti" + w: 20 + i for i, w in enumerate(_ES_UNITS) if i}, "veintiun": 21}
+_ES_TENS = {w: i * 10 for i, w in enumerate("treinta cuarenta cincuenta sesenta setenta ochenta noventa".split(), 3)}
+_ES_HUNDREDS = {"cien": 100, "ciento": 100, "quinientos": 500, "setecientos": 700, "novecientos": 900,
+                **{w + "cientos": (i + 2) * 100 for i, w in enumerate(["dos", "tres", "cuatro"])},
+                "seiscientos": 600, "ochocientos": 800}
+_ES_NUM = "|".join(sorted([*_ES_SMALL, *_ES_TENS, *_ES_HUNDREDS, "mil", "y"], key=len, reverse=True))
+
+
+def _es_number(words: list[str]) -> int | None:
+    """'mil novecientos noventa y nueve' -> 1999; None for anything it does not fully understand."""
+    total, part = 0, 0
+    for w in words:
+        if w == "y":
+            continue
+        if w == "mil":
+            total, part = total + (part or 1) * 1000, 0
+        elif w in _ES_HUNDREDS:
+            part += _ES_HUNDREDS[w]
+        elif w in _ES_TENS:
+            part += _ES_TENS[w]
+        elif w in _ES_SMALL:
+            part += _ES_SMALL[w]
+        else:
+            return None
+    return total + part
+
+
+_ES_YEAR = re.compile(rf"(?<!\w)(?:dos\s+)?mil(?:\s+(?:{_ES_NUM}))*(?!\w)")
+_ES_DAY = re.compile(rf"(?<!\w)((?:{_ES_NUM})(?:\s+(?:{_ES_NUM}))*)(?=\s+de\s+(?:{_MONTH})\b)")
+
+_AR_ORD = {1: "اول|حادي", 2: "ثاني|تاني", 3: "ثالث|تالت", 4: "رابع", 5: "خامس", 6: "سادس", 7: "سابع",
+           8: "ثامن|تامن", 9: "تاسع", 10: "عاشر"}
+_AR_DAYS: dict[str, int] = {}
+for _n, _names in _AR_ORD.items():
+    for _w in _names.split("|"):
+        if _n < 10:
+            if _w != "حادي":
+                _AR_DAYS[f"ال{_w}"] = _n
+            _AR_DAYS[f"ال{_w} عشر"] = _n + 10
+            for _t, _tw in ((20, "العشرين"), (30, "الثلاثين|التلاتين")):
+                for _tv in _tw.split("|"):
+                    if _t + _n <= 31:
+                        _AR_DAYS[f"ال{_w} و{_tv}"] = _t + _n
+                        _AR_DAYS[f"ال{_w} و {_tv}"] = _t + _n
+_AR_DAYS.update({"العاشر": 10, "العشرين": 20, "الثلاثين": 30, "التلاتين": 30})
+_AR_DAYS = {fold(k): v for k, v in _AR_DAYS.items()}
+_AR_DAY = re.compile(r"(?<![ء-ي])(" + "|".join(sorted(_AR_DAYS, key=len, reverse=True)) + r")"
+                     rf"(?=\s+(?:{fold('من')}\s+)?(?:{_MONTH})(?![ء-ي]))")
+
+
+def _spoken_dates(folded: str) -> str:
+    def year(m):
+        n = _es_number(m.group().split())
+        return str(n) if n and 1900 <= n <= 2099 else m.group()
+
+    def day(m):
+        n = _es_number(m.group(1).split())
+        return str(n) if n and 1 <= n <= 31 else m.group(1)
+
+    folded = _ES_YEAR.sub(year, folded)
+    folded = _ES_DAY.sub(day, folded)
+    return _AR_DAY.sub(lambda m: str(_AR_DAYS[m.group(1)]), folded)
 _DIGIT_RUN = re.compile(r"\d(?:[\s.,،\-]*\d)*")
 # A code read aloud in Arabic can come back from speech-to-text as number words (folded spelling).
 _AR_DIGIT_WORDS = {"صفر": "0", "واحد": "1", "اتنين": "2", "اثنين": "2", "تلاته": "3", "ثلاثه": "3",
@@ -135,7 +206,7 @@ def _spoken_digits(folded: str) -> str:
 def code_in(text: str) -> str | None:
     """The six-digit code in a message, as typed ('712631') or as speech-to-text writes a spoken
     one ('712-631', '7 1 2 6 3 1'). Dates are removed first so their digits never join a code."""
-    rest = fold(text)
+    rest = _spoken_dates(fold(text))
     for pattern, _ in _DATE:
         rest = pattern.sub(" ", rest)
     rest = _spoken_digits(rest)
@@ -157,7 +228,7 @@ def intent_of(text: str) -> str | None:
 
 def dates_in(text: str) -> list[str]:
     out = []
-    folded = fold(text)
+    folded = _spoken_dates(fold(text))
     for pattern, kind in _DATE:
         for m in pattern.finditer(folded):
             g = m.groups()
@@ -224,7 +295,7 @@ MESSAGES = {
         "es_usted": "Lo puedo revisar después de confirmar su identidad. ¿Cuál es su número de caso? Empieza con C-.",
         "es_tu": "Lo puedo revisar después de confirmar tu identidad. ¿Cuál es tu número de caso? Empieza con C-.",
         "es_vos": "Lo puedo revisar después de confirmar tu identidad. ¿Cuál es tu número de caso? Empieza con C-.",
-        "ar_eg": "أقدر أشوف الموضوع ده بعد ما نتأكد من الهوية. ياريت رقم القضية، بيبدأ بـ C-.",
+        "ar_eg": "أقدر أشوف الموضوع ده بعد ما نتأكد من الهوية. يا ريت رقم القضية، بيبدأ بـ C-.",
     },
     "verify": {
         "en": "To protect your information, I sent a 6-digit code to the phone number on file for that case. "
@@ -235,14 +306,14 @@ MESSAGES = {
                  "Dime el código y tu fecha de nacimiento, por favor.",
         "es_vos": "Para proteger tu información, te mandé un código de 6 dígitos al teléfono que tenemos en tu "
                   "caso. Decime el código y tu fecha de nacimiento, por favor.",
-        "ar_eg": "عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. ياريت الكود وتاريخ الميلاد.",
+        "ar_eg": "عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. يا ريت الكود وتاريخ الميلاد.",
     },
     "verify_failed": {
         "en": "That didn't match. Please check the code and date of birth and try again.",
         "es_usted": "Eso no coincide. Revise el código y la fecha de nacimiento e intente otra vez.",
         "es_tu": "Eso no coincide. Revisa el código y la fecha de nacimiento e inténtalo otra vez.",
         "es_vos": "Eso no coincide. Revisá el código y la fecha de nacimiento y probá otra vez.",
-        "ar_eg": "البيانات دي مش مطابقة. ياريت نراجع الكود وتاريخ الميلاد ونجرب تاني.",
+        "ar_eg": "البيانات دي مش مطابقة. يا ريت نراجع الكود وتاريخ الميلاد ونجرب تاني.",
     },
     "verify_pending": {
         "en": "First I need the 6-digit code I texted to the phone on file, and your date of birth.",
@@ -277,7 +348,7 @@ MESSAGES = {
         "es_usted": "Su entrevista es con un trabajador del caso por teléfono. Elija un horario por número: {slots}",
         "es_tu": "Tu entrevista es con un trabajador del caso por teléfono. Elige un horario por número: {slots}",
         "es_vos": "Tu entrevista es con un trabajador del caso por teléfono. Elegí un horario por número: {slots}",
-        "ar_eg": "المقابلة مع موظف القضية هتكون بالتليفون. ياريت نختار ميعاد بالرقم: {slots}",
+        "ar_eg": "المقابلة مع موظف القضية هتكون بالتليفون. يا ريت نختار ميعاد بالرقم: {slots}",
     },
     "booked": {
         "en": "Done: your phone interview with a caseworker is {slot}. I sent a confirmation by text and email. "
