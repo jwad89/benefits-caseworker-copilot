@@ -6,7 +6,7 @@ POST /audio/speech, POST /audio/transcriptions, POST /embeddings, POST /response
 - The key comes from OPENROUTER_API_KEY and is never written to a file, a log
   or an error message.
 - Embeddings are cached on disk by sha256(model + text), so the eval reruns
-  offline and a recruiter without a key gets the same numbers.
+  offline and anyone without a key gets the same numbers.
 - Every call's reported cost is added to `spent`, so a run can report what it cost.
 """
 from __future__ import annotations
