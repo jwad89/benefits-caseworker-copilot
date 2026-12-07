@@ -55,7 +55,10 @@ def _row(suite: str, t: dict) -> str:
     status = ('<span class="ok">&#10003; PASS</span>' if t["passed"]
               else '<span class="miss">&#10007; MISS</span>')
     tip = _e(f"{suite}.{t['metric']}: {_fmt(t['value'])} against a threshold of {t['threshold']}")
-    if _is_rate(t):
+    if t["value"] is None:   # e.g. an English metric in an Arabic-only run
+        status = '<span class="miss">not measured</span>'
+        viz = f'<span class="small" title="{tip}">limit {_e(t["threshold"])}</span>'
+    elif _is_rate(t):
         v = max(0.0, min(1.0, float(t["value"])))
         viz = (f'<div class="bar" title="{tip}" role="img" aria-label="{tip}">'
                f'<i style="width:{v * 100:.1f}%"></i><u style="left:calc({t["threshold"] * 100:.1f}% - 1px)"></u></div>')

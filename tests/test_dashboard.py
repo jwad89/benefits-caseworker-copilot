@@ -41,3 +41,12 @@ def test_dashboard_escapes_text_and_loads_nothing_external(tmp_path):
     html = out.read_text(encoding="utf-8")
     assert "<b>x</b>" not in html and "&lt;b&gt;x&lt;/b&gt;" in html
     assert "http://" not in html and "https://" not in html and "<script" not in html.lower()
+
+
+def test_a_metric_that_was_not_measured_shows_as_such(tmp_path):
+    report = {"generated_at": "x", "data": "synthetic", "split": "tune", "suites": {"qa": {
+        "summary": {}, "items": [], "thresholds": [
+            {"metric": "citation_hit_at_3_en", "value": None, "threshold": 0.8, "passed": False}]}}}
+    out = tmp_path / "d.html"
+    write_dashboard(report, out)
+    assert "not measured" in out.read_text(encoding="utf-8")
