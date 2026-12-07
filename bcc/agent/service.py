@@ -77,7 +77,11 @@ _DATE = [(re.compile(r"\b(\d{1,2})([/-])(\d{1,2})\2(\d{4})\b"), "mdy"),
          (re.compile(rf"\b(\d{{1,2}})\s+de\s+({_MONTH})(?:\s+de)?\s+(\d{{4}})\b"), "dMy"),
          # Arabic: "15 يوليو 1986", "15 أغسطس سنة 1990"
          (re.compile(rf"\b(\d{{1,2}})\s+({_MONTH})\s+(?:{fold('سنة')}\s+)?(\d{{4}})\b"), "dMy")]
-_DIGIT_RUN = re.compile(r"\d(?:[\s.\-]*\d)*")
+_DIGIT_RUN = re.compile(r"\d(?:[\s.,،\-]*\d)*")
+# A code read aloud in Arabic can come back from speech-to-text as number words (folded spelling).
+_AR_DIGIT_WORDS = {"صفر": "0", "واحد": "1", "اتنين": "2", "اثنين": "2", "تلاته": "3", "ثلاثه": "3",
+                   "اربعه": "4", "خمسه": "5", "سته": "6", "سبعه": "7", "تمانيه": "8", "ثمانيه": "8", "تسعه": "9"}
+_AR_DIGIT_WORD = re.compile(r"(?<![ء-ي])(" + "|".join(_AR_DIGIT_WORDS) + r")(?![ء-ي])")
 
 
 def code_in(text: str) -> str | None:
@@ -86,6 +90,7 @@ def code_in(text: str) -> str | None:
     rest = fold(text)
     for pattern, _ in _DATE:
         rest = pattern.sub(" ", rest)
+    rest = _AR_DIGIT_WORD.sub(lambda m: _AR_DIGIT_WORDS[m.group(1)], rest)
     for run in _DIGIT_RUN.findall(rest):
         digits = re.sub(r"\D", "", run)
         if len(digits) == 6:

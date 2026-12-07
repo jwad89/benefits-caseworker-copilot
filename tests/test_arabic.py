@@ -129,3 +129,10 @@ def test_arabic_handoff_and_crisis_line(tmp_path):
     agent = _agent(tmp_path)
     reply = agent.turn(agent.start(), "أنا مش عايز أعيش خلاص")
     assert reply.action == "handoff" and "988" in reply.text
+
+
+def test_code_spoken_as_arabic_number_words():
+    # Speech-to-text can write a code read aloud in Arabic as words, not digits.
+    assert code_in("الكود سبعة واحد اتنين ستة تلاتة واحد") == "712631"
+    assert code_in("الكود هو: صفر، تسعة، تمانية، أربعة، خمسة، ستة") == "098456"
+    assert code_in("عندي تلاتة عيال وواحد في المدرسة") is None
