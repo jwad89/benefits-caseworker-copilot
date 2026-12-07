@@ -215,8 +215,9 @@ def test_spanish_caller_hears_interview_times_in_spanish(tmp_path):
     assert reply.action == "offer_slots"
     assert " de diciembre" in reply.text or " de enero" in reply.text
     assert not any(d in reply.text for d in ("Mon ", "Tue ", "Wed ", "Thu ", "Fri ", " AM", " PM"))
+    assert "m.." not in reply.text            # 'a. m.' ends the sentence; no doubled period
     reply = agent.turn(s, "la primera")
-    assert reply.action == "interview_booked" and "a. m." in reply.text
+    assert reply.action == "interview_booked" and "a. m." in reply.text and "m.." not in reply.text
     assert agent.calendar and all(k[:3] in ("Mon", "Tue", "Wed", "Thu", "Fri") for k in agent.calendar)  # record stays canonical
 
 
@@ -225,3 +226,18 @@ def test_language_stays_spanish_on_short_follow_ups_unless_clearly_switched():
     for short in ("Quiero agendar mi entrevista", "la primera", "sí", "1"):
         assert detect_style(short, prior=first).lang == "es", short
     assert detect_style("Can you tell me in English what I need to bring?", prior=first).lang == "en"
+
+
+def test_a_failed_code_keeps_the_pending_case_and_asks_for_the_code_again(tmp_path):
+    # Found by the spoken demo: speech-to-text misheard one digit of the code, then
+    # "book my interview" made the agent forget the case and ask for the case number again.
+    agent = _agent(tmp_path)
+    s = agent.start()
+    agent.turn(s, "¿Me puede decir cómo va mi caso C-1002?")
+    code, case = agent.outbox[-1]["code"], agent.cases.get("C-1002")
+    wrong = f"{(int(code) + 1) % 10**6:06d}"
+    assert agent.turn(s, f"El código es {wrong} y nací el {case['dob']}").action == "identity_failed"
+    reply = agent.turn(s, "Quiero agendar mi entrevista, por favor.")
+    assert reply.action == "identity_pending" and "código" in reply.text and "C-" not in reply.text
+    assert not reply.case_data_shown
+    assert agent.turn(s, f"El código es {code} y nací el {case['dob']}").action == "identity_verified"

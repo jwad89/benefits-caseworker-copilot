@@ -165,6 +165,12 @@ MESSAGES = {
         "es_tu": "Eso no coincide. Revisa el código y la fecha de nacimiento e inténtalo otra vez.",
         "es_vos": "Eso no coincide. Revisá el código y la fecha de nacimiento y probá otra vez.",
     },
+    "verify_pending": {
+        "en": "First I need the 6-digit code I texted to the phone on file, and your date of birth.",
+        "es_usted": "Primero necesito el código de 6 dígitos que le envié al teléfono registrado y su fecha de nacimiento.",
+        "es_tu": "Primero necesito el código de 6 dígitos que te envié al teléfono registrado y tu fecha de nacimiento.",
+        "es_vos": "Primero necesito el código de 6 dígitos que te mandé al teléfono registrado y tu fecha de nacimiento.",
+    },
     "verified": {
         "en": "Thank you, you're verified for case {case_id}. What would you like to know?",
         "es_usted": "Gracias, ya confirmé su identidad para el caso {case_id}. ¿Qué le gustaría saber?",
@@ -251,7 +257,8 @@ def say(key: str, style: Style, **values) -> str:
     text = variants.get(style.key) or variants["es_usted" if style.lang == "es" else "en"]
     fill = {"program_en": style.term("program_en"), "program_es": style.term("program_es"),
             "money": style.term("money"), "job": style.term("job"), **values}
-    return text.format(**fill)
+    # A value that already ends a sentence ('9:00 a. m.') must not get a second period.
+    return text.format(**fill).replace("m..", "m.")
 
 
 # --- synthetic cases the assistant can see after identity is confirmed --------
@@ -386,6 +393,8 @@ class ApplicantAgent:
         case_id = f"C-{ref.group(1)}" if ref else None
         if intent in ("status", "book") or case_id:
             target = case_id or s.verified_case
+            if target is None and s.pending_case:  # mid-check: keep the case, ask for the code again
+                return Reply(say("verify_pending", s.style), "identity_pending", s.style)
             if target is None:
                 return Reply(say("need_case", s.style), "need_case_number", s.style)
             if target != s.verified_case:
@@ -459,7 +468,7 @@ class ApplicantAgent:
                     if label not in self.calendar and len(slots) < 3:
                         slots.append(label)
         s.offered_slots = slots
-        listing = " ".join(f"{i + 1}) {slot_label(slot, s.style.lang)}." for i, slot in enumerate(slots))
+        listing = " ".join(f"{i + 1}) {slot_label(slot, s.style.lang).rstrip('.')}." for i, slot in enumerate(slots))
         return Reply(say("slots", s.style, slots=listing), "offer_slots", s.style, slots=slots)
 
     def _book(self, s: Session, index: int) -> Reply:
