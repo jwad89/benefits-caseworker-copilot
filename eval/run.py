@@ -138,11 +138,12 @@ def main(argv=None) -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    from bcc.dashboard import write_dashboard
     try:
-        from bcc.dashboard import write_dashboard
-        write_dashboard(report, out.parent / "dashboard.html")
-    except ImportError:
-        pass
+        source = out.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        source = out.name
+    write_dashboard(report, out.parent / "dashboard.html", source)
 
     for name, suite in report["suites"].items():
         print(f"== {name}")

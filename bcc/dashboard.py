@@ -101,7 +101,7 @@ def _doc_cases(docs: dict) -> str:
             "<th>sent to a person anyway</th></tr>" + "".join(rows) + "</table>")
 
 
-def render(report: dict) -> str:
+def render(report: dict, source: str = "reports/eval_latest.json") -> str:
     rows, total, missed = [], 0, 0
     for name, suite in report.get("suites", {}).items():
         for t in suite.get("thresholds", []):
@@ -126,15 +126,15 @@ Thresholds were set before the code existed and have not been lowered.</p>
 <div class=scroll><table><tr><th>suite</th><th>metric</th><th>status</th><th>value</th><th>threshold</th><th class=viz>against threshold</th></tr>
 {''.join(rows)}</table></div>
 <p class="small">Bars: blue fill is the measured rate, the dark tick is the threshold. Latency and counts are
-shown as numbers. Full per-item data: reports/eval_latest.json.</p>
+shown as numbers. Full per-item data: {_e(source)}.</p>
 {_qa_misses(suites.get('qa', {}))}
 {_doc_cases(suites.get('documents', {}))}
 </main></body></html>
 """
 
 
-def write_dashboard(report: dict, path) -> Path:
+def write_dashboard(report: dict, path, source: str = "reports/eval_latest.json") -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render(report), encoding="utf-8")
+    path.write_text(render(report, source), encoding="utf-8")
     return path

@@ -28,6 +28,13 @@ def test_dashboard_lists_every_threshold_and_marks_misses(tmp_path):
     assert "1 of 4 thresholds missed" in html
 
 
+def test_dashboard_names_the_report_it_was_built_from(tmp_path):
+    out = tmp_path / "d.html"
+    write_dashboard(REPORT, out, source="reports/final_holdout_2026-12-07.json")
+    html = out.read_text(encoding="utf-8")
+    assert "reports/final_holdout_2026-12-07.json" in html and "eval_latest" not in html
+
+
 def test_dashboard_escapes_text_and_loads_nothing_external(tmp_path):
     out = tmp_path / "d.html"
     write_dashboard(REPORT, out)
