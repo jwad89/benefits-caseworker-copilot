@@ -118,3 +118,26 @@ def test_caller_speech_args_follow_the_stack():
     assert g["voice"] == "Puck" and "Mexico City" in g["instructions"] and g["fmt"] == "wav"
     e = caller_speech_args(STACKS["elevenlabs"], "egypt", "ar", female=True)
     assert e == {"voice": STACKS["elevenlabs"].caller_voice_f, "fmt": "mp3", "instructions": None}
+
+
+def test_wer_reads_times_and_dates_the_way_they_are_said():
+    # Heard in the ElevenLabs demo (2026-12-07): the voice reads numbers naturally, with no instruction.
+    from bcc.voice import wer
+    es_ref = ("Elija un horario por número: 1) martes 8 de diciembre, 9:00 a. m. "
+              "2) martes 8 de diciembre, 1:30 p. m. 3) miércoles 9 de diciembre, 9:00 a. m.")
+    es_heard = ("Elija un horario por número: uno, martes 8 de diciembre, nueve de la mañana; dos, martes 8 de "
+                "diciembre, una y treinta de la tarde; tres, miércoles 9 de diciembre, nueve de la mañana")
+    assert wer(es_ref, es_heard) == 0
+    ar_ref = "1) يوم التلات 8 ديسمبر، الساعة واحدة ونص الضهر. 2) يوم الأربع 9 ديسمبر، الساعة تسعة الصبح."
+    ar_heard = "واحد، يوم التلات الثامن من ديسمبر، الساعة 1:30 الضهر. اثنان، يوم الأربعاء التاسع من ديسمبر، الساعة تسعة الصبح."
+    assert wer(ar_ref, ar_heard) == 0
+    assert wer("Tue Dec 8, 9:00 AM", "Tuesday, December 8th, 9:00 AM") == 0
+
+
+def test_wer_still_counts_a_wrong_time_or_date():
+    from bcc.voice import wer
+    assert wer("martes 8 de diciembre, 9:00 a. m.", "martes 8 de diciembre, diez de la mañana") > 0
+    assert wer("martes 8 de diciembre, 9:00 a. m.", "martes 8 de diciembre, nueve de la tarde") > 0
+    assert wer("1:30 p. m.", "una y quince de la tarde") > 0
+    assert wer("يوم التلات 8 ديسمبر", "يوم التلات التاسع من ديسمبر") > 0
+    assert wer("الساعة واحدة ونص الضهر", "الساعة 2:30 الضهر") > 0

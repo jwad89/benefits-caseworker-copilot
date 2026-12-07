@@ -150,12 +150,36 @@ def speak(client: OpenRouterClient, text: str, profile: VoiceProfile) -> bytes:
     return audio
 
 
-NUMBERS = {"10": "diez", "30": "treinta"}
+# Number words -> digits, so '1)' and 'uno,' or 'One:' (a list read aloud) are the same word.
+NUMBERS = {**{w: str(i) for i, w in enumerate(
+    "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince".split())},
+    "una": "1", "veinte": "20", "treinta": "30",
+    **{w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())},
+    # English day and month abbreviations ('Tue Dec 8') are read in full.
+    **dict(zip("mon tue wed thu fri sat sun".split(),
+               "monday tuesday wednesday thursday friday saturday sunday".split())),
+    **dict(zip("jan feb mar apr jun jul aug sep sept oct nov dec".split(),
+               "january february march april june july august september september october november december".split()))}
+
+
+def _said_times_and_dates(t: str) -> str:
+    """Times and dates written in the reply and the same ones as a voice says them are one form:
+    '9:00 a. m.' = 'nueve de la mañana', '1:30' = 'una y treinta' = 'واحدة ونص',
+    '8 ديسمبر' = 'الثامن من ديسمبر'. Only exact equivalents: a different hour or day still differs."""
+    from bcc.agent.service import _MONTH, _spoken_dates   # the agent's own reading of spoken dates
+    t = _spoken_dates(t)
+    t = re.sub(rf"(\d{{1,2}})\s+من\s+(?=(?:{_MONTH})(?![ء-ي]))", r"\1 ", t)   # '8 من ديسمبر' -> '8 ديسمبر'
+    t = re.sub(r"\s+de\s+la\s+manana\b", " am", t)
+    t = re.sub(r"\s+de\s+la\s+(?:tarde|noche)\b", " pm", t)
+    t = re.sub(r"\s+y\s+(?:treinta|media)\b", " 30", t)                         # 'una y treinta' -> '1 30'
+    return re.sub(r"\s+و\s?نصف?(?![ء-ي])", " 30", t)                              # 'واحده ونص' -> '1 30'
 # Arabic number words (after fold: ة->ه, no hamza) said in slot times and dates -> digits, so a
 # transcript that writes '9' where the reply said 'تسعة' is not counted as an error.
 NUMBERS_AR = {"واحد": "1", "واحده": "1", "اتنين": "2", "اثنين": "2", "تلاته": "3", "ثلاثه": "3",
               "اربعه": "4", "اربع": "4", "خمسه": "5", "سته": "6", "سبعه": "7", "تمانيه": "8", "ثمانيه": "8",
-              "تسعه": "9", "عشره": "10", "حداشر": "11", "اتناشر": "12", "نصف": "نص", "سي": "c"}
+              "تسعه": "9", "عشره": "10", "حداشر": "11", "اتناشر": "12", "نصف": "نص", "سي": "c",
+              # formal spellings speech-to-text uses for the Egyptian words (after ث -> ت)
+              "اتنان": "2", "الاربعاء": "الاربع", "التلاته": "التلات"}
 
 
 def _ar_word(w: str) -> list[str]:
@@ -172,6 +196,7 @@ def _words(t: str) -> list[str]:
     t = fold(t).replace("\u062b", "\u062a")
     t = unicodedata.normalize("NFKD", t.lower())
     t = "".join(c for c in t if not unicodedata.combining(c))
+    t = _said_times_and_dates(t)
     t = re.sub(r"\b([ap])\.?\s?m\b\.?", r"\1m", t)          # 'a.m.', 'a. m.', 'AM' -> 'am'
     t = re.sub(r"\b(\d+)(?:st|nd|rd|th)\b", r"\1", t)        # '8th' -> '8'
     t = re.sub(r"\b(\d{1,2}):00\b", r"\1", t)                # '9:00' -> '9'

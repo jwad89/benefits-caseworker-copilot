@@ -41,7 +41,7 @@ MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "ag
 
 SCRIPTS = [
     {"id": "en", "title": "English: identity check before any case details, then booking",
-     "caller_region": "en", "lines": ["What's the status of case C-1002?", "CODE",
+     "caller_region": "en", "lines": ["What's the status of case C one zero zero two?", "CODE",
                                       "Can I book my interview?", "The first one, please."]},
     {"id": "es", "title": "Spanish (usted): identity check and booking, with times said in Spanish",
      "caller_region": "neutral", "case": "C-1004",
