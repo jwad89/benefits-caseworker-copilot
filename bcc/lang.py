@@ -14,7 +14,9 @@ _ES_MARKERS = frozenset(
     "el la los las un una unos unas de del que en y o por para con sin mi mis su sus es son "
     "está están estoy tengo tiene tienen puedo puede pueden cuánto cuántos cuántas cuándo qué "
     "cómo dónde quién necesito necesita hay si no también pero porque ya muy más menos al lo le "
-    "les nos se me te usted ustedes tú yo mí hijo hija hijos casa trabajo dinero cuenta".split())
+    "les nos se me te usted ustedes tú yo mí hijo hija hijos casa trabajo dinero cuenta "
+    # Common verbs, so a short line such as "Ya no quiero vivir" (a crisis line) is read as Spanish.
+    "quiero quiere quieres vivir morir ayuda ayudar ayúdame hablar solicitar aplicar alguien".split())
 
 _ES_STOP = _ES_MARKERS | frozenset(
     "este esta estos estas ese esa eso cual cuales donde cuando como cuanto cuanta todo todos "

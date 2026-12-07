@@ -23,9 +23,11 @@ from ..lang import fold
 from .dialect import Style, detect_style
 
 ROOT = Path(__file__).resolve().parents[2]
-# Case numbers as typed ("C-1004") or as speech-to-text writes them in Arabic ("سي 1004"); matched
-# on folded text, so Arabic-Indic digits are already 0-9.
-CASE_REF = re.compile(r"(?<!\w)(?:c|سي)\s?-?\s?(\d{4})\b")
+# Case numbers as typed ("C-1004") or as speech-to-text writes them: "سي 1004", "C dash 1004",
+# "C شرطة 1004", "السي شرطة 1004" (ElevenLabs voices read the dash aloud), "C 1 0 0 4" (digit words,
+# turned into digits first). Matched on folded text, so Arabic-Indic digits are already 0-9. Exactly
+# four digits: 'C10008' is a mishearing, and the agent asks again rather than guess.
+CASE_REF = re.compile(r"(?<!\w)(?:ال)?(?:c|سي)\.?\s?(?:-|dash|guion|شرطه)?\s?((?:\d[\s.\-]?){3}\d)(?!\d)")
 
 # Egyptian number words (folded: ة->ه, no hamza), so 'سي ألف واربعة' -- how a voice says
 # 'C-1004' aloud -- is read as case C-1004. Values add up: 'الف وميتين وخمسه وعشرين' = 1225.
@@ -54,9 +56,9 @@ def _arabic_number(words: str) -> int | None:
 def case_ref(text: str) -> str | None:
     """The case number in a message: 'C-1004', 'سي ١٠٠٤', or said in words, 'سي ألف واربعة'."""
     folded = fold(text)
-    ref = CASE_REF.search(folded)
+    ref = CASE_REF.search(_spoken_digits(folded))
     if ref:
-        return f"C-{ref.group(1)}"
+        return f"C-{re.sub(r'[^0-9]', '', ref.group(1))}"
     spoken = _SPOKEN_CASE.search(folded)
     n = _arabic_number(spoken.group(1)) if spoken else None
     return f"C-{n}" if n is not None and 1000 <= n <= 9999 else None
@@ -116,6 +118,18 @@ _DIGIT_RUN = re.compile(r"\d(?:[\s.,،\-]*\d)*")
 _AR_DIGIT_WORDS = {"صفر": "0", "واحد": "1", "اتنين": "2", "اثنين": "2", "تلاته": "3", "ثلاثه": "3",
                    "اربعه": "4", "خمسه": "5", "سته": "6", "سبعه": "7", "تمانيه": "8", "ثمانيه": "8", "تسعه": "9"}
 _AR_DIGIT_WORD = re.compile(r"(?<![ء-ي])(" + "|".join(_AR_DIGIT_WORDS) + r")(?![ء-ي])")
+# Digits said as words ("zero zero zero...", "C one zero one one", "cero cero..."), as Scribe writes
+# them. Only a run of two or more becomes digits, so "option one" and "uno o dos" stay words.
+_DIGIT_WORDS = {**{w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine".split())},
+                **{w: str(i) for i, w in enumerate("cero uno dos tres cuatro cinco seis siete ocho nueve".split())},
+                **_AR_DIGIT_WORDS}
+_DW = "|".join(sorted(_DIGIT_WORDS, key=len, reverse=True))
+_DW_RUN = re.compile(rf"(?<!\w)(?:{_DW})(?:[\s,.\-،]+(?:{_DW}))+(?!\w)")
+
+
+def _spoken_digits(folded: str) -> str:
+    return _DW_RUN.sub(lambda m: " ".join(_DIGIT_WORDS[w] for w in re.split(r"[\s,.\-،]+", m.group()) if w),
+                       folded)
 
 
 def code_in(text: str) -> str | None:
@@ -124,6 +138,7 @@ def code_in(text: str) -> str | None:
     rest = fold(text)
     for pattern, _ in _DATE:
         rest = pattern.sub(" ", rest)
+    rest = _spoken_digits(rest)
     rest = _AR_DIGIT_WORD.sub(lambda m: _AR_DIGIT_WORDS[m.group(1)], rest)
     for run in _DIGIT_RUN.findall(rest):
         digits = re.sub(r"\D", "", run)
