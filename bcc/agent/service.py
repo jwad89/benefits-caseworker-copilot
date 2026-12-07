@@ -248,6 +248,30 @@ class CaseDirectory:
         return self._cases.get(case_id)
 
 
+
+_CHOICE_WORDS = {"first": 0, "one": 0, "1st": 0, "primera": 0, "primero": 0, "uno": 0, "una": 0,
+                 "second": 1, "two": 1, "2nd": 1, "segunda": 1, "segundo": 1, "dos": 1,
+                 "third": 2, "three": 2, "3rd": 2, "tercera": 2, "tercero": 2, "tres": 2}
+_CHOICE = re.compile(r"\b(?:the|el|la|lo|option|number|numero|opcion|slot)\s+(?:number\s+)?"
+                     r"(first|second|third|one|two|three|1st|2nd|3rd|primera|primero|segunda|segundo|"
+                     r"tercera|tercero|uno|una|dos|tres|[1-9])\b")
+
+
+def slot_choice(text: str) -> int | None:
+    """Which offered slot the person picked (0-based), from '2', 'the first one', 'number two',
+    'la primera' or 'el dos'. A number inside an ordinary sentence ('I have 2 kids') is not a choice."""
+    t = fold(text).strip(" .!?,")
+    if re.fullmatch(r"[1-9]", t):
+        return int(t) - 1
+    if t in _CHOICE_WORDS:
+        return _CHOICE_WORDS[t]
+    m = _CHOICE.search(t)
+    if not m:
+        return None
+    w = m.group(1)
+    return int(w) - 1 if w.isdigit() else _CHOICE_WORDS[w]
+
+
 @dataclass
 class Reply:
     text: str
@@ -309,8 +333,9 @@ class ApplicantAgent:
             return self._handoff(s, intent)
         if s.pending_code and (dates_in(text) or _CODE.search(text)):
             return self._check_identity(s, text)
-        if s.offered_slots and re.fullmatch(r"\s*[1-9]\s*\.?\s*", text):
-            return self._book(s, int(text.strip(" .")) - 1)
+        choice = slot_choice(text) if s.offered_slots else None
+        if choice is not None:
+            return self._book(s, choice)
         ref = CASE_REF.search(text)
         case_id = f"C-{ref.group(1)}" if ref else None
         if intent in ("status", "book") or case_id:

@@ -167,3 +167,16 @@ def test_money_word_agrees_in_gender(tmp_path, text, phrase):
     agent = ApplicantAgent(CaseDirectory({}), tmp_path / "a.jsonl")
     reply = agent.turn(agent.start(), text).text
     assert phrase in reply and "poca dinero" not in reply
+
+
+def test_spoken_slot_choices_are_understood():
+    from bcc.agent.service import slot_choice
+    assert slot_choice("1") == 0 and slot_choice(" 2. ") == 1
+    assert slot_choice("The first one, please.") == 0
+    assert slot_choice("Number two works for me") == 1
+    assert slot_choice("option 3") == 2
+    assert slot_choice("La primera, por favor.") == 0
+    assert slot_choice("el dos") == 1
+    assert slot_choice("Quiero la tercera opción") == 2
+    assert slot_choice("I have 2 kids and need help") is None      # a number in a sentence is not a choice
+    assert slot_choice("What's the status of case C-1002?") is None
