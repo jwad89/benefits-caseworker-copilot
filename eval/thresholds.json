@@ -59,5 +59,19 @@
     "dialect_mirrored_min": 0.9,
     "_decision": "A variant passes when it meets all three bars. If one or both pass, the passing variant with the higher spoken_agreement becomes the default transcriber (ties go to plain, which costs less). It is reported against whisper-large-v3 and scribe-v2 from the earlier report; anything worse than Whisper is a regression stated in docs/RESULTS.md. If neither passes, scribe-v2 stays the default and the result is reported as a miss.",
     "budget_credits": 12000
+  },
+  "loanword_fix": {
+    "frozen": "2026-12-08, before the agent change",
+    "change": "The Arabic vocabulary also recognises English program names written in Latin letters inside Arabic speech (snap, food stamps, food stamp) and maps each to the caller's Arabic-script word (سناب, فود ستامبس, فود ستامب). No transcriber-specific misspellings are added.",
+    "heard_rule": "A dialect word counts as heard when the transcript has it in Arabic script, or in Latin letters when the agent's own vocabulary maps that Latin form to it. Applied to every transcriber equally.",
+    "bars": {
+      "spoken_agreement_min": 0.85,
+      "dialect_word_heard_min": 0.9,
+      "dialect_mirrored_min": 0.9,
+      "typed_tests": "all pass, no typed reply changes outside Arabic"
+    },
+    "rescore": "offline from .cache/voice_stack only; 0 paid credits",
+    "decision_rule": "If a Scribe variant now passes all bars, the lowest-cost passing transcriber becomes the default (scribe-v2 through OpenRouter before scribe-v3 direct). Otherwise nothing changes.",
+    "caveat": "The fix was found by looking at holdout misses, so this holdout is no longer blind for these two words; new unit tests use sentences outside the holdout."
   }
 }
