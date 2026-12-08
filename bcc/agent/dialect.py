@@ -49,6 +49,10 @@ CONCEPTS_AR = {
     "job_ar": ["شغلانة", "وظيفة", "شغل"],
     "program_ar": ["كوبونات الأكل", "كوبونات أكل", "فود ستامبس", "فود ستامب", "سناب", "كوبونات"],
 }
+# Egyptian callers often say the English program names inside Arabic, and transcribers write them
+# in Latin letters ("عايز أقدم على Snap"). Each Latin form maps to the caller's word in Arabic
+# script, so the Arabic reply still uses it. Longest first, so "food stamps" wins over "food stamp".
+LATIN_LOANWORDS_AR = {"program_ar": {"food stamps": "فود ستامبس", "food stamp": "فود ستامب", "snap": "سناب"}}
 DEFAULT_TERMS = {"money": "dinero", "job": "trabajo", "bus": "autobús", "program_es": "SNAP (cupones de comida)",
                  "program_en": "SNAP", "money_ar": "فلوس", "job_ar": "شغل", "program_ar": "سناب (كوبونات الأكل)"}
 _AR_PREFIX = "(?:وال|بال|فال|لل|ال|و|ب|ف|ل)?"
@@ -61,6 +65,14 @@ def _arabic_terms(text: str) -> dict:
             words = [_AR_PREFIX + re.escape(w) for w in fold(option).split()]
             if re.search(r"(?<!\w)" + r"\s+".join(words) + r"(?!\w)", folded):
                 found[concept] = option
+                break
+    low = text.lower()
+    for concept, forms in LATIN_LOANWORDS_AR.items():
+        if concept in found:
+            continue          # the caller's Arabic-script word wins
+        for latin, arabic in forms.items():
+            if re.search(r"(?<![a-z])" + r"\s+".join(map(re.escape, latin.split())) + r"(?![a-z])", low):
+                found[concept] = arabic
                 break
     return found
 

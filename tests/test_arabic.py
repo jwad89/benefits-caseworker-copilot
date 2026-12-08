@@ -173,3 +173,29 @@ def test_money_sentence_agrees_with_every_money_word(tmp_path):
         style = detect_style(f"معيش {word} خالص، أقدم إزاي؟")
         text = say("apply", style)
         assert "قليلة" not in text and word in text, word     # 'القرشين قليلة' is ungrammatical
+
+
+# Egyptian callers say the English program names inside Arabic sentences, and transcribers often
+# write them in Latin letters. The agent must still hear the caller's word and reply with it in
+# Arabic script. Sentences here are not from the voice holdout.
+@pytest.mark.parametrize("text,word", [
+    ("هو الـ SNAP بتاعي بيتجدد إمتى؟", "سناب"),
+    ("عايزة أعرف الـ food stamps بتنزل كام في الشهر", "فود ستامبس"),
+    ("كارت الـ Food Stamp بتاعي ضاع، أعمل إيه؟", "فود ستامب"),
+    ("عايز أقدم على سناب", "سناب"),                   # Arabic script still wins
+    ("عايز أقدم على كوبونات الأكل مش الـ snap", "كوبونات الأكل"),
+])
+def test_latin_program_names_inside_arabic_map_to_the_arabic_word(text, word):
+    s = detect_style(text)
+    assert s.lang == "ar" and s.term("program_ar") == word
+
+
+def test_latin_loanword_match_is_whole_word_only():
+    s = detect_style("بعتلك snapshot من الورق")
+    assert s.term("program_ar") == "سناب (كوبونات الأكل)"   # the default, not the caller's word
+
+
+def test_arabic_reply_mirrors_a_latin_written_program_name(tmp_path):
+    agent = _agent(tmp_path, CaseDirectory({}))
+    reply = agent.turn(agent.start(), "لو سمحت، إزاي أقدم على الـ Food Stamps؟").text
+    assert "فود ستامبس" in reply and "Food Stamps" not in reply
