@@ -30,6 +30,15 @@ def _agent(tmp_path):
     return ApplicantAgent(cases=cases, audit_path=tmp_path / "audit.jsonl")
 
 
+def test_synthetic_cases_are_generated_when_the_folder_has_none(tmp_path):
+    # Found on a fresh clone: data/cases is git-ignored, so the agent saw no cases and
+    # four tests failed until something else happened to generate them.
+    root = tmp_path / "cases"
+    cases = CaseDirectory.synthetic(root)
+    assert cases.get("C-1002") is not None
+    assert any(root.glob("C-*/application.json"))
+
+
 def test_first_turn_discloses_ai_in_users_language(tmp_path):
     agent = _agent(tmp_path)
     s = agent.start()

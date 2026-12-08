@@ -443,8 +443,16 @@ class CaseDirectory:
 
     @classmethod
     def synthetic(cls, root: Path = ROOT / "data/cases") -> "CaseDirectory":
+        """The synthetic cases under `root`, generated first if the folder has none.
+
+        data/cases is git-ignored, so a fresh clone starts without it. Use CaseDirectory({})
+        for a deliberately empty directory."""
+        root = Path(root)
+        if not any(root.glob("C-*/application.json")):
+            from ..docs.synth import make_corpus
+            make_corpus(root)
         cases = {}
-        for app_file in sorted(Path(root).glob("C-*/application.json")):
+        for app_file in sorted(root.glob("C-*/application.json")):
             app = json.loads(app_file.read_text(encoding="utf-8"))
             seed = int(hashlib.sha256(app["case_id"].encode()).hexdigest(), 16)
             dob = date(1950 + seed % 50, 1 + seed % 12, 1 + seed % 28)
