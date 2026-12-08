@@ -325,7 +325,7 @@ Report: `reports/scribe_v3_check.json` (now holds the rescore below).
   - inbox escaping
   - the identity gate
   - the AI disclosure
-- **Tests:** `python -m pytest` passes 214 tests, offline.
+- **Tests:** `python -m pytest` passes 215 tests, offline. On a fresh clone 5 control tests skip until `python -m eval.run` builds the OCR cache.
 
 ## What is mocked
 

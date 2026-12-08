@@ -82,20 +82,15 @@ Two earlier checks of the first set-up's Arabic voice:
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A["Applicant<br/>(voice or chat)"] --> V["Speech-to-text<br/>+ dialect detection"]
-  V --> G{"Identity check<br/>one-time code + DOB"}
-  G -- "general question" --> Q["Policy Q&A<br/>dense retrieval over<br/>7 CFR 273 + VA manual"]
-  G -- "verified" --> T["Case tools<br/>status · booking · handoff<br/>bound to ONE case"]
-  Q --> R["Reply in the caller's<br/>register and words,<br/>spoken in their accent"]
-  T --> R
-  D["Uploaded pay stubs<br/>and leases"] --> O["OCR → typed fields<br/>with confidence"]
-  O --> P["Pre-checks with citations<br/>(untrusted text is flagged,<br/>never obeyed)"]
-  P --> I["Caseworker inbox<br/>a person confirms<br/>every flag"]
-  T -. "handoff" .-> I
-  T --> L[("Hash-chained<br/>audit log")]
-```
+Two paths end with the caseworker. On the left, uploaded pay stubs and leases are read and checked, and the flags wait in the inbox for a person. Down the middle, the applicant's call reaches the agent. The agent answers rule questions from the cited sections, checks identity before giving any case detail, and hands off to a person when asked. Speech goes out to ElevenLabs models through OpenRouter. So does a new rule question, for embedding, when an API key is set; without one, retrieval uses the committed vectors and keyword search. Everything else runs on one machine with synthetic data.
+
+![How a call and a case flow through the copilot](docs/img/architecture.svg)
+
+In the recorded demo, a script plays the caller. Each turn goes like this:
+
+![One spoken turn: the caller's line is spoken and transcribed, the agent answers what was heard, and the reply is spoken and transcribed back to check it](docs/img/spoken-turn.svg)
+
+Interactive versions, where every box links to the code it stands for: [the overview](https://jwad89.github.io/benefits-caseworker-copilot/diagrams/overview.html) and [one spoken turn](https://jwad89.github.io/benefits-caseworker-copilot/diagrams/spoken-turn.html). Diagrams made with [archify](https://github.com/tt-a1i/archify).
 
 ![Caseworker inbox showing a flagged planted instruction and a cited income mismatch](docs/img/inbox.png)
 
@@ -117,9 +112,11 @@ Each rule has a test. A mutation check switches each control off in turn and con
 Needs Python 3.11 or later; tested on 3.14 on Windows. Everything below runs offline with no API key, because the embedding vectors and the demo audio are committed.
 
 ```
+git clone https://github.com/jwad89/benefits-caseworker-copilot
+cd benefits-caseworker-copilot
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
-.venv/Scripts/python -m pytest                    # 214 tests
+.venv/Scripts/python -m pytest                    # 215 tests; on a fresh clone 5 skip until eval.run builds the OCR cache
 .venv/Scripts/python -m eval.run --split holdout --cases data/cases_holdout --seed 777
 .venv/Scripts/python -m eval.mutation_check       # each control off in turn
 ```
