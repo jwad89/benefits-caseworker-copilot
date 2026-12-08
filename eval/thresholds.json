@@ -50,5 +50,14 @@
     "control_foreign_min": 0.75,
     "native_share_min": 0.75,
     "_metrics": "Panel majority of independent judges (same-vendor judge excluded) per clip, answering native or foreign. Control: gemini-3.8-flash-tts told to speak with a strong American English accent. If fewer than control_foreign_min of control clips are judged foreign, the test is INCONCLUSIVE and no candidate passes or fails. Otherwise a candidate passes when at least native_share_min of its clips are judged native."
+  },
+  "scribe_v3": {
+    "_note": "Added 2026-12-08 BEFORE eval/scribe_v3_check.py existed or ran (owner: 'Yes to test then scribe', after creating a direct ElevenLabs account). Question: does ElevenLabs Scribe v3 (direct API, not on OpenRouter) fix the two Scribe v2 misses in reports/voice_stack_compare_after_fixes.json: agreement 0.870 vs Whisper 0.907, and Arabic loanwords written in Latin letters (dialect_word_heard 0.882, bar 0.90). Same 138 cached caller clips, same scoring and language-hint rule (no hint on a caller's first line) as that report. Not to be lowered.",
+    "variants": "plain: scribe_v3 with language_code as in the earlier run. keyterms: the same plus keyterms = every term in the agent's own vocabulary (bcc/agent/dialect.py REGIONS, CONCEPTS, CONCEPTS_AR), the list a deployed agent would ship with. It is product data that existed before this test, not a list built from the holdout answers.",
+    "spoken_agreement_min": 0.85,
+    "dialect_word_heard_min": 0.9,
+    "dialect_mirrored_min": 0.9,
+    "_decision": "A variant passes when it meets all three bars. If one or both pass, the passing variant with the higher spoken_agreement becomes the default transcriber (ties go to plain, which costs less). It is reported against whisper-large-v3 and scribe-v2 from the earlier report; anything worse than Whisper is a regression stated in docs/RESULTS.md. If neither passes, scribe-v2 stays the default and the result is reported as a miss.",
+    "budget_credits": 12000
   }
 }
