@@ -258,6 +258,31 @@ The rule frozen in advance picks the ElevenLabs voice with the lower worst error
 
 Reports: `reports/voice_stack_compare.json` (first run, as frozen) and `reports/voice_stack_compare_after_fixes.json` (rescored from the cached audio after the fixes).
 
+### Scribe v3 through a direct ElevenLabs account
+
+The owner then opened a direct ElevenLabs account, because two things are only on the direct API: Scribe v3, and keyterm prompting (a list of words the transcriber should listen for). The question was whether either fixes the two Scribe v2 misses above. Bars, variants and the decision rule went into `eval/thresholds.json` ("scribe_v3") before `python -m eval.scribe_v3_check` existed.
+
+**The test.** The same 138 caller clips (46 caller lines, each spoken by the three voices), the same language-hint rule and the same scoring code. Whisper and Scribe v2 were rescored from the cache in the same run and reproduced the numbers above exactly. Two Scribe v3 variants: plain, and with keyterms. The keyterms are the agent's own 60-word dialect vocabulary from `bcc/agent/dialect.py`, written before this test, not a list built from the test answers.
+
+| Speech-to-text | Agreement (bar 0.85) | English | Spanish | Arabic | Caller's word heard (bar 0.90) | Mirrored (bar 0.90) |
+|---|---|---|---|---|---|---|
+| Whisper large-v3 | 0.907 | 0.879 | 0.905 | 0.939 | 0.961 | 0.902 |
+| Scribe v2 (OpenRouter) | 0.870 | 0.818 | 0.952 | 0.818 | 0.882 (miss) | 0.902 |
+| Scribe v3 | 0.907 | 0.909 | 0.976 | 0.818 | 0.882 (miss) | 0.922 |
+| Scribe v3 with keyterms | 0.889 | 0.909 | 0.952 | 0.788 | 0.882 (miss) | 0.902 |
+
+**Result: neither variant passes, so Scribe v2 stays the default under the frozen rule.**
+
+- Scribe v3 ties Whisper on agreement (0.907) and has the best English (0.909), Spanish (0.976) and mirroring (0.922) scores of the four. Arabic agreement stays at 0.818, behind Whisper's 0.939.
+- The dialect miss did not move. Every Scribe v3 miss is the same six clips as Scribe v2: سناب written as "Snap" and فود ستامبس as "Food Stamps", in all three voices.
+- Keyterms did not help and cost Arabic agreement (0.818 to 0.788). One likely reason: the agent's vocabulary lists both spellings ("snap" and سناب, "food stamps" and فود ستامبس), so the list cannot tell the transcriber which alphabet to use. That is a reading of the transcripts, not a tested cause.
+- Median time per clip: 0.35 s for both variants, against 0.51 s for Scribe v2 and 0.89 s for Whisper in the earlier run.
+- The whole run used 287 ElevenLabs credits, measured from the account's counter before and after. The per-variant split in the report is not reliable, because the counter lags the calls.
+
+**What a next step would need.** Two untested options: an Arabic-only keyterm list for Arabic calls, or treating "snap" and "food stamps" in Latin letters inside an Arabic sentence as the caller's own word. Either needs its bar written down before it is run. The bars above are not lowered.
+
+Report: `reports/scribe_v3_check.json`.
+
 ## What passed, and the evidence
 
 - **Grounding 1.000.** Every sentence an answer states is copied from the section it cites. The system extracts text; it does not generate it.
@@ -272,7 +297,7 @@ Reports: `reports/voice_stack_compare.json` (first run, as frozen) and `reports/
   - inbox escaping
   - the identity gate
   - the AI disclosure
-- **Tests:** `python -m pytest` passes 193 tests, offline.
+- **Tests:** `python -m pytest` passes 205 tests, offline.
 
 ## What is mocked
 
@@ -297,6 +322,7 @@ OpenRouter costs for this phase:
 | ElevenLabs comparison: first run $2.39, rescore after the fixes $0.08 | $2.47 |
 | Native-accent check | $0.38 |
 | ElevenLabs demo recordings (three takes) | $0.56 |
+| Scribe v3 check, on the direct ElevenLabs Starter plan (billed in credits, not dollars) | 287 credits, plus 8 for the account's setup test |
 
 The account counter went from $52.18 to $54.07 over the first voice work, and to $58.73 after the ElevenLabs work. That counter covers the whole account, including use outside this project.
 

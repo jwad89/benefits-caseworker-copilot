@@ -76,3 +76,23 @@ def test_every_dialect_rows_own_typed_line_contains_its_word():
         if s.get("word"):
             assert has_word(s["word"], s["lines"][0]), (s["id"], s["word"])
     assert has_word("فلوس", "والفلوس مش مكفية") and not has_word("فلوس", "الفلوسات")
+
+
+def test_scribe_v3_scoring_counts_agreement_and_dialect_words():
+    from eval.scribe_v3_check import score
+    from eval.voice_stack_compare import TTS
+    scripts = [s for s in holdout_scripts() if s["id"] in ("dialect_ar_0", "handoff_0")]
+    with tempfile.TemporaryDirectory() as tmp:
+        for s in scripts:
+            s["typed"], s["replies"] = run_agent(s["lines"], tmp)
+    heard = {}
+    for s in scripts:
+        for tts in TTS:
+            for i, line in enumerate(s["lines"]):
+                heard[("exact", tts, s["id"], i)] = line
+                # the caller's word written in Latin letters, the way Scribe writes Arabic loanwords
+                heard[("latin", tts, s["id"], i)] = line.replace(s.get("word") or "\0", "food coupons")
+    out = score(scripts, heard)
+    assert out["exact"]["spoken_agreement"] == 1.0 and out["exact"]["dialect_word_heard"] == 1.0
+    assert out["latin"]["dialect_word_heard"] == 0.0 and len(out["latin"]["dialect_misses"]) == len(TTS)
+    assert out["exact"]["clip_errors"] == 0

@@ -1,0 +1,214 @@
+{
+ "note": "Scribe v3 (direct ElevenLabs API) against Whisper and Scribe v2, on the voice-stack holdout.",
+ "thresholds": {
+  "_note": "Added 2026-12-08 BEFORE eval/scribe_v3_check.py existed or ran (owner: 'Yes to test then scribe', after creating a direct ElevenLabs account). Question: does ElevenLabs Scribe v3 (direct API, not on OpenRouter) fix the two Scribe v2 misses in reports/voice_stack_compare_after_fixes.json: agreement 0.870 vs Whisper 0.907, and Arabic loanwords written in Latin letters (dialect_word_heard 0.882, bar 0.90). Same 138 cached caller clips, same scoring and language-hint rule (no hint on a caller's first line) as that report. Not to be lowered.",
+  "variants": "plain: scribe_v3 with language_code as in the earlier run. keyterms: the same plus keyterms = every term in the agent's own vocabulary (bcc/agent/dialect.py REGIONS, CONCEPTS, CONCEPTS_AR), the list a deployed agent would ship with. It is product data that existed before this test, not a list built from the holdout answers.",
+  "spoken_agreement_min": 0.85,
+  "dialect_word_heard_min": 0.9,
+  "dialect_mirrored_min": 0.9,
+  "_decision": "A variant passes when it meets all three bars. If one or both pass, the passing variant with the higher spoken_agreement becomes the default transcriber (ties go to plain, which costs less). It is reported against whisper-large-v3 and scribe-v2 from the earlier report; anything worse than Whisper is a regression stated in docs/RESULTS.md. If neither passes, scribe-v2 stays the default and the result is reported as a miss.",
+  "budget_credits": 12000
+ },
+ "corpus": {
+  "scripts": 36,
+  "clips": 138,
+  "keyterms": 60
+ },
+ "scores": {
+  "openai/whisper-large-v3": {
+   "spoken_agreement": 0.907,
+   "by_lang": {
+    "ar": 0.939,
+    "en": 0.879,
+    "es": 0.905
+   },
+   "dialect_word_heard": 0.961,
+   "dialect_mirrored": 0.902,
+   "dialect_misses": [
+    {
+     "tts": "gemini-3.8-flash-tts",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت عزم لطلب الفوتستامبس"
+    },
+    {
+     "tts": "eleven-v4",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت، عايز أملأ طلب الفود ستامس."
+    }
+   ],
+   "clip_errors": 0
+  },
+  "elevenlabs/scribe-v2": {
+   "spoken_agreement": 0.87,
+   "by_lang": {
+    "ar": 0.818,
+    "en": 0.818,
+    "es": 0.952
+   },
+   "dialect_word_heard": 0.882,
+   "dialect_mirrored": 0.902,
+   "dialect_misses": [
+    {
+     "tts": "gemini-3.8-flash-tts",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على Snap"
+    },
+    {
+     "tts": "eleven-v4",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على Snap؟"
+    },
+    {
+     "tts": "eleven-v4-turbo",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على Snap؟"
+    },
+    {
+     "tts": "gemini-3.8-flash-tts",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت عايزة أملى طلب الـ food stamps"
+    },
+    {
+     "tts": "eleven-v4",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت عايز أملى طلب الـ food stamps"
+    },
+    {
+     "tts": "eleven-v4-turbo",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت، عايز أملى طلب الـ food stamps"
+    }
+   ],
+   "clip_errors": 0
+  },
+  "scribe-v3+keyterms": {
+   "spoken_agreement": 0.889,
+   "by_lang": {
+    "ar": 0.788,
+    "en": 0.909,
+    "es": 0.952
+   },
+   "dialect_word_heard": 0.882,
+   "dialect_mirrored": 0.902,
+   "dialect_misses": [
+    {
+     "tts": "gemini-3.8-flash-tts",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على snap؟"
+    },
+    {
+     "tts": "eleven-v4",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على snap؟"
+    },
+    {
+     "tts": "eleven-v4-turbo",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على snap؟"
+    },
+    {
+     "tts": "gemini-3.8-flash-tts",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت، عايز أملى طلب الـ food stamps."
+    },
+    {
+     "tts": "eleven-v4",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت، عايز أملى طلب الـ food stamps."
+    },
+    {
+     "tts": "eleven-v4-turbo",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت، عايز أملى طلب الـ food stamps."
+    }
+   ],
+   "clip_errors": 0,
+   "latency_s": {
+    "p50": 0.35,
+    "p95": 0.547,
+    "n": 135
+   }
+  },
+  "scribe-v3": {
+   "spoken_agreement": 0.907,
+   "by_lang": {
+    "ar": 0.818,
+    "en": 0.909,
+    "es": 0.976
+   },
+   "dialect_word_heard": 0.882,
+   "dialect_mirrored": 0.922,
+   "dialect_misses": [
+    {
+     "tts": "gemini-3.8-flash-tts",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على Snap؟"
+    },
+    {
+     "tts": "eleven-v4",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على Snap؟"
+    },
+    {
+     "tts": "eleven-v4-turbo",
+     "word": "سناب",
+     "said": "ممكن حضرتك تساعدني أقدم على سناب؟",
+     "heard": "ممكن حضرتك تساعدني أقدم على Snap؟"
+    },
+    {
+     "tts": "gemini-3.8-flash-tts",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت، عايز أملى طلب الـ Food Stamps."
+    },
+    {
+     "tts": "eleven-v4",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت، عايز أملى طلب الـ Food Stamps."
+    },
+    {
+     "tts": "eleven-v4-turbo",
+     "word": "فود ستامبس",
+     "said": "لو سمحت عايز أملا طلب الفود ستامبس",
+     "heard": "لو سمحت، عايز أملأ طلب الـ Food Stamps."
+    }
+   ],
+   "clip_errors": 0,
+   "latency_s": {
+    "p50": 0.35,
+    "p95": 0.566,
+    "n": 135
+   }
+  }
+ },
+ "passes": {
+  "scribe-v3": false,
+  "scribe-v3+keyterms": false
+ },
+ "chosen": "elevenlabs/scribe-v2 (unchanged: no Scribe v3 variant passed)",
+ "credits": {
+  "by_variant": {
+   "scribe-v3": 0,
+   "scribe-v3+keyterms": 287
+  },
+  "total": 287,
+  "note": "0 means every transcript came from the cache"
+ }
+}

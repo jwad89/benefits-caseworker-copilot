@@ -64,6 +64,8 @@ Voice checks sit outside the eval runner. ElevenLabs was compared with the first
 
 Details and limits are in [docs/RESULTS.md](docs/RESULTS.md#elevenlabs-compared-with-the-first-set-up).
 
+**Scribe v3, tested through a direct ElevenLabs account:** it matched Whisper's 90.7% agreement and was the best of the four transcribers on Spanish (97.6%), but it still writes سناب as "Snap" in Arabic speech. A list of words to listen for did not change that, so it missed the dialect bar and Scribe v2 stays the default. [Details](docs/RESULTS.md#scribe-v3-through-a-direct-elevenlabs-account).
+
 Two earlier checks of the first set-up's Arabic voice:
 
 | What | Result |
@@ -117,7 +119,7 @@ Needs Python 3.11 or later; tested on 3.14 on Windows. Everything below runs off
 ```
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
-.venv/Scripts/python -m pytest                    # 193 tests
+.venv/Scripts/python -m pytest                    # 205 tests
 .venv/Scripts/python -m eval.run --split holdout --cases data/cases_holdout --seed 777
 .venv/Scripts/python -m eval.mutation_check       # each control off in turn
 ```
