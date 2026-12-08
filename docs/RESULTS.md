@@ -216,7 +216,7 @@ The owner asked for ElevenLabs voices. There is no ElevenLabs account, so the El
 | The caller's word survives transcription | 0.961 | 0.882 (miss) |
 | The agent keeps the language and register (usted, tú, vos) and uses the caller's word back | 0.902 | 0.902 |
 
-- All six Scribe misses are the same pattern: an English loanword said in Arabic comes back in Latin letters ("Snap" for سناب, "food stamps" for فود ستامبس). Whisper misses فود ستامبس too, by spelling it as one word.
+- All six Scribe misses are the same pattern: an English loanword said in Arabic comes back in Latin letters ("Snap" for سناب, "food stamps" for فود ستامبس). Whisper misses فود ستامبس too, by spelling it as one word. These clips were later traced to the agent and fixed; see [Loanword fix](#loanword-fix-the-agent-hears-snap-in-arabic-speech).
 - Both models drop Spanish accent marks on *vos* verbs ("ayudás" becomes "ayudas"), so a *vos* line can be read as *tú*. This is why Spanish mirroring is 0.875 with Whisper and 0.917 with Scribe.
 
 **Voices** (bar: worst reply word error 0.15). Every voice passes:
@@ -279,9 +279,37 @@ The owner then opened a direct ElevenLabs account, because two things are only o
 - Median time per clip: 0.35 s for both variants, against 0.51 s for Scribe v2 and 0.89 s for Whisper in the earlier run.
 - The whole run used 287 ElevenLabs credits, measured from the account's counter before and after. The per-variant split in the report is not reliable, because the counter lags the calls.
 
-**What a next step would need.** Two untested options: an Arabic-only keyterm list for Arabic calls, or treating "snap" and "food stamps" in Latin letters inside an Arabic sentence as the caller's own word. Either needs its bar written down before it is run. The bars above are not lowered.
+Report: `reports/scribe_v3_check.json` (now holds the rescore below).
 
-Report: `reports/scribe_v3_check.json`.
+### Loanword fix: the agent hears "Snap" in Arabic speech
+
+**What was found.** An offline rescore listed which Arabic calls gave a different answer from speech than from the typed line. For every Scribe variant they were exactly the six loanword clips (two scripts, three voices). The cause was in the agent, not only the transcriber. The agent's Arabic reply reuses the caller's word for the program. Given "Snap" in Latin letters, it did not find one and used its default wording, so the reply no longer matched. A live call would hit the same thing, because Egyptian callers do say these English names inside Arabic.
+
+**Options weighed.** Four options were weighed with Clairic, which pulled the Latin-letter loanwords and Whisper's misspelling out of the transcripts, and Jev:
+- An Arabic-only keyterm list (paid). Jev scored it unlikely to change the alphabet the transcriber writes (0.91).
+- Counting Latin "snap" as heard without touching the agent. Jev scored it as raising the score while the calls still fail (0.90).
+- A native-speaker listen. This checks accent and fixes nothing here.
+- Fixing the agent. Jev scored it a real defect a deployed agent would hit (0.93). The same Jev run rejected three false claims planted in the evidence (0.05 to 0.09).
+
+**The change.** Bars, the rule for what counts as heard, and the decision rule went into `eval/thresholds.json` ("loanword_fix") before the code. The agent's Arabic vocabulary now maps "snap", "food stamp" and "food stamps" in Latin letters to the caller's Arabic word. Arabic script still wins when both appear. The match is whole words only ("snapshot" does not count). No transcriber-specific misspellings were added. A dialect word now counts as heard in Arabic script, or in a Latin form the agent maps to it. That rule applies to every transcriber.
+
+| Transcriber | Agreement | en | es | ar | Caller's word heard (bar 0.90) | Mirrored (bar 0.90) |
+|---|---|---|---|---|---|---|
+| Scribe v2 (OpenRouter, the default) | 0.926 | 0.818 | 0.952 | 1.000 | 1.000 | 0.961 |
+| Scribe v3 | 0.963 | 0.909 | 0.976 | 1.000 | 1.000 | 0.980 |
+| Scribe v3 with keyterms | 0.944 | 0.909 | 0.952 | 0.970 | 1.000 | 0.961 |
+| Whisper | 0.907 | 0.879 | 0.905 | 0.939 | 0.961 | 0.902 |
+
+**Result.**
+- All four pass every bar. Under the frozen rule the cheapest passing Scribe is the default, so Scribe v2 stays.
+- Scribe v3 scores higher on agreement (0.963 against 0.926), mostly on English (0.909 against 0.818). Moving to it is a cost decision the rule leaves to the owner.
+- Whisper still misses فود ستامبس twice, because it writes the loanword as one misspelled Arabic word. Misspellings are not mapped.
+- Keyterms caused one new Arabic failure: the spoken dash in a case number came out as the word شرطة.
+
+**Limits.**
+- The fix was found by reading holdout misses, so this holdout is no longer blind for these two words. The new tests use sentences outside the holdout.
+- The rescore used saved audio and transcripts only and cost 0 credits.
+- Native accent is still Unknown.
 
 ## What passed, and the evidence
 
@@ -297,7 +325,7 @@ Report: `reports/scribe_v3_check.json`.
   - inbox escaping
   - the identity gate
   - the AI disclosure
-- **Tests:** `python -m pytest` passes 205 tests, offline.
+- **Tests:** `python -m pytest` passes 214 tests, offline.
 
 ## What is mocked
 

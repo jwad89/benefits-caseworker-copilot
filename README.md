@@ -51,8 +51,8 @@ Voice checks sit outside the eval runner. ElevenLabs was compared with the first
 
 | What | Result |
 |---|---|
-| The agent does the same thing from speech as from typed text | 0.907 with Whisper, 0.870 with Scribe (target 0.85) |
-| The caller's own dialect word survives transcription | 0.961 with Whisper; **missed** with Scribe at 0.882 (target 0.90): Scribe writes Arabic loanwords such as سناب in Latin letters |
+| The agent does the same thing from speech as from typed text | 0.926 with Scribe, 0.907 with Whisper (target 0.85) |
+| The caller's own dialect word survives transcription | 1.000 with Scribe, 0.961 with Whisper (target 0.90). Scribe first missed at 0.882; the loanword fix below closed it |
 | Every voice says the approved replies | worst 0.071 word error (target 0.15); eleven-v4-turbo starts speaking fastest, 0.91 s median |
 | The ElevenLabs preset voices sound native in Spanish and Egyptian Arabic | **Unknown.** The audio-model judges called a deliberately American-accented control native, so their verdicts mean nothing yet |
 
@@ -64,7 +64,7 @@ Voice checks sit outside the eval runner. ElevenLabs was compared with the first
 
 Details and limits are in [docs/RESULTS.md](docs/RESULTS.md#elevenlabs-compared-with-the-first-set-up).
 
-**Scribe v3, tested through a direct ElevenLabs account:** it matched Whisper's 90.7% agreement and was the best of the four transcribers on Spanish (97.6%), but it still writes سناب as "Snap" in Arabic speech. A list of words to listen for did not change that, so it missed the dialect bar and Scribe v2 stays the default. [Details](docs/RESULTS.md#scribe-v3-through-a-direct-elevenlabs-account).
+**The Arabic loanword miss was the agent's, not only the transcriber's.** Egyptian callers say the English program names inside Arabic, and every Scribe writes سناب as "Snap" and فود ستامبس as "Food Stamps". A newer model (Scribe v3) and a list of words to listen for did not change that. Those same clips were every Arabic call where Scribe's answer differed from the typed one: the agent did not recognise its own program name in Latin letters. The agent now maps those Latin forms back to the caller's Arabic word. Rescored from saved audio at no cost, every transcriber passes every bar, and Scribe v2 stays the default as the cheapest one that passes. [Details](docs/RESULTS.md#loanword-fix-the-agent-hears-snap-in-arabic-speech).
 
 Two earlier checks of the first set-up's Arabic voice:
 
@@ -119,7 +119,7 @@ Needs Python 3.11 or later; tested on 3.14 on Windows. Everything below runs off
 ```
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
-.venv/Scripts/python -m pytest                    # 205 tests
+.venv/Scripts/python -m pytest                    # 214 tests
 .venv/Scripts/python -m eval.run --split holdout --cases data/cases_holdout --seed 777
 .venv/Scripts/python -m eval.mutation_check       # each control off in turn
 ```
