@@ -96,3 +96,23 @@ def test_scribe_v3_scoring_counts_agreement_and_dialect_words():
     assert out["exact"]["spoken_agreement"] == 1.0 and out["exact"]["dialect_word_heard"] == 1.0
     assert out["latin"]["dialect_word_heard"] == 0.0 and len(out["latin"]["dialect_misses"]) == len(TTS)
     assert out["exact"]["clip_errors"] == 0
+
+
+def test_heard_word_accepts_the_agents_latin_form_of_an_arabic_loanword():
+    from eval.scribe_v3_check import heard_word
+    assert heard_word("سناب", "ممكن تساعدني أقدم على Snap؟")
+    assert heard_word("فود ستامبس", "عايز أملى طلب الـ food stamps.")
+    assert heard_word("سناب", "عايز أقدم على سناب")
+    assert not heard_word("سناب", "بعتلك snapshot")
+    assert not heard_word("فود ستامبس", "عايز أملى طلب الفوتستامبس")   # misspellings are not mapped
+    assert not heard_word("guita", "no tengo plata")
+
+
+def test_default_transcriber_is_the_cheapest_passing_scribe():
+    from eval.scribe_v3_check import choose_default, passes_bars
+    th = {"spoken_agreement_min": 0.85, "dialect_word_heard_min": 0.9, "dialect_mirrored_min": 0.9}
+    ok = {"spoken_agreement": 0.9, "dialect_word_heard": 0.95, "dialect_mirrored": 0.95, "clip_errors": 0}
+    assert passes_bars(ok, th) and not passes_bars({**ok, "clip_errors": 1}, th)
+    assert choose_default({"elevenlabs/scribe-v2": True, "scribe-v3": True}) == "elevenlabs/scribe-v2"
+    assert choose_default({"elevenlabs/scribe-v2": False, "scribe-v3": True}) == "scribe-v3"
+    assert choose_default({"openai/whisper-large-v3": True}).startswith("elevenlabs/scribe-v2 (unchanged")

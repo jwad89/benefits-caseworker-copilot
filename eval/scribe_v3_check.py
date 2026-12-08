@@ -19,6 +19,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from bcc.agent.dialect import LATIN_LOANWORDS_AR
 from bcc.elevenlabs import ElevenLabsClient, load_env, vocabulary_keyterms
 from bcc.openrouter import OpenRouterClient
 from bcc.voice import _region, caller_speech_args
@@ -46,6 +47,15 @@ def cached_v3(client: ElevenLabsClient, audio: bytes, lang: str | None, keyterms
     return text
 
 
+def heard_word(word: str, text: str | None) -> bool:
+    """The caller's dialect word is in the transcript, in Arabic script or in a Latin form the agent's
+    own vocabulary maps to it (eval/thresholds.json "loanword_fix" heard_rule). No misspellings."""
+    if has_word(word, text):
+        return True
+    latin = [lf for forms in LATIN_LOANWORDS_AR.values() for lf, ar in forms.items() if ar == word]
+    return any(has_word(lf, text) for lf in latin)
+
+
 def score(scripts: list[dict], heard: dict) -> dict:
     """Same agreement and dialect scoring as eval/voice_stack_compare.py, per transcriber."""
     out = {}
@@ -62,7 +72,7 @@ def score(scripts: list[dict], heard: dict) -> dict:
                     by_lang.setdefault(s["lang"], []).append(ok)
                     if s.get("word"):
                         typed_style, style = s["replies"][0]["style"], got_replies[0]["style"]
-                        h = has_word(s["word"], lines[0])
+                        h = heard_word(s["word"], lines[0])
                         dh.append(h)
                         dm.append(style.lang == typed_style.lang and style.register == typed_style.register
                                   and has_word(s["word"], got[0][1]))
@@ -73,6 +83,24 @@ def score(scripts: list[dict], heard: dict) -> dict:
                         "dialect_word_heard": share(dh), "dialect_mirrored": share(dm),
                         "dialect_misses": misses, "clip_errors": errors}
     return out
+
+
+# Cheapest first, as frozen in eval/thresholds.json "loanword_fix" decision_rule.
+SCRIBE_BY_COST = ["elevenlabs/scribe-v2", "scribe-v3", "scribe-v3+keyterms"]
+
+
+def passes_bars(s: dict, th: dict) -> bool:
+    return (s["spoken_agreement"] >= th["spoken_agreement_min"]
+            and s["dialect_word_heard"] >= th["dialect_word_heard_min"]
+            and s["dialect_mirrored"] >= th["dialect_mirrored_min"] and s["clip_errors"] == 0)
+
+
+def choose_default(passes: dict) -> str:
+    """The cheapest passing Scribe becomes the default; with none passing, scribe-v2 stays."""
+    for v in SCRIBE_BY_COST:
+        if passes.get(v):
+            return v
+    return "elevenlabs/scribe-v2 (unchanged: no Scribe variant passed)"
 
 
 def main(argv=None) -> int:
@@ -117,13 +145,8 @@ def main(argv=None) -> int:
     scores = score(scripts, heard)
     for v in V3:
         scores[v]["latency_s"] = {"p50": pct(lat[v], .5), "p95": pct(lat[v], .95), "n": len(lat[v])}
-    passes = {v: scores[v]["spoken_agreement"] >= th["spoken_agreement_min"]
-              and scores[v]["dialect_word_heard"] >= th["dialect_word_heard_min"]
-              and scores[v]["dialect_mirrored"] >= th["dialect_mirrored_min"]
-              and scores[v]["clip_errors"] == 0 for v in V3}
-    winners = [v for v in V3 if passes[v]]
-    chosen = (max(winners, key=lambda v: (scores[v]["spoken_agreement"], v == "scribe-v3"))
-              if winners else "elevenlabs/scribe-v2 (unchanged: no Scribe v3 variant passed)")
+    passes = {v: passes_bars(scores[v], th) for v in scores}
+    chosen = choose_default(passes)
     report = {"note": __doc__.strip().splitlines()[0], "thresholds": th,
               "corpus": {"scripts": len(scripts), "clips": len(jobs), "keyterms": len(terms)},
               "scores": scores, "passes": passes, "chosen": chosen,
