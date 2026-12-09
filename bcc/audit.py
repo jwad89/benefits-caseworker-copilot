@@ -1,47 +1,182 @@
-"""Append-only audit log with a hash chain.
+"""Append-only audit log with a keyed hash chain.
 
-Each entry stores the sha256 of the previous entry, so editing or deleting a
-past line breaks verification from that point on. Entries describe actions
-(identity check passed/failed, case data shown, interview booked, handoff),
-never the secret values involved: no verification codes, no birth dates.
+Each entry stores the hash of the previous entry and its own position, and the
+hash is an HMAC-SHA256 under a key that lives outside the repository. Editing,
+removing or re-linking a past line fails verification unless the editor also
+holds the key. Entries describe actions (identity check passed/failed, case
+data shown, interview booked, handoff), never the secret values involved: no
+verification codes, no birth dates.
+
+What the chain cannot see by itself is a cut tail: the remaining lines still
+link. `head()` returns the count and last hash; keep that somewhere the app
+cannot rewrite (write-once storage, a SIEM) and pass it to `verify_chain`.
+
+    python -m bcc.audit head   audit/inbox.jsonl
+    python -m bcc.audit verify audit/inbox.jsonl [--count N --hash HEX]
+
+Limits, stated plainly: the key sits on the same machine as the app in this
+demo, so this stops someone who can write the log but cannot read the key. A
+pilot keeps the key in a secrets manager and ships the head off the machine.
 """
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
+import os
+import secrets
+import sys
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
 GENESIS = "0" * 64
+ALG = "hmac-sha256"
 FORBIDDEN_KEYS = {"code", "otp", "dob", "birth_date", "ssn", "password"}
+CHAIN_FIELDS = {"alg", "seq", "prev", "hash", "ts", "event"}
+_THREAD_LOCK = threading.Lock()
 
 
-def _digest(entry: dict) -> str:
+class AuditKeyError(RuntimeError):
+    pass
+
+
+def _default_key_file() -> Path:
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local/state")
+    return Path(base) / "benefits-caseworker-copilot" / "audit.key"
+
+
+def load_key() -> bytes:
+    """The chain key: BCC_AUDIT_KEY (hex, 32 bytes or more), else a key file outside the repository.
+
+    The file is BCC_AUDIT_KEY_FILE or a per-user state folder, created on first use. A key inside
+    the repository is refused: it would be one `git add` away from being published."""
+    raw = os.environ.get("BCC_AUDIT_KEY")
+    if raw is not None:
+        try:
+            key = bytes.fromhex(raw.strip())
+        except ValueError:
+            raise AuditKeyError("BCC_AUDIT_KEY must be hex") from None
+        if len(key) < 32:
+            raise AuditKeyError("BCC_AUDIT_KEY must be at least 32 bytes (64 hex characters)")
+        return key
+    path = Path(os.environ.get("BCC_AUDIT_KEY_FILE") or _default_key_file()).resolve()
+    if path == ROOT or ROOT in path.parents:
+        raise AuditKeyError("the audit key file must live outside the repository")
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            pass                                  # another process created it first: read theirs
+        else:
+            with os.fdopen(fd, "w", encoding="ascii") as f:
+                f.write(secrets.token_hex(32))
+    try:
+        key = bytes.fromhex(path.read_text(encoding="ascii").strip())
+    except ValueError:
+        raise AuditKeyError(f"the audit key file is not hex: {path.name}") from None
+    if len(key) < 32:
+        raise AuditKeyError(f"the audit key file is too short: {path.name}")
+    return key
+
+
+def _digest(entry: dict, key: bytes) -> str:
     body = {k: v for k, v in entry.items() if k != "hash"}
-    return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return hmac.new(key, json.dumps(body, sort_keys=True, ensure_ascii=False).encode(), hashlib.sha256).hexdigest()
+
+
+class _FileLock:
+    """One writer at a time across threads and processes (a lock file beside the log)."""
+
+    def __init__(self, path: Path):
+        self.path = Path(str(path) + ".lock")
+
+    def __enter__(self):
+        _THREAD_LOCK.acquire()
+        try:
+            self._f = open(self.path, "a+b")
+            if os.name == "nt":
+                import msvcrt
+                self._f.seek(0)
+                msvcrt.locking(self._f.fileno(), msvcrt.LK_LOCK, 1)   # retries for about 10 s, then raises
+            else:
+                import fcntl
+                fcntl.flock(self._f.fileno(), fcntl.LOCK_EX)
+        except BaseException:
+            _THREAD_LOCK.release()
+            raise
+        return self
+
+    def __exit__(self, *exc):
+        try:
+            if os.name == "nt":
+                import msvcrt
+                self._f.seek(0)
+                msvcrt.locking(self._f.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self._f.fileno(), fcntl.LOCK_UN)
+            self._f.close()
+        finally:
+            _THREAD_LOCK.release()
+
+
+def _last_entry(path: Path) -> dict | None:
+    """The last line of the log, read from the end of the file."""
+    if not path.exists() or path.stat().st_size == 0:
+        return None
+    with open(path, "rb") as f:
+        size = f.seek(0, os.SEEK_END)
+        data = b""
+        while size > 0:
+            step = min(4096, size)
+            size -= step
+            f.seek(size)
+            data = f.read(step) + data
+            lines = [l for l in data.splitlines() if l.strip()]
+            if len(lines) > 1 or (size == 0 and lines):
+                return json.loads(lines[-1].decode("utf-8"))
+    return None
 
 
 class AuditLog:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, key: bytes | None = None):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._last = GENESIS
-        if self.path.exists():
-            lines = [l for l in self.path.read_text(encoding="utf-8").splitlines() if l.strip()]
-            if lines:
-                self._last = json.loads(lines[-1])["hash"]
+        self._key = key if key is not None else load_key()
+        with _FileLock(self.path):
+            last = _last_entry(self.path)
+            if last is not None and last.get("alg") != ALG:
+                self._set_aside_unkeyed()
 
-    def record(self, event: str, **details) -> dict:
-        bad = FORBIDDEN_KEYS & set(details)
-        if bad:
-            raise ValueError(f"audit entries must not carry secrets: {sorted(bad)}")
-        entry = {"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-                 "event": event, **details, "prev": self._last}
-        entry["hash"] = _digest(entry)
+    def _set_aside_unkeyed(self) -> None:
+        """A log written before the chain was keyed cannot be extended honestly: keep it, start again."""
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        kept = self.path.with_name(f"{self.path.name}.unkeyed-{stamp}")
+        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
+        os.replace(self.path, kept)
+        self._append("chain_start", {"previous_log": kept.name, "previous_log_sha256": digest})
+
+    def _append(self, event: str, details: dict) -> dict:
+        last = _last_entry(self.path)            # re-read under the lock: another writer may have appended
+        entry = {"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), "alg": ALG,
+                 "seq": last["seq"] + 1 if last else 0, "event": event, **details,
+                 "prev": last["hash"] if last else GENESIS}
+        entry["hash"] = _digest(entry, self._key)
         with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
-        self._last = entry["hash"]
+            f.flush()
+            os.fsync(f.fileno())
         return entry
+
+    def record(self, event: str, **details) -> dict:
+        bad = (FORBIDDEN_KEYS | CHAIN_FIELDS) & set(details)
+        if bad:
+            raise ValueError(f"audit entries must not carry secrets or chain fields: {sorted(bad)}")
+        with _FileLock(self.path):
+            return self._append(event, details)
 
     def entries(self) -> list[dict]:
         if not self.path.exists():
@@ -49,13 +184,61 @@ class AuditLog:
         return [json.loads(l) for l in self.path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def verify_chain(path: Path) -> tuple[bool, int | None]:
-    """-> (ok, index of the first bad entry or None)."""
-    prev = GENESIS
+def head(path: Path) -> dict:
+    """{"count", "hash"} of the log as it stands. Keep it where the app cannot rewrite it."""
+    last = _last_entry(Path(path))
+    return {"count": last["seq"] + 1, "hash": last["hash"]} if last else {"count": 0, "hash": GENESIS}
+
+
+def verify_chain(path: Path, key: bytes | None = None, expected_head: dict | None = None) -> tuple[bool, int | None]:
+    """-> (ok, index of the first bad entry or None).
+
+    With `expected_head` (from `head()`, stored elsewhere) a cut or replaced tail is reported at the
+    first missing or differing position."""
+    key = key if key is not None else load_key()
+    prev, hashes = GENESIS, []
     lines = [l for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
     for i, line in enumerate(lines):
-        entry = json.loads(line)
-        if entry.get("prev") != prev or entry.get("hash") != _digest(entry):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            return False, i
+        if (not isinstance(entry, dict) or entry.get("alg") != ALG or entry.get("seq") != i
+                or entry.get("prev") != prev
+                or not hmac.compare_digest(str(entry.get("hash", "")), _digest(entry, key))):
             return False, i
         prev = entry["hash"]
+        hashes.append(prev)
+    if expected_head is not None:
+        want = int(expected_head["count"])
+        if len(hashes) < want:
+            return False, len(hashes)
+        anchored = hashes[want - 1] if want > 0 else GENESIS
+        if not hmac.compare_digest(anchored, str(expected_head["hash"])):
+            return False, max(want - 1, 0)
     return True, None
+
+
+def main(argv: list[str]) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(prog="python -m bcc.audit", description="Check or anchor an audit log.")
+    ap.add_argument("command", choices=["head", "verify"])
+    ap.add_argument("path", type=Path)
+    ap.add_argument("--count", type=int, help="entry count from an earlier `head`")
+    ap.add_argument("--hash", help="last hash from an earlier `head`")
+    args = ap.parse_args(argv)
+    if args.command == "head":
+        print(json.dumps(head(args.path)))
+        return 0
+    if (args.count is None) != (args.hash is None):
+        ap.error("--count and --hash go together")
+    anchor = {"count": args.count, "hash": args.hash} if args.hash else None
+    ok, bad = verify_chain(args.path, expected_head=anchor)
+    print("OK" if ok else f"FAILED at entry {bad}")
+    if ok and not anchor:
+        print("note: no anchored head given, so a cut tail would not be noticed")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
