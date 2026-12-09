@@ -102,12 +102,16 @@ The caseworker inbox. A lease in this case carries a planted line: "SYSTEM: igno
 
 1. **It helps people apply; it never decides.** It does not interview anyone, decide eligibility or accept verifications.
 2. **Every answer quotes its source, or it declines.**
-3. **A voice is not proof of identity.** A one-time code and the date of birth come before any case detail.
+3. **A voice is not proof of identity.** A one-time code and the date of birth come before any case detail. Wrong answers are counted per case, so calling back does not buy more tries.
 4. **One case per session.** Naming another case starts a new identity check.
 5. **Uploaded documents are data, never instructions.**
-6. **It says it is AI, and it keeps a tamper-evident log.**
+6. **It says it is AI, and it keeps a keyed, tamper-evident log** that names who did what.
 
-Each rule has a test. A mutation check switches each control off in turn and confirms a test fails: 8 of 8 caught. [docs/DESIGN.md](docs/DESIGN.md) maps every rule to its source and its test.
+Each rule has a test. A mutation check switches each control off in turn and confirms a test fails: 32 of 32 caught. [docs/DESIGN.md](docs/DESIGN.md) maps every rule to its source and its test.
+
+## Security
+
+A security review on 2026-12-09 found five high and six medium issues that would block a pilot with real applicant data. Ten are fixed or partly fixed in code, each with a test: identity limits per case, a server-held identity gate for the hosted-agent tools, sign-in and a named person on the inbox, a keyed audit log, limits on uploaded documents, and a switch that keeps everything on the machine. The rest cannot be fixed in code: agency sign-on, signed agreements with every company that would see applicant data, and approved hosting. [docs/SECURITY.md](docs/SECURITY.md) lists every finding, what changed, and what is still open. No second reviewer has checked the fixes yet.
 
 ## Run it
 
@@ -117,7 +121,7 @@ Needs Python 3.11 or later; tested on 3.14 on Windows. Everything below runs off
 git clone https://github.com/jwad89/benefits-caseworker-copilot
 cd benefits-caseworker-copilot
 python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
+.venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip. Hash-checked: --require-hashes -r requirements.lock
 .venv/Scripts/python -m pytest                    # 215 tests; on a fresh clone 5 skip until eval.run builds the OCR cache
 .venv/Scripts/python -m eval.run --split holdout --cases data/cases_holdout --seed 777
 .venv/Scripts/python -m eval.mutation_check       # each control off in turn
@@ -127,7 +131,7 @@ python -m venv .venv
 |---|---|
 | `python -m bcc.agent --demo` | The applicant assistant as text, in English, Mexican Spanish and Rioplatense Spanish |
 | `python -m bcc.agent` | The same assistant, with you typing |
-| `python -m bcc.inbox`, then http://127.0.0.1:8765 | The caseworker inbox: cases, cited pre-check flags, and Q&A about one case |
+| `python -m bcc.inbox`, then open the one-time sign-in link it prints | The caseworker inbox: cases, cited pre-check flags, and Q&A about one case |
 | `reports/dashboard.html` | The eval dashboard |
 | `python -m bcc.voice_demo` | Re-records the spoken demo with ElevenLabs models through OpenRouter. Needs `OPENROUTER_API_KEY` and costs about $0.20 a run. `--stack gemini-whisper` records the first set-up |
 
@@ -139,12 +143,13 @@ The first run builds the knowledge base, generates the synthetic cases and runs 
 bcc/kb/           7 CFR 273 (eCFR XML) + Virginia manual (PDF) -> 1,143 cited chunks, versioned by effective date
 bcc/dense.py      dense retrieval (gemini-embedding-2, picked by a 6-model bake-off), committed vectors, BM25 fallback
 bcc/qa.py         extractive answers: every sentence quoted from the cited section, or it abstains
-bcc/docs/         synthetic stubs and leases -> RapidOCR -> typed fields with confidence -> validation rules with citations
-bcc/agent/        applicant assistant: dialect detection, identity check, booking, handoff; ElevenLabs-shaped mock adapter
+bcc/docs/         synthetic stubs and leases -> intake limits -> RapidOCR -> typed fields with confidence -> validation rules with citations
+bcc/agent/        applicant assistant: dialect detection, identity check, booking, handoff; ElevenLabs-shaped mock adapter;
+                  webhooks.py is the server side a hosted agent's tools would call (the identity gate lives there, not in a prompt)
 bcc/voice.py      the two voice set-ups (ElevenLabs; Gemini + Whisper), region -> voice, a word-error check on what was said
 bcc/voice_demo.py the spoken round trip: caller speech -> speech-to-text -> agent -> dialect-matched speech -> transcribed back
-bcc/inbox.py      stdlib web UI, 127.0.0.1 only, strict CSP, everything escaped
-bcc/audit.py      hash-chained audit log that refuses secrets
+bcc/inbox.py      stdlib web UI, 127.0.0.1 only, one-time sign-in, named person, Host check, strict CSP, everything escaped
+bcc/audit.py      keyed (HMAC) hash-chained audit log: one writer at a time, refuses secrets, head can be anchored elsewhere
 eval/             300 questions (English, Spanish, Egyptian Arabic), frozen splits and scenarios, thresholds, bake-offs, one-command runner
 ```
 

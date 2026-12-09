@@ -315,8 +315,8 @@ def main(port: int = 8765):
     access = Access.from_environment()
     inbox = Inbox(ROOT / "data/cases", ROOT / ".cache/ocr", ROOT / "audit/inbox.jsonl", PolicyQA(load_kb(ROOT)))
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(inbox, access))
-    print(f"Caseworker inbox for {access.actor} (synthetic data; Ctrl+C to stop).")
-    print(f"Sign in once with this link: http://127.0.0.1:{port}{access.login_path()}")
+    print(f"Caseworker inbox for {access.actor} (synthetic data; Ctrl+C to stop).", flush=True)
+    print(f"Sign in once with this link: http://127.0.0.1:{port}{access.login_path()}", flush=True)
     server.serve_forever()
 
 
