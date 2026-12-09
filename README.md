@@ -122,7 +122,7 @@ git clone https://github.com/jwad89/benefits-caseworker-copilot
 cd benefits-caseworker-copilot
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip. Hash-checked: --require-hashes -r requirements.lock
-.venv/Scripts/python -m pytest                    # 215 tests; on a fresh clone 5 skip until eval.run builds the OCR cache
+.venv/Scripts/python -m pytest                    # 265 tests; on a fresh clone 15 skip until eval.run builds the OCR cache
 .venv/Scripts/python -m eval.run --split holdout --cases data/cases_holdout --seed 777
 .venv/Scripts/python -m eval.mutation_check       # each control off in turn
 ```
