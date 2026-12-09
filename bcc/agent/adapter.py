@@ -17,27 +17,47 @@ from typing import Protocol
 from .service import ApplicantAgent
 
 SYSTEM_TOOLS = {"language_detection", "transfer_to_number", "end_call"}
-WEBHOOK_TOOLS = {"send_verification_code", "book_interview", "send_confirmation"}
+WEBHOOK_TOOLS = {"send_verification_code", "verify_identity", "case_status", "offer_interview_slots",
+                 "book_interview", "send_confirmation"}
+MAX_SESSIONS = 1000   # open conversations kept in memory; the oldest idle one is dropped past this
+
+
+class UnknownConversation(KeyError):
+    pass
 
 
 class VoiceAgentAdapter(Protocol):
     def start_conversation(self) -> str: ...
     def user_message(self, conversation_id: str, text: str) -> dict: ...
+    def end_conversation(self, conversation_id: str) -> None: ...
 
 
 class MockElevenLabsAdapter:
-    def __init__(self, agent: ApplicantAgent):
+    def __init__(self, agent: ApplicantAgent, max_sessions: int = MAX_SESSIONS):
         self.agent = agent
         self.sessions = {}
+        self.max_sessions = max_sessions
         self.network_calls = 0  # stays 0: this adapter never leaves the process
 
     def start_conversation(self) -> str:
-        conversation_id = "conv_mock_" + secrets.token_hex(4)
+        if len(self.sessions) >= self.max_sessions:   # bounded memory: drop the one idle longest
+            oldest = min(self.sessions, key=lambda c: self.sessions[c].last_seen)
+            self.end_conversation(oldest)
+        conversation_id = "conv_mock_" + secrets.token_hex(16)   # 128 bits: not guessable
         self.sessions[conversation_id] = self.agent.start()
         return conversation_id
 
+    def end_conversation(self, conversation_id: str) -> None:
+        """Forget the conversation and whatever case it had verified."""
+        session = self.sessions.pop(conversation_id, None)
+        if session is not None:
+            self.agent.audit.record("session_end", session=session.id)
+
     def user_message(self, conversation_id: str, text: str) -> dict:
-        reply = self.agent.turn(self.sessions[conversation_id], text)
+        session = self.sessions.get(conversation_id)
+        if session is None:
+            raise UnknownConversation("unknown or ended conversation")
+        reply = self.agent.turn(session, text)
         calls = []
         for call in reply.tool_calls:
             name = call["name"]

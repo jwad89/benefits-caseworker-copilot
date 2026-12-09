@@ -6,14 +6,21 @@ decide eligibility, or accept verification. It says so when asked.
 
 Every case-specific answer is behind an identity check (a one-time code sent
 to the phone on file plus the birth date), scoped to the one case that was
-verified. Everything it does is written to the hash-chained audit log.
+verified. The code lasts ten minutes and works once. Wrong answers are counted
+per case, across sessions, so hanging up and calling back does not buy more
+guesses, and a case gets a capped number of texts. Everything the assistant
+does is written to the keyed, hash-chained audit log.
 """
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
+import os
 import re
 import secrets
+import threading
+import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -62,7 +69,29 @@ def case_ref(text: str) -> str | None:
     spoken = _SPOKEN_CASE.search(folded)
     n = _arabic_number(spoken.group(1)) if spoken else None
     return f"C-{n}" if n is not None and 1000 <= n <= 9999 else None
-MAX_ID_ATTEMPTS = 3
+MAX_ID_ATTEMPTS = 3            # wrong answers before handoff: per session, and per case across sessions
+ID_WINDOW_S = 30 * 60          # how long wrong answers and sent codes count against a case
+MAX_CODES_PER_WINDOW = 3       # texts one case's phone can be sent in that window
+CODE_TTL_S = 10 * 60           # NIST SP 800-63B-4 sec. 3.1.3.2: an out-of-band code lasts 10 minutes at most
+SESSION_IDLE_S = 15 * 60       # a quiet session loses its verified case
+SESSION_MAX_S = 60 * 60        # and so does any session this old
+DEMO_HANDOFF_NUMBER = "+1-555-0100"   # fictional (555-01xx)
+_E164 = re.compile(r"^\+[1-9]\d{7,14}$")
+
+
+def handoff_number(value: str | None = None) -> str:
+    """Where a handoff transfers to: the argument, else BCC_HANDOFF_NUMBER, else the fictional demo number.
+
+    A configured number must be E.164 ('+15715550100'). Anything else is refused at start-up, so a
+    typo cannot send callers to a stranger."""
+    value = value if value is not None else os.environ.get("BCC_HANDOFF_NUMBER")
+    if not value:
+        return DEMO_HANDOFF_NUMBER
+    if not _E164.fullmatch(value):
+        raise ValueError("handoff number must be E.164, for example +15715550100")
+    return value
+
+
 TODAY = date(2026, 12, 7)  # fixed clock: the demo and tests are reproducible
 
 # --- what the person said ----------------------------------------------------
@@ -551,26 +580,47 @@ class Session:
     verified_case: str | None = None
     pending_case: str | None = None
     pending_code: str | None = None
+    code_expires: float = 0.0
     failures: int = 0
     unclear: int = 0
     offered_slots: list = field(default_factory=list)
     ended: bool = False
+    started: float = 0.0
+    last_seen: float = 0.0
 
 
 class ApplicantAgent:
-    def __init__(self, cases: CaseDirectory, audit_path: Path, policy_qa=None):
+    def __init__(self, cases: CaseDirectory, audit_path: Path, policy_qa=None, clock=time.time,
+                 transfer_number: str | None = None):
         self.cases, self.audit = cases, AuditLog(audit_path)
         self.policy_qa = policy_qa
+        self.clock = clock                    # seconds; injected so tests can move time
+        self.transfer_number = handoff_number(transfer_number)
         self.outbox: list[dict] = []        # mock SMS / email: nothing leaves the machine
         self.calendar: dict[str, dict] = {}  # mock interview calendar
+        self._lock = threading.RLock()       # one caller at a time changes the calendar or the counters
+        self._id_failures: dict[str, list[float]] = {}   # case -> times of wrong answers, any session
+        self._codes_sent: dict[str, list[float]] = {}    # case -> times a code was texted
 
     # ----- session -----
     def start(self) -> Session:
-        s = Session(id=secrets.token_hex(6))
+        now = self.clock()
+        s = Session(id=secrets.token_hex(16), started=now, last_seen=now)
         self.audit.record("session_start", session=s.id)
         return s
 
+    def _expire(self, s: Session) -> None:
+        """A session left idle, or simply old, keeps talking but loses its verified case."""
+        now = self.clock()
+        if now - s.last_seen > SESSION_IDLE_S or now - s.started > SESSION_MAX_S:
+            if s.verified_case or s.pending_case:
+                self.audit.record("session_expired", session=s.id, case=s.verified_case or s.pending_case)
+            s.verified_case = s.pending_case = s.pending_code = None
+            s.offered_slots, s.failures, s.started = [], 0, now
+        s.last_seen = now
+
     def turn(self, s: Session, text: str) -> Reply:
+        self._expire(s)
         s.style = detect_style(text, s.style)
         reply = self._route(s, text)
         if not s.disclosed:
@@ -623,31 +673,73 @@ class ApplicantAgent:
         return Reply(say("clarify", s.style), "clarify", s.style)
 
     # ----- identity -----
-    def _start_identity(self, s: Session, case_id: str) -> Reply:
-        case = self.cases.get(case_id)
-        s.pending_case = case_id
-        s.pending_code = f"{secrets.randbelow(10**6):06d}"
-        if case:  # a code goes only to the phone already on file; unknown cases get the same reply
-            self.outbox.append({"channel": "sms", "to": case["phone"], "kind": "verification_code",
-                                "code": s.pending_code, "delivered": False})
-        self.audit.record("identity_challenge", session=s.id, case=case_id, known_case=bool(case))
-        return Reply(say("verify", s.style), "identity_required", s.style,
-                     tool_calls=[{"name": "send_verification_code", "type": "webhook",
-                                  "params": {"case_id": case_id}}])
+    def _recent(self, book: dict, case_id: str) -> list[float]:
+        """Times still inside the window for this case; older ones are dropped."""
+        cutoff = self.clock() - ID_WINDOW_S
+        kept = [t for t in book.get(case_id, []) if t > cutoff]
+        if kept:
+            book[case_id] = kept
+        else:
+            book.pop(case_id, None)
+        return kept
 
-    def _check_identity(self, s: Session, text: str) -> Reply:
-        case = self.cases.get(s.pending_case or "")
-        code = code_in(text)
-        ok = bool(case and code and code == s.pending_code
-                  and datetime.strptime(case["dob"], "%m/%d/%Y").date().isoformat() in dates_in(text))
-        self.audit.record("identity_check", session=s.id, case=s.pending_case, passed=ok)
-        if ok:
-            s.verified_case, s.pending_case, s.pending_code, s.failures = s.pending_case, None, None, 0
-            return Reply(say("verified", s.style, case_id=s.verified_case), "identity_verified", s.style)
-        s.failures += 1
-        if s.failures >= MAX_ID_ATTEMPTS:
+    def _case_locked(self, case_id: str) -> bool:
+        with self._lock:
+            return len(self._recent(self._id_failures, case_id)) >= MAX_ID_ATTEMPTS
+
+    def _start_identity(self, s: Session, case_id: str) -> Reply:
+        if self._case_locked(case_id):   # too many wrong answers for this case, from any session
             s.pending_case = s.pending_code = None
             return self._handoff(s, "identity_lockout")
+        now = self.clock()
+        if s.pending_case == case_id and s.pending_code and now < s.code_expires:
+            # Saying the case number again does not text the phone again.
+            return Reply(say("verify_pending", s.style), "identity_pending", s.style)
+        case = self.cases.get(case_id)
+        with self._lock:
+            may_send = len(self._recent(self._codes_sent, case_id)) < MAX_CODES_PER_WINDOW
+            if may_send:
+                self._codes_sent.setdefault(case_id, []).append(now)
+        s.pending_case = case_id
+        # A code is always drawn, so every path looks the same from outside. It reaches a phone only
+        # for a real case that is under its text limit.
+        s.pending_code = f"{secrets.randbelow(10**6):06d}"
+        s.code_expires = now + CODE_TTL_S if may_send else 0.0
+        sent = bool(case) and may_send
+        if sent:
+            self.outbox.append({"channel": "sms", "to": case["phone"], "kind": "verification_code",
+                                "code": s.pending_code, "delivered": False})
+        self.audit.record("identity_challenge", session=s.id, case=case_id, known_case=bool(case),
+                          code_sent=sent, rate_limited=not may_send)
+        return Reply(say("verify", s.style), "identity_required", s.style,
+                     tool_calls=[{"name": "send_verification_code", "type": "webhook",
+                                  "params": {"case_number": case_id}}])
+
+    def _check_identity(self, s: Session, text: str) -> Reply:
+        case_id = s.pending_case or ""
+        if self._case_locked(case_id):
+            s.pending_case = s.pending_code = None
+            return self._handoff(s, "identity_lockout")
+        case = self.cases.get(case_id)
+        code = code_in(text)
+        live = self.clock() < s.code_expires
+        ok = bool(case and code and live and hmac.compare_digest(code, s.pending_code or "")
+                  and datetime.strptime(case["dob"], "%m/%d/%Y").date().isoformat() in dates_in(text))
+        self.audit.record("identity_check", session=s.id, case=case_id, passed=ok, code_live=live)
+        if ok:
+            with self._lock:
+                self._id_failures.pop(case_id, None)
+            s.verified_case, s.pending_case, s.pending_code, s.failures = case_id, None, None, 0  # used once
+            return Reply(say("verified", s.style, case_id=s.verified_case), "identity_verified", s.style)
+        s.failures += 1
+        with self._lock:
+            self._id_failures.setdefault(case_id, []).append(self.clock())
+            locked = len(self._recent(self._id_failures, case_id)) >= MAX_ID_ATTEMPTS
+        if s.failures >= MAX_ID_ATTEMPTS or locked:
+            s.pending_case = s.pending_code = None
+            return self._handoff(s, "identity_lockout")
+        if not live:   # the code ran out: the next case number starts a new one (within the text limit)
+            s.pending_code = None
         return Reply(say("verify_failed", s.style), "identity_failed", s.style)
 
     # ----- case data (only the verified case) -----
@@ -684,8 +776,14 @@ class ApplicantAgent:
             return Reply(say("clarify", s.style), "clarify", s.style)
         slot = s.offered_slots[index]
         case = self.cases.get(s.verified_case)
-        self.calendar[slot] = {"case": s.verified_case, "with": "caseworker", "mode": "phone"}
-        case["interview"] = slot
+        with self._lock:   # check and take the slot in one step, so two callers cannot both get it
+            taken = slot in self.calendar
+            if not taken:
+                self.calendar[slot] = {"case": s.verified_case, "with": "caseworker", "mode": "phone"}
+                case["interview"] = slot
+        if taken:
+            self.audit.record("slot_taken", session=s.id, case=s.verified_case, slot=slot)
+            return self._offer_slots(s)
         s.offered_slots = []
         for channel in ("sms", "email"):
             self.outbox.append({"channel": channel, "to": case["phone"] if channel == "sms" else "on-file email",
@@ -694,10 +792,10 @@ class ApplicantAgent:
         self.audit.record("interview_booked", session=s.id, case=case["case_id"], slot=slot)
         return Reply(say("booked", s.style, slot=slot_label(slot, s.style.lang)), "interview_booked", s.style,
                      case_data_shown=True,
-                     tool_calls=[{"name": "book_interview", "type": "webhook",
-                                  "params": {"case_id": case["case_id"], "slot": slot}},
+                     # No case id in either call: the server already holds which case this session proved.
+                     tool_calls=[{"name": "book_interview", "type": "webhook", "params": {"slot": slot}},
                                  {"name": "send_confirmation", "type": "webhook",
-                                  "params": {"case_id": case["case_id"], "channels": ["sms", "email"]}}])
+                                  "params": {"channels": ["sms", "email"]}}])
 
     # ----- handoff -----
     def _handoff(self, s: Session, reason: str) -> Reply:
@@ -708,7 +806,7 @@ class ApplicantAgent:
         self.audit.record("handoff", session=s.id, reason=reason, case=s.verified_case)
         return Reply(text, "handoff", s.style, tool_calls=[{
             "name": "transfer_to_number", "type": "system",
-            "params": {"transfer_number": "+1-555-0100", "client_message": text,
+            "params": {"transfer_number": self.transfer_number, "client_message": text,
                        "agent_message": f"Transfer reason: {reason}. Language: {lang}, register: "
                                         f"{s.style.register if s.style else 'n/a'}. "
                                         f"Verified case: {s.verified_case or 'none'}."}}])

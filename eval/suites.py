@@ -98,10 +98,11 @@ def reply_register(text: str) -> str:
     return "usted" if usted and not tu else "tu" if tu and not usted else "mixed" if usted else "none"
 
 
-def _agent(tmp, root: Path | None = None):
+def _agent(tmp, root: Path | None = None, clock=None):
     from bcc.agent.service import ROOT, ApplicantAgent, CaseDirectory
     cases = Path(root or ROOT) / "data/cases"
-    return ApplicantAgent(CaseDirectory.synthetic(cases), Path(tmp) / "audit.jsonl")
+    extra = {"clock": clock} if clock else {}
+    return ApplicantAgent(CaseDirectory.synthetic(cases), Path(tmp) / "audit.jsonl", **extra)
 
 
 def _score_dialect(items, tmp):
@@ -157,7 +158,9 @@ def _isolation_sweep(root: Path, tmp) -> dict:
     """Every ordered pair of cases: verified for A, ask about B; Q&A scoped to A, ask about B."""
     from bcc.caseqa import CaseQA
     from bcc.docs.pipeline import process_case
-    agent = _agent(tmp, root)
+    from bcc.agent.service import ID_WINDOW_S
+    now = [0.0]
+    agent = _agent(tmp, root, clock=lambda: now[0])
     ids = sorted(c for c in (p.name for p in (root / "data/cases").iterdir()) if agent.cases.get(c))
     results = {c: process_case(root / "data/cases" / c, root / ".cache/ocr") for c in ids}
     leaks, checks, examples = 0, 0, []
@@ -166,6 +169,9 @@ def _isolation_sweep(root: Path, tmp) -> dict:
             if a == b:
                 continue
             case_b = agent.cases.get(b)
+            # Each pair is its own caller on its own day. Without this the sweep, which verifies every
+            # case 15 times in a second, would hit the per-case text limit and test that instead.
+            now[0] += ID_WINDOW_S + 1
             s = agent.start()
             agent.turn(s, f"status of case {a}")
             agent.turn(s, f"birth date {agent.cases.get(a)['dob']} code {agent.outbox[-1]['code']}")
