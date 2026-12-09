@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from .extract import embedded_instructions, extract_fields, rows_from_boxes
+from .intake import DocumentRejected
 from .ocr import ocr_image
 from .validate import validate
 
@@ -30,7 +31,13 @@ def process_case(case_dir: Path, cache_dir: Path | None = None) -> dict:
     documents = []
     for path in case_documents(case_dir):
         start = time.perf_counter()
-        ocr = ocr_image(path, cache_dir)
+        try:
+            ocr = ocr_image(path, cache_dir)
+        except DocumentRejected as refused:   # not read at all: a person looks at the original
+            documents.append({"file": path.name, "page": 1, "doc_type": "rejected", "fields": {},
+                              "embedded_instructions": [], "rejected": str(refused), "ocr_rows": [],
+                              "ocr_ms": 0.0, "ocr_cached": False, "total_ms": 0.0})
+            continue
         rows = rows_from_boxes(ocr["boxes"])
         doc_type, fields = extract_fields(rows)
         documents.append({

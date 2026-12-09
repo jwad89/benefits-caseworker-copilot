@@ -54,7 +54,8 @@ def main(argv=None) -> int:
     for spec in args.models:
         model, _, dims = spec.partition("@")
         try:
-            dense = DenseIndex(kb.chunks, model, int(dims) if dims else None, client=client, build=True)
+            dense = DenseIndex(kb.chunks, model, int(dims) if dims else None, client=client, build=True,
+                               persist_queries=True)   # public test questions: cached so reruns are offline
             qv = {it["id"]: dense.query_vector(it["question"]) for it in items}
         except Exception as e:  # report and move on; one bad model must not stop the bake-off
             results[spec] = {"error": str(e)[:200]}

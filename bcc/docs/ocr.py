@@ -11,6 +11,8 @@ import json
 import time
 from pathlib import Path
 
+from .intake import check_document
+
 _ENGINE = None
 
 
@@ -25,6 +27,7 @@ def _engine():
 def ocr_image(path: Path, cache_dir: Path | None = None) -> dict:
     """-> {"boxes": [{"text", "score", "box"}], "ms": float, "cached": bool}"""
     path = Path(path)
+    check_document(path)   # size, type and pixel limits before the bytes are read or decoded
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     cache = Path(cache_dir) / f"{digest}.json" if cache_dir else None
     if cache and cache.exists():

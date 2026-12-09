@@ -8,6 +8,10 @@ reads Spanish directly, with no glossary in between.
 How:
 - Chunk vectors come from an embedding model on OpenRouter and are cached in
   data/embeddings/ (committed), so search runs offline once built.
+- A live question's vector is kept in memory only. The cache folder is committed,
+  so writing a caller's question there would be one commit away from publishing
+  it. The evaluation, whose questions are public test items, opts in with
+  `persist_queries=True`.
 - A question's vector comes from the same cache, or from the API when a key is
   set. With neither, `query_vector` returns None and the caller falls back to
   BM25 alone. A missing key never breaks the product.
@@ -46,8 +50,9 @@ def rrf(rankings: list[list[int]], k: int = 60) -> list[tuple[int, float]]:
 
 class DenseIndex:
     def __init__(self, chunks: list[dict], model: str, dimensions: int | None = None,
-                 client: OpenRouterClient | None = None, build: bool = False):
+                 client: OpenRouterClient | None = None, build: bool = False, persist_queries: bool = False):
         self.model, self.dimensions = model, dimensions
+        self.persist_queries = persist_queries
         self.client = client or OpenRouterClient(cache_dir=CACHE)
         texts = [chunk_text(c) for c in chunks]
         vecs = self.client.cached_only(model, texts, dimensions)
@@ -66,7 +71,8 @@ class DenseIndex:
             self.misses += 1
             return None
         try:
-            return _norm(self.client.embed(self.model, [text], dimensions=self.dimensions)[0])
+            return _norm(self.client.embed(self.model, [text], dimensions=self.dimensions,
+                                           persist=self.persist_queries)[0])
         except OpenRouterError:
             self.misses += 1
             return None

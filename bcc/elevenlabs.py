@@ -13,10 +13,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import uuid
 from pathlib import Path
 
-from .openrouter import _urllib_transport
+from .openrouter import _urllib_transport, local_only
 
 BASE = "https://api.elevenlabs.io"
 MAX_KEYTERMS, MAX_KEYTERM_CHARS, MAX_KEYTERM_WORDS = 1000, 50, 5
@@ -26,10 +27,23 @@ class ElevenLabsError(RuntimeError):
     pass
 
 
+_SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL", re.IGNORECASE)
+
+
+def child_env(env: dict | None = None) -> dict:
+    """A copy of the environment for a helper program (ffmpeg, a test run) with every secret removed.
+
+    `load_env` puts API keys into this process's environment, and a child process inherits all of
+    it unless told otherwise. A helper that only converts audio has no use for them."""
+    source = os.environ if env is None else env
+    return {name: value for name, value in source.items() if not _SECRET_NAME.search(name)}
+
+
 def load_env(path: Path | str) -> list[str]:
     """Read KEY=VALUE lines into os.environ without overriding what the shell already set.
 
-    Returns the names it set (never the values). A missing file is not an error."""
+    Returns the names it set (never the values). A missing file is not an error. Start helper
+    programs with `env=child_env()` so they do not inherit what this loaded."""
     path = Path(path)
     if not path.exists():
         return []
@@ -95,6 +109,8 @@ class ElevenLabsClient:
         return f"ElevenLabsClient(calls={self.calls})"
 
     def _resolve_key(self) -> str:
+        if local_only():
+            raise ElevenLabsError("BCC_LOCAL_ONLY is set: no audio or text may leave this machine")
         key = self._key if self._key is not None else os.environ.get("ELEVENLABS_API_KEY")
         if not key:
             raise ElevenLabsError("ELEVENLABS_API_KEY is not set; this feature needs a direct ElevenLabs key")

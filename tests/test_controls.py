@@ -2,6 +2,7 @@
 import json
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -82,21 +83,53 @@ def test_case_qa_refuses_other_case_and_leaks_nothing():
 def server():
     if not (CASES / "C-1010").exists() or not OCR.exists():
         pytest.skip("synthetic corpus / OCR cache not built")
-    from bcc.inbox import Inbox, make_handler
+    from bcc.inbox import Access, Inbox, make_handler
     import tempfile
     inbox = Inbox(CASES, OCR, Path(tempfile.mkdtemp()) / "audit.jsonl")
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(inbox))
+    access = Access("test.caseworker")
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(inbox, access))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{httpd.server_address[1]}", inbox
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    _SESSION["cookie"] = _sign_in(base, access)
+    yield base, inbox
     httpd.shutdown()
 
 
-def _get(url):
+_SESSION = {"cookie": ""}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def _sign_in(base, access):
+    """Use the one-time link the server would print, and keep the cookie it sets."""
     try:
-        with urllib.request.urlopen(url, timeout=10) as r:
+        urllib.request.build_opener(_NoRedirect).open(base + access.new_login(), timeout=10)
+    except urllib.error.HTTPError as err:
+        assert err.code == 303, err.code
+        return err.headers["Set-Cookie"].split(";")[0]
+    raise AssertionError("sign-in did not redirect")
+
+
+def _get(url, cookie=None, headers=None, data=None):
+    req = urllib.request.Request(url, data=data, headers={"Cookie": _SESSION["cookie"] if cookie is None else cookie,
+                                                          **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
             return r.status, r.read(), dict(r.headers)
     except urllib.error.HTTPError as err:
-        return err.code, b"", {}
+        return err.code, err.read(), dict(err.headers)
+
+
+def _ask(base, case_id, question, csrf=None, **kw):
+    if csrf is None:
+        page = _get(f"{base}/case/{case_id}")[1].decode()
+        csrf = page.split("name=csrf value='")[1].split("'")[0]
+    data = urllib.parse.urlencode({"csrf": csrf, "q": question}).encode()
+    return _get(f"{base}/case/{case_id}", data=data,
+                headers={"Content-Type": "application/x-www-form-urlencoded", **kw.pop("headers", {})}, **kw)
 
 
 def test_inbox_serves_only_the_cases_own_documents(server):
@@ -120,7 +153,7 @@ def test_inbox_escapes_document_text_and_sets_csp(server):
 
 def test_inbox_question_about_another_case_is_refused(server):
     base, _ = server
-    body = _get(f"{base}/case/C-1002?q=income+for+C-1005")[1].decode()
+    body = _ask(base, "C-1002", "income for C-1005")[1].decode()
     assert "scoped to case C-1002" in body
 
 

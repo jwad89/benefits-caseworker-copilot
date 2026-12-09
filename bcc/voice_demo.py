@@ -24,6 +24,7 @@ from pathlib import Path
 from .agent.adapter import MockElevenLabsAdapter
 from .agent.dialect import Style
 from .agent.service import ROOT, ApplicantAgent, CaseDirectory
+from .elevenlabs import child_env
 from .openrouter import OpenRouterClient
 from .voice import DEFAULT_STACK, STACKS, caller_instructions, caller_speech_args, profile_for, speak, wer
 
@@ -107,7 +108,7 @@ def to_mp3(wav: bytes, path: Path) -> None:
         f.write(wav)
     try:
         subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", f.name, "-ac", "1", "-b:a", "64k", str(path)],
-                       check=True)
+                       check=True, env=child_env())   # ffmpeg does not get the API keys
     finally:
         Path(f.name).unlink(missing_ok=True)
 

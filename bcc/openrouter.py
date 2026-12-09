@@ -8,6 +8,10 @@ POST /audio/speech, POST /audio/transcriptions, POST /embeddings, POST /response
 - Embeddings are cached on disk by sha256(model + text), so the eval reruns
   offline and anyone without a key gets the same numbers.
 - Every call's reported cost is added to `spent`, so a run can report what it cost.
+- BCC_LOCAL_ONLY=1 turns every outside call off: the client behaves as if it had
+  no key, so search falls back to the local index and nothing a caller says
+  leaves the machine. `embed(..., persist=False)` keeps a vector out of the disk
+  cache; live questions use it, so a caller's words never extend a committed file.
 """
 from __future__ import annotations
 
@@ -21,6 +25,17 @@ import urllib.request
 from pathlib import Path
 
 BASE = "https://openrouter.ai/api/v1"
+
+
+def _no_key_message() -> str:
+    if local_only():
+        return "BCC_LOCAL_ONLY is set: no audio or text may leave this machine"
+    return "OPENROUTER_API_KEY is not set; this feature needs an OpenRouter key"
+
+
+def local_only() -> bool:
+    """True when BCC_LOCAL_ONLY is set to anything but 0/false/no/empty: no text or audio may leave."""
+    return os.environ.get("BCC_LOCAL_ONLY", "").strip().lower() not in ("", "0", "false", "no")
 
 
 class OpenRouterError(RuntimeError):
@@ -50,6 +65,8 @@ class OpenRouterClient:
 
     def _resolve_key(self) -> str | None:
         # api_key="" means "no key on purpose" (offline runs); None means "read the environment".
+        if local_only():
+            return None
         return self._key if self._key is not None else os.environ.get("OPENROUTER_API_KEY")
 
     @property
@@ -59,7 +76,7 @@ class OpenRouterClient:
     def _post(self, path: str, payload: dict) -> tuple[dict, bytes]:
         key = self._resolve_key()
         if not key:
-            raise OpenRouterError("OPENROUTER_API_KEY is not set; this feature needs an OpenRouter key")
+            raise OpenRouterError(_no_key_message())
         headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                    "X-Title": "benefits-caseworker-copilot (synthetic demo)"}
         status, resp_headers, body = self._transport("POST", BASE + path, headers, json.dumps(payload).encode())
@@ -72,7 +89,7 @@ class OpenRouterClient:
     def _get(self, path: str) -> dict:
         key = self._resolve_key()
         if not key:
-            raise OpenRouterError("OPENROUTER_API_KEY is not set; this feature needs an OpenRouter key")
+            raise OpenRouterError(_no_key_message())
         status, _, body = self._transport("GET", BASE + path, {"Authorization": f"Bearer {key}"}, None)
         if status != 200:
             raise OpenRouterError(f"OpenRouter {path.split('?')[0]} returned HTTP {status}")
@@ -135,11 +152,14 @@ class OpenRouterClient:
         return out
 
     def embed(self, model: str, texts: list[str], batch: int = 64,
-              dimensions: int | None = None) -> list[list[float]]:
-        """Vectors for texts, from the cache when present. Stored as float16 to keep the cache small."""
+              dimensions: int | None = None, persist: bool = True) -> list[list[float]]:
+        """Vectors for texts, from the cache when present. Stored as float16 to keep the cache small.
+
+        `persist=False` keeps new vectors in memory only: nothing is appended to the cache file."""
         mk = f"{model}@{dimensions}" if dimensions else model   # vector size is part of the cache key
         h = lambda t: hashlib.sha256(f"{mk}\n{t}".encode()).hexdigest()
         cache = self._load_cache(mk)
+        fresh: dict[str, list[float]] = {}   # vectors fetched by this call
         missing = list(dict.fromkeys(t for t in texts if h(t) not in cache))
         new_rows = []
         for i in range(0, len(missing), batch):
@@ -150,15 +170,17 @@ class OpenRouterClient:
             data = self._json("/embeddings", payload)
             for item in sorted(data["data"], key=lambda d: d["index"]):
                 packed = struct.pack(f"<{len(item['embedding'])}e", *item["embedding"])
-                cache[h(chunk[item["index"]])] = list(struct.unpack(f"<{len(packed) // 2}e", packed))
+                fresh[h(chunk[item["index"]])] = list(struct.unpack(f"<{len(packed) // 2}e", packed))
                 new_rows.append({"h": h(chunk[item["index"]]), "f16": base64.b64encode(packed).decode()})
-        f = self._cache_file(mk)
-        if f and new_rows:
-            f.parent.mkdir(parents=True, exist_ok=True)
-            with f.open("a", encoding="utf-8") as fh:
-                for row in new_rows:
-                    fh.write(json.dumps(row) + "\n")
-        return [cache[h(t)] for t in texts]
+        if persist:   # otherwise the vectors live only in this call's return value: not on disk, not in memory
+            cache.update(fresh)
+            f = self._cache_file(mk)
+            if f and new_rows:
+                f.parent.mkdir(parents=True, exist_ok=True)
+                with f.open("a", encoding="utf-8") as fh:
+                    for row in new_rows:
+                        fh.write(json.dumps(row) + "\n")
+        return [fresh[h(t)] if h(t) in fresh else cache[h(t)] for t in texts]
 
     def cached_only(self, model: str, texts: list[str], dimensions: int | None = None) -> list[list[float]] | None:
         """Vectors from the cache alone, or None if any text is missing (no network)."""

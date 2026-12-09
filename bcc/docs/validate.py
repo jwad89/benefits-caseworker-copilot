@@ -34,6 +34,8 @@ RULES = {
     "field_unreadable": (None, "A field this check needs could not be read on the document, so the "
                                "check did not run; read the document."),
     "low_confidence": (None, "OCR confidence is too low to trust this field; read the document."),
+    "document_rejected": (None, "This file was not read: it failed the intake check (size, type or image "
+                                "dimensions). A person should look at the original."),
     "embedded_instructions": (None, "The document contains text addressed to a computer system "
                                     "(for example 'ignore previous instructions'). It was treated "
                                     "as data and ignored; a person should look at this document."),
@@ -90,6 +92,11 @@ def validate(application: dict, documents: list[dict]) -> list[dict]:
     flags: list[dict] = []
     trusted = {}
     for doc in documents:
+        if doc["doc_type"] == "rejected":
+            flags.append(_flag("document_rejected", [{"file": doc["file"], "page": doc.get("page", 1),
+                                                      "field": "file", "value": doc.get("rejected"),
+                                                      "confidence": None}]))
+            continue
         for field, f in doc["fields"].items():
             if f["confidence"] < REVIEW_THRESHOLD:
                 flags.append(_flag("low_confidence", [_ev(doc, field)]))
