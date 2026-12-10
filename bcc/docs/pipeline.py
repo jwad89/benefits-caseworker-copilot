@@ -19,8 +19,13 @@ CASE_ID = re.compile(r"^C-\d{4}$")
 DOC_SUFFIXES = {".png", ".jpg", ".jpeg"}
 
 
+NOT_DOCUMENTS = {".json"}   # application.json and the synthetic corpus's answer key
+
+
 def case_documents(case_dir: Path) -> list[Path]:
-    return sorted(p for p in Path(case_dir).iterdir() if p.suffix.lower() in DOC_SUFFIXES)
+    """Every file in the folder that is offered as a document. A type that cannot be read (a PDF, a
+    GIF) is still listed, so it is refused with a flag and not silently dropped."""
+    return sorted(p for p in Path(case_dir).iterdir() if p.is_file() and p.suffix.lower() not in NOT_DOCUMENTS)
 
 
 def process_case(case_dir: Path, cache_dir: Path | None = None) -> dict:
@@ -32,6 +37,8 @@ def process_case(case_dir: Path, cache_dir: Path | None = None) -> dict:
     for path in case_documents(case_dir):
         start = time.perf_counter()
         try:
+            if path.suffix.lower() not in DOC_SUFFIXES:
+                raise DocumentRejected(f"{path.suffix or 'this'} files are not read; only PNG and JPEG images are")
             ocr = ocr_image(path, cache_dir)
         except DocumentRejected as refused:   # not read at all: a person looks at the original
             documents.append({"file": path.name, "page": 1, "doc_type": "rejected", "fields": {},

@@ -123,3 +123,35 @@ def test_every_entry_can_name_who_and_from_where(tmp_path):
     AuditLog(p).record("case_viewed", case="C-1002", by="j.rivera", source="127.0.0.1")
     e = _lines(p)[0]
     assert e["by"] == "j.rivera" and e["source"] == "127.0.0.1" and e["seq"] == 0
+
+
+# ---- found by the independent review of the fixes (2026-12-09) ----
+def test_a_torn_last_line_does_not_stop_the_log_and_is_still_reported(tmp_path):
+    p = tmp_path / "a.jsonl"
+    log = AuditLog(p)
+    log.record("turn", n=0)
+    with p.open("a", encoding="utf-8") as f:
+        f.write('{"ts": "2026-12-09T00:00:00", "alg": "hmac-sha2')        # a crash mid-write, no newline
+    again = AuditLog(p)                       # opening still works, and nothing is set aside
+    again.record("turn", n=1)
+    assert not list(tmp_path.glob("a.jsonl.unkeyed-*"))
+    assert head(p)["count"] == 2
+    assert verify_chain(p) == (False, 1)      # the damage is reported at the torn line, not hidden
+
+
+def test_a_stray_unkeyed_line_does_not_set_the_signed_history_aside(tmp_path):
+    p = tmp_path / "a.jsonl"
+    log = AuditLog(p)
+    for i in range(3):
+        log.record("turn", n=i)
+    with p.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"event": "planted"}) + "\n")
+    AuditLog(p).record("turn", n=3)
+    assert not list(tmp_path.glob("a.jsonl.unkeyed-*")) and len(_lines(p)) == 5
+    assert verify_chain(p) == (False, 3)
+
+
+def test_line_separator_characters_in_a_value_stay_on_one_line(tmp_path):
+    p = tmp_path / "a.jsonl"
+    AuditLog(p).record("note", text="a b\u0085c")
+    assert verify_chain(p) == (True, None) and len(_lines(p)) == 1

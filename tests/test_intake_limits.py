@@ -82,3 +82,33 @@ def test_validate_flags_a_rejected_document_directly():
              "rejected": "the file is too large"}]
     app = {"applicant_name": "A", "address": "1 A St, Richmond, VA 23220", "monthly_earned_income": 0, "monthly_rent": 0}
     assert [f["type"] for f in validate(app, docs)] == ["document_rejected"]
+
+
+# ---- found by the independent review of the fixes (2026-12-09) ----
+def _case(tmp_path):
+    case = tmp_path / "C-3002"
+    case.mkdir()
+    app = {"case_id": "C-3002", "applicant_name": "Ana Rivera", "address": "1 Example Ave, Richmond, VA 23220",
+           "application_date": "2026-11-10", "monthly_earned_income": 900.0, "monthly_rent": 900.0}
+    (case / "application.json").write_text(json.dumps(app), encoding="utf-8")
+    return case
+
+
+def test_a_cut_off_image_is_refused_and_does_not_stop_the_case(tmp_path):
+    case = _case(tmp_path)
+    whole = _png(tmp_path / "whole.png", (300, 200)).read_bytes()
+    (case / "lease.png").write_bytes(whole[: len(whole) // 2])
+    with pytest.raises(DocumentRejected):
+        check_document(case / "lease.png")
+    result = process_case(case)
+    assert [f["type"] for f in result["flags"]] == ["document_rejected"]
+
+
+def test_a_file_type_that_cannot_be_read_is_flagged_not_dropped(tmp_path):
+    case = _case(tmp_path)
+    (case / "paystub.pdf").write_bytes(b"%PDF-1.7\n")
+    (case / "scan.gif").write_bytes(b"GIF89a")
+    result = process_case(case)
+    assert sorted(d["file"] for d in result["documents"]) == ["paystub.pdf", "scan.gif"]
+    assert all(d["doc_type"] == "rejected" for d in result["documents"])
+    assert len([f for f in result["flags"] if f["type"] == "document_rejected"]) == 2

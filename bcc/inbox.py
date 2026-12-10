@@ -41,7 +41,7 @@ from .docs.pipeline import CASE_ID, process_case
 from .docs.validate import AS_OF
 
 ROOT = Path(__file__).resolve().parents[1]
-FILE_NAME = re.compile(r"^[A-Za-z0-9_\-]{1,40}\.png$")
+FILE_NAME = re.compile(r"^[A-Za-z0-9_\-]{1,40}\.(png|jpg|jpeg)$")
 CSP = ("default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; "
        "frame-ancestors 'none'")
 ACTOR = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@\-]{1,63}$")
@@ -87,7 +87,8 @@ class Access:
 
     def __init__(self, actor: str, caseload=None, clock=time.time):
         if not isinstance(actor, str) or not ACTOR.fullmatch(actor):
-            raise ValueError("the inbox needs a named person (letters, digits, . _ @ -), for the audit log")
+            raise ValueError("the inbox needs a named person for the audit log: set BCC_INBOX_ACTOR to 2-64 "
+                             "letters, digits, or . _ @ -")
         self.actor = actor
         self.caseload = None if caseload is None else frozenset(caseload)
         self.clock = clock
@@ -104,7 +105,8 @@ class Access:
             bad = [c for c in caseload if not CASE_ID.match(c)]
             if bad:
                 raise ValueError("BCC_INBOX_CASELOAD must be case ids like C-1001, separated by commas")
-        return cls(os.environ.get("BCC_INBOX_ACTOR") or getpass.getuser(), caseload)
+        # An operating-system name such as "Ana Rivera" becomes "Ana.Rivera"; BCC_INBOX_ACTOR is used as given.
+        return cls(os.environ.get("BCC_INBOX_ACTOR") or re.sub(r"[^A-Za-z0-9._@\-]+", ".", getpass.getuser()), caseload)
 
     def login_path(self) -> str | None:
         """The one-time sign-in path, or None once it has been used."""
@@ -155,7 +157,8 @@ class Inbox:
             self.results[case.name] = process_case(case, cache_dir)
         self.policy_qa = policy_qa
 
-    def index(self, access: Access) -> bytes:
+    def index(self, access: Access, source: str) -> bytes:
+        self.audit.record("case_list_viewed", by=access.actor, source=source)
         rows = []
         for cid, r in self.results.items():
             if not access.allows(cid):
@@ -212,17 +215,20 @@ class Inbox:
                        f"<p><img class=doc alt='{e(d['file'])}' src='/doc/{e(cid)}/{e(d['file'])}'></p></div>")
         return _page(f"{cid} – caseworker inbox", "".join(out))
 
-    def document(self, cid: str, name: str, access: Access) -> bytes | None:
+    def document(self, cid: str, name: str, access: Access, source: str) -> bytes | None:
         r = self.results.get(cid)
         if r is None or not access.allows(cid) or not FILE_NAME.match(name):
             return None
         if name not in {d["file"] for d in r["documents"] if d["doc_type"] != "rejected"}:
             return None
+        self.audit.record("document_viewed", case=cid, file=name, by=access.actor, source=source)
         return (self.cases_dir / cid / name).read_bytes()
 
 
 def make_handler(inbox: Inbox, access: Access):
     class Handler(BaseHTTPRequestHandler):
+        timeout = 30   # seconds a connection may sit silent; a stalled client cannot hold a thread for ever
+
         def _send(self, code, body, ctype="text/html; charset=utf-8", headers=()):
             self.send_response(code)
             self.send_header("Content-Type", ctype)
@@ -265,7 +271,7 @@ def make_handler(inbox: Inbox, access: Access):
             source = self.client_address[0]
             body, ctype = None, "text/html; charset=utf-8"
             if method == "GET" and not parts:
-                body = inbox.index(access)
+                body = inbox.index(access, source)
             elif len(parts) == 2 and parts[0] == "case" and CASE_ID.match(parts[1]):
                 question = None
                 if method == "POST":
@@ -278,7 +284,8 @@ def make_handler(inbox: Inbox, access: Access):
                     question = form.get("q", [""])[0][:MAX_QUESTION] or None
                 body = inbox.case(parts[1], question, access, source, session["csrf"])
             elif method == "GET" and len(parts) == 3 and parts[0] == "doc" and CASE_ID.match(parts[1]):
-                body, ctype = inbox.document(parts[1], parts[2], access), "image/png"
+                body = inbox.document(parts[1], parts[2], access, source)
+                ctype = "image/png" if parts[2].endswith(".png") else "image/jpeg"
             if body is None:
                 self._refuse(404, "Not found.")
             else:
@@ -290,6 +297,12 @@ def make_handler(inbox: Inbox, access: Access):
             except ValueError:
                 return None
             if not 0 <= length <= MAX_FORM_BYTES:
+                # Read a bounded amount before refusing, so the browser gets the answer and not a reset;
+                # past that the connection is simply closed.
+                if 0 < length <= 16 * MAX_FORM_BYTES:
+                    self.rfile.read(length)
+                else:
+                    self.close_connection = True
                 return None
             if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/x-www-form-urlencoded":
                 return None

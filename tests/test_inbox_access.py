@@ -27,9 +27,9 @@ def _req(url, cookie="", headers=None, data=None):
     req = urllib.request.Request(url, data=data, headers={"Cookie": cookie, **(headers or {})})
     try:
         with urllib.request.build_opener(_NoRedirect).open(req, timeout=10) as r:
-            return r.status, r.read().decode(), r.headers
+            return r.status, r.read().decode("utf-8", "replace"), r.headers
     except urllib.error.HTTPError as err:
-        return err.code, err.read().decode(), err.headers
+        return err.code, err.read().decode("utf-8", "replace"), err.headers
 
 
 class Clock:
@@ -72,6 +72,26 @@ def test_nothing_is_served_without_a_session(site):
         assert status == 401 and "Ana" not in body and "C-1002:" not in body, path
     assert _req(base + "/case/C-1002", "bcc_inbox=guess")[0] == 401
     assert not inbox.audit.entries()          # and nothing was recorded as a view
+
+
+def test_the_case_list_and_each_document_view_are_logged(site):
+    base, inbox, access, _ = site
+    cookie = _cookie(base, access)
+    assert _req(base + "/", cookie)[0] == 200
+    name = inbox.results["C-1002"]["documents"][0]["file"]
+    assert _req(f"{base}/doc/C-1002/{name}", cookie)[0] == 200
+    events = [(e["event"], e.get("case"), e.get("file"), e.get("by")) for e in inbox.audit.entries()]
+    assert ("case_list_viewed", None, None, "j.rivera") in events
+    assert ("document_viewed", "C-1002", name, "j.rivera") in events
+
+
+def test_an_operating_system_name_with_a_space_still_starts_the_inbox(monkeypatch):
+    import bcc.inbox as inbox_module
+    monkeypatch.delenv("BCC_INBOX_ACTOR", raising=False)
+    monkeypatch.setattr(inbox_module.getpass, "getuser", lambda: "Ana Rivera")
+    assert Access.from_environment().actor == "Ana.Rivera"
+    with pytest.raises(ValueError, match="BCC_INBOX_ACTOR"):
+        Access("")
 
 
 def test_the_sign_in_link_works_once_and_a_wrong_one_never(site):

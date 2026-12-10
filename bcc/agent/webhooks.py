@@ -37,10 +37,10 @@ TOOL_ARGS = {
     "book_interview": {"slot"},
     "send_confirmation": {"channels"},
 }
-_CASE = re.compile(r"^C-\d{4}$")
+_CASE = re.compile(r"^C-[0-9]{4}$")
 _CONVERSATION = re.compile(r"^[A-Za-z0-9_\-]{16,128}$")
-_CODE = re.compile(r"^\d{6}$")
-_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_CODE = re.compile(r"^[0-9]{6}$")
+_DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 CHANNELS = {"sms", "email"}
 MAX_CONVERSATIONS = 1000
 
@@ -83,7 +83,7 @@ class ToolGateway:
         presented = presented_secret.encode() if isinstance(presented_secret, str) else presented_secret
         if not isinstance(presented, bytes) or not hmac.compare_digest(presented, self._secret):
             raise ToolRefused("unauthorized")
-        if tool not in TOOL_ARGS:
+        if not isinstance(tool, str) or tool not in TOOL_ARGS:
             raise ToolRefused("unknown_tool")
         if not isinstance(args, dict) or set(args) - TOOL_ARGS[tool]:
             # 'case_id' on book_interview lands here: the model cannot point a tool at a case.
@@ -102,6 +102,8 @@ class ToolGateway:
         case_number = args["case_number"]
         if not isinstance(case_number, str) or not _CASE.fullmatch(case_number):
             raise ToolRefused("bad_case_number")
+        if s.ended:   # already handed to a person: no more texts from this conversation
+            return {"status": "transfer_to_person"}
         reply = self.agent._start_identity(s, case_number)
         if reply.action == "handoff":
             return {"status": "transfer_to_person"}
@@ -149,7 +151,8 @@ class ToolGateway:
     def _send_confirmation(self, s: Session, args: dict) -> dict:
         case_id = self._verified(s)
         channels = args["channels"]
-        if not isinstance(channels, list) or not channels or set(channels) - CHANNELS:
+        if (not isinstance(channels, list) or not channels or not all(isinstance(c, str) for c in channels)
+                or set(channels) - CHANNELS):
             raise ToolRefused("bad_channels")
         case = self.agent.cases.get(case_id)
         if not case or not case.get("interview"):

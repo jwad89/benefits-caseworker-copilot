@@ -29,11 +29,13 @@ This holds in Arabic too. An Arabic answer quotes the English rule sentences wor
 
 Before any case-specific answer, the caller gives a one-time code sent to the phone on file, plus their date of birth. Until then the assistant answers only general questions.
 
-The check has limits a caller cannot talk around:
+The check has limits that do not depend on the caller's goodwill:
 
 - Wrong answers are counted per case, across sessions, for 30 minutes. Three of them hand the caller to a person, and calling back does not reset the count.
 - A case's phone is sent at most three codes in that window. Saying the case number again does not send another.
 - A code lasts ten minutes and works once (NIST SP 800-63B-4 section 3.1.3.2, read 2026-12-09).
+- The birth date must be the only date in the answer, so listing many dates does not pass.
+- One call can start at most three checks.
 - A session loses its verified case after 15 idle minutes.
 
 With a hosted voice agent, a language model sits between the caller and the tools. So the gate lives in the server (`bcc/agent/webhooks.py`), not in the prompt: the server keeps which case a conversation proved, and no tool lets the model name a case to act on.

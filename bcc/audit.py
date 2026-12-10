@@ -7,8 +7,9 @@ holds the key. Entries describe actions (identity check passed/failed, case
 data shown, interview booked, handoff), never the secret values involved: no
 verification codes, no birth dates.
 
-What the chain cannot see by itself is a cut tail: the remaining lines still
-link. `head()` returns the count and last hash; keep that somewhere the app
+What the chain cannot see by itself is a cut tail, an older copy of the same
+log, or another log written under the same key put in its place: each of those
+still links. `head()` returns the count and last hash; keep that somewhere the app
 cannot rewrite (write-once storage, a SIEM) and pass it to `verify_chain`.
 
     python -m bcc.audit head   audit/inbox.jsonl
@@ -123,22 +124,46 @@ class _FileLock:
             _THREAD_LOCK.release()
 
 
+def _keyed(line: bytes) -> dict | None:
+    """The line as a keyed entry, or None for a torn, foreign or pre-key line."""
+    try:
+        entry = json.loads(line.decode("utf-8"))
+    except ValueError:
+        return None
+    ok = (isinstance(entry, dict) and entry.get("alg") == ALG and isinstance(entry.get("seq"), int)
+          and isinstance(entry.get("hash"), str))
+    return entry if ok else None
+
+
 def _last_entry(path: Path) -> dict | None:
-    """The last line of the log, read from the end of the file."""
+    """The last keyed entry in the log, read from the end of the file.
+
+    A torn last line (a crash mid-write) or a stray line is skipped, so the log can still be written
+    to. It is not hidden: `verify_chain` reports the first line that does not belong."""
     if not path.exists() or path.stat().st_size == 0:
         return None
     with open(path, "rb") as f:
         size = f.seek(0, os.SEEK_END)
         data = b""
         while size > 0:
-            step = min(4096, size)
+            step = min(65536, size)
             size -= step
             f.seek(size)
             data = f.read(step) + data
-            lines = [l for l in data.splitlines() if l.strip()]
-            if len(lines) > 1 or (size == 0 and lines):
-                return json.loads(lines[-1].decode("utf-8"))
+            lines = data.split(b"\n")
+            for line in reversed(lines[1:] if size else lines):   # lines[0] may be cut by the read window
+                entry = _keyed(line) if line.strip() else None
+                if entry is not None:
+                    return entry
     return None
+
+
+def _ends_mid_line(path: Path) -> bool:
+    if not path.exists() or path.stat().st_size == 0:
+        return False
+    with open(path, "rb") as f:
+        f.seek(-1, os.SEEK_END)
+        return f.read(1) != b"\n"
 
 
 class AuditLog:
@@ -147,8 +172,8 @@ class AuditLog:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._key = key if key is not None else load_key()
         with _FileLock(self.path):
-            last = _last_entry(self.path)
-            if last is not None and last.get("alg") != ALG:
+            has_lines = self.path.exists() and self.path.stat().st_size > 0
+            if has_lines and _last_entry(self.path) is None:   # no keyed entry anywhere: a pre-key log
                 self._set_aside_unkeyed()
 
     def _set_aside_unkeyed(self) -> None:
@@ -165,8 +190,10 @@ class AuditLog:
                  "seq": last["seq"] + 1 if last else 0, "event": event, **details,
                  "prev": last["hash"] if last else GENESIS}
         entry["hash"] = _digest(entry, self._key)
+        torn = _ends_mid_line(self.path)
         with self.path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            # ensure_ascii: characters such as U+2028 would otherwise split one entry into two lines.
+            f.write(("\n" if torn else "") + json.dumps(entry, ensure_ascii=True) + "\n")
             f.flush()
             os.fsync(f.fileno())
         return entry
@@ -197,7 +224,7 @@ def verify_chain(path: Path, key: bytes | None = None, expected_head: dict | Non
     first missing or differing position."""
     key = key if key is not None else load_key()
     prev, hashes = GENESIS, []
-    lines = [l for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    lines = [l for l in Path(path).read_bytes().decode("utf-8", "replace").split("\n") if l.strip()]
     for i, line in enumerate(lines):
         try:
             entry = json.loads(line)

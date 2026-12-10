@@ -11,7 +11,7 @@ import json
 import time
 from pathlib import Path
 
-from .intake import check_document
+from .intake import DocumentRejected, check_document
 
 _ENGINE = None
 
@@ -35,7 +35,10 @@ def ocr_image(path: Path, cache_dir: Path | None = None) -> dict:
         data["cached"] = True
         return data
     start = time.perf_counter()
-    result = _engine()(str(path))
+    try:
+        result = _engine()(str(path))
+    except (OSError, ValueError, SyntaxError) as err:   # passed the header check but would not decode
+        raise DocumentRejected("the image could not be decoded") from err
     ms = (time.perf_counter() - start) * 1000
     boxes = []
     if result is not None and result.txts:

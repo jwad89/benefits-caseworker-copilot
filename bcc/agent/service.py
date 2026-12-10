@@ -73,6 +73,8 @@ MAX_ID_ATTEMPTS = 3            # wrong answers before handoff: per session, and 
 ID_WINDOW_S = 30 * 60          # how long wrong answers and sent codes count against a case
 MAX_CODES_PER_WINDOW = 3       # texts one case's phone can be sent in that window
 CODE_TTL_S = 10 * 60           # NIST SP 800-63B-4 sec. 3.1.3.2: an out-of-band code lasts 10 minutes at most
+MAX_CHALLENGES_PER_SESSION = 3   # identity checks one call may start, across all case numbers
+MAX_TURN_CHARS = 1000          # a spoken turn is a sentence or two; anything longer is cut
 SESSION_IDLE_S = 15 * 60       # a quiet session loses its verified case
 SESSION_MAX_S = 60 * 60        # and so does any session this old
 DEMO_HANDOFF_NUMBER = "+1-555-0100"   # fictional (555-01xx)
@@ -581,6 +583,7 @@ class Session:
     pending_case: str | None = None
     pending_code: str | None = None
     code_expires: float = 0.0
+    challenges: int = 0
     failures: int = 0
     unclear: int = 0
     offered_slots: list = field(default_factory=list)
@@ -621,6 +624,7 @@ class ApplicantAgent:
 
     def turn(self, s: Session, text: str) -> Reply:
         self._expire(s)
+        text = text[:MAX_TURN_CHARS]
         s.style = detect_style(text, s.style)
         reply = self._route(s, text)
         if not s.disclosed:
@@ -695,6 +699,10 @@ class ApplicantAgent:
         if s.pending_case == case_id and s.pending_code and now < s.code_expires:
             # Saying the case number again does not text the phone again.
             return Reply(say("verify_pending", s.style), "identity_pending", s.style)
+        s.challenges += 1
+        if s.challenges > MAX_CHALLENGES_PER_SESSION:   # one call cannot walk through case numbers, texting each
+            s.pending_case = s.pending_code = None
+            return self._handoff(s, "identity_lockout")
         case = self.cases.get(case_id)
         with self._lock:
             may_send = len(self._recent(self._codes_sent, case_id)) < MAX_CODES_PER_WINDOW
@@ -723,8 +731,9 @@ class ApplicantAgent:
         case = self.cases.get(case_id)
         code = code_in(text)
         live = self.clock() < s.code_expires
+        said = set(dates_in(text))   # exactly one date: a message listing many dates is not an answer
         ok = bool(case and code and live and hmac.compare_digest(code, s.pending_code or "")
-                  and datetime.strptime(case["dob"], "%m/%d/%Y").date().isoformat() in dates_in(text))
+                  and said == {datetime.strptime(case["dob"], "%m/%d/%Y").date().isoformat()})
         self.audit.record("identity_check", session=s.id, case=case_id, passed=ok, code_live=live)
         if ok:
             with self._lock:

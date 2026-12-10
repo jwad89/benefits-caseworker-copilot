@@ -309,3 +309,52 @@ def test_the_example_agent_config_matches_the_gateway():
         from_model = {k for k, v in props.items() if "dynamic_variable" not in v}
         assert from_model == TOOL_ARGS[t["name"]], t["name"]
         assert "secret_id" in t["api_schema"]["request_headers"]["Authorization"]
+
+
+# ---- found by the independent review of the fixes (2026-12-09) ----
+def test_listing_every_possible_birth_date_is_not_an_answer(tmp_path):
+    from datetime import date, timedelta
+    agent = _agent(tmp_path)
+    s = agent.start()
+    agent.turn(s, "status of case C-1003")
+    code = agent.outbox[-1]["code"]
+    born = agent.cases.get("C-1003")["dob"]
+    assert agent.turn(s, f"code {code} born {born} or 01/01/1900").action == "identity_failed"   # two dates
+    every = " ".join((date(1950, 1, 1) + timedelta(days=i)).strftime("%m/%d/%Y") for i in range(0, 25000, 1))
+    assert agent.turn(s, f"code {code} {every}").action == "identity_failed"
+    assert not s.verified_case
+
+
+def test_a_long_message_is_cut_before_it_is_read(tmp_path):
+    from bcc.agent.service import MAX_TURN_CHARS
+    agent = _agent(tmp_path)
+    s = agent.start()
+    reply = agent.turn(s, "x" * (MAX_TURN_CHARS + 50) + " status of case C-1002")
+    assert reply.action != "identity_required" and not agent.outbox
+
+
+def test_one_call_cannot_walk_through_case_numbers_texting_each(tmp_path):
+    agent = _agent(tmp_path)
+    s = agent.start()
+    actions = [agent.turn(s, f"status of case C-10{n:02d}").action for n in range(1, 7)]
+    assert actions[:3] == ["identity_required"] * 3 and actions[3] == "handoff"
+    assert len(agent.outbox) == 3
+
+
+def test_an_ended_hosted_conversation_sends_no_more_texts(tmp_path):
+    agent, gw = _gateway(tmp_path)
+    for _ in range(3):
+        gw.handle("send_verification_code", CONV, {"case_number": "C-1003"}, SECRET)
+        gw.handle("verify_identity", CONV, {"code": "000000", "birth_date": "1900-01-01"}, SECRET) if agent.outbox else None
+    sent = len(agent.outbox)
+    assert gw.handle("send_verification_code", CONV, {"case_number": "C-1004"}, SECRET) == {"status": "transfer_to_person"}
+    assert len(agent.outbox) == sent
+
+
+def test_odd_argument_types_are_refused_not_crashed_on(tmp_path):
+    agent, gw = _gateway(tmp_path)
+    _verify(agent, gw, CONV, "C-1002")
+    for tool, args in [("send_confirmation", {"channels": [[]]}), ("send_confirmation", {"channels": [{"a": 1}]}),
+                       (["case_status"], {}), ("send_verification_code", {"case_number": "C-١٠٠٢"})]:
+        with pytest.raises(ToolRefused):
+            gw.handle(tool, CONV, args, SECRET)

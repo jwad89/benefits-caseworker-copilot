@@ -49,12 +49,14 @@ def check_document(path: Path) -> str:
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(path) as img:      # reads the header only; nothing is decoded yet
                 width, height = img.size
+                if width * height <= MAX_PIXELS and max(width, height) <= MAX_SIDE:
+                    img.verify()               # walks the file without decoding pixels: catches a cut-off file
     except DocumentRejected:
         raise
     except Exception:                          # a damaged header, or Pillow's own bomb guard
         width = height = None
     if width is None:
-        raise DocumentRejected("the image header could not be read, or claims too many pixels")
+        raise DocumentRejected("the image is damaged or cut off, or claims too many pixels")
     if width * height > MAX_PIXELS or max(width, height) > MAX_SIDE:
         raise DocumentRejected(f"the image claims too many pixels ({width} x {height})")
     return kind
