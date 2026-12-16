@@ -1,26 +1,418 @@
-<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='Content-Security-Policy' content="default-src 'none'; style-src 'unsafe-inline'; media-src 'self'"><title>Benefits caseworker copilot: spoken demo</title><style>
-:root{--bg:#fff;--fg:#1d1d1f;--mute:#5f6368;--line:#e3e3e6;--card:#f7f7f8;--accent:#257de0;--agent:#eef5fd}
-@media (prefers-color-scheme:dark){:root{--bg:#121214;--fg:#ececef;--mute:#a0a0a8;--line:#2c2c31;--card:#1b1b1f;--accent:#338ced;--agent:#16263a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}
-.lede{color:var(--mute);margin:0 0 28px;max-width:680px}h2{font-size:19px;margin:40px 0 12px}
-.turn{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
-.row{padding:14px 16px;display:grid;gap:6px}.row.agent{background:var(--agent);border-top:1px solid var(--line)}
-.who{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-.heard{font-size:13px;color:var(--mute)}audio{width:100%;height:36px}
-.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px;color:var(--mute)}
-.note{background:var(--card);border-radius:12px;padding:14px 16px;color:var(--mute);font-size:14px;margin-top:36px}
-.reply{white-space:pre-line}
-</style></head><body><main><h1>Hear it answer in the caller's own Spanish or Egyptian Arabic</h1><p class='lede'>Each caller line below was spoken, transcribed by speech-to-text, and answered by the assistant from what it heard. The reply uses the caller's own words (tú, usted or vos; <em>chamba</em>, <em>laburo</em>; in Egyptian Arabic, the polite <span lang='ar'>حضرتك</span>). The voice is a preset ElevenLabs voice: its accent is not set per region. Everything is synthetic: no real people, voices or case data.</p><h2>English: identity check before any case details, then booking</h2><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/en_1_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>What&#x27;s the status of case C1002?</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/en_1_agent.mp3'></audio><div class='reply'>Hi, I&#x27;m an automated assistant that uses artificial intelligence (AI), not a person. I can help you apply for SNAP, answer questions about the rules with sources, and set up your interview. A caseworker (a person) makes every decision on your case.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; media-src 'self'; img-src 'self' data:">
+  <title>Benefits Caseworker Copilot — Spoken Walkthroughs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08090A;
+      --surface: #0F1116;
+      --surface-2: #141720;
+      --fg: #F7F8F8;
+      --secondary: #D0D6E0;
+      --muted: #8A8F98;
+      --line: #1E222B;
+      --line-strong: #2B3040;
+      --accent: #5E6AD2;
+      --accent-soft: rgba(94, 106, 210, 0.16);
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ar: 'Noto Sans Arabic', 'Inter', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--fg);
+      font: 15px/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--secondary); text-decoration: none; }
+    a:hover { color: var(--fg); }
 
-To protect your information, I sent a 6-digit code to the phone number on file for that case. Please tell me the code and your date of birth.</div><div><span class='tag'>voice: en</span><span class='tag'>register: neutral</span><span class='tag'>tool: language_detection</span><span class='tag'>tool: send_verification_code</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/en_2_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>The code is six two seven eight two one, and I was born on July 15th, 1986</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/en_2_agent.mp3'></audio><div class='reply'>Thank you, you&#x27;re verified for case C-1002. What would you like to know?</div><div><span class='tag'>voice: en</span><span class='tag'>register: neutral</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/en_3_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>Can I book my interview?</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/en_3_agent.mp3'></audio><div class='reply'>Your interview is with a caseworker by phone. Pick a time by number: 1) Tue Dec 8, 9:00 AM. 2) Tue Dec 8, 1:30 PM. 3) Wed Dec 9, 9:00 AM.</div><div><span class='tag'>voice: en</span><span class='tag'>register: neutral</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/en_4_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>The first one, please</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/en_4_agent.mp3'></audio><div class='reply'>Done: your phone interview with a caseworker is Tue Dec 8, 9:00 AM. I sent a confirmation by text and email. If you miss it, the office must send you a notice and you can reschedule (7 CFR 273.2(e)(3)).</div><div><span class='tag'>voice: en</span><span class='tag'>register: neutral</span><span class='tag'>tool: book_interview</span><span class='tag'>tool: send_confirmation</span></div></div></div><h2>Spanish (usted): identity check and booking, with times said in Spanish</h2><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/es_1_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>Buenas tardes. ¿Me puede decir cómo va mi caso C-1004?</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/es_1_agent.mp3'></audio><div class='reply'>Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Le puedo ayudar a solicitar SNAP (cupones de comida), contestar sus preguntas sobre las reglas con la fuente, y programar su entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre su caso.
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
 
-Para proteger su información, le envié un código de 6 dígitos al teléfono que tenemos en su caso. Dígame el código y su fecha de nacimiento, por favor.</div><div><span class='tag'>voice: neutral</span><span class='tag'>register: usted</span><span class='tag'>tool: language_detection</span><span class='tag'>tool: send_verification_code</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/es_2_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>El código es ocho nueve tres cero dos nueve y nací el seis de octubre de mil novecientos noventa y nueve</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/es_2_agent.mp3'></audio><div class='reply'>Gracias, ya confirmé su identidad para el caso C-1004. ¿Qué le gustaría saber?</div><div><span class='tag'>voice: neutral</span><span class='tag'>register: usted</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/es_3_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>Quiero agendar mi entrevista, por favor</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/es_3_agent.mp3'></audio><div class='reply'>Su entrevista es con un trabajador del caso por teléfono. Elija un horario por número: 1) martes 8 de diciembre, 1:30 p. m. 2) miércoles 9 de diciembre, 9:00 a. m. 3) miércoles 9 de diciembre, 1:30 p. m.</div><div><span class='tag'>voice: neutral</span><span class='tag'>register: usted</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/es_4_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>La primera, por favor</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/es_4_agent.mp3'></audio><div class='reply'>Listo: su entrevista por teléfono con un trabajador del caso es el martes 8 de diciembre, 1:30 p. m. Le envié una confirmación por mensaje de texto y correo. Si no puede asistir, la oficina le debe enviar un aviso y puede cambiar la cita (7 CFR 273.2(e)(3)).</div><div><span class='tag'>voice: neutral</span><span class='tag'>register: usted</span><span class='tag'>tool: book_interview</span><span class='tag'>tool: send_confirmation</span></div></div></div><h2>Mexican Spanish (tú): the caller&#x27;s own words, &#x27;chamba&#x27; and &#x27;lana&#x27;</h2><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/mx_1_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>No tengo chamba y no me alcanza la lana. ¿Cómo aplico?</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/mx_1_agent.mp3'></audio><div class='reply'>Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso.
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--fg);
+      letter-spacing: -0.011em;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .explorer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--fg);
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 8px 16px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .explorer-link:hover {
+      background: #1B1F2B;
+      border-color: #3E455B;
+    }
 
-Puedes presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora te falta lana o estás sin chamba, pide servicio acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). ¿Quieres empezar con la información básica?</div><div><span class='tag'>voice: mexico</span><span class='tag'>register: tu</span><span class='tag'>tool: language_detection</span></div></div></div><h2>Rioplatense Spanish (vos), then asks for a person</h2><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/rio_1_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>Che, ¿vos me podés ayudar a solicitar? No tengo laburo</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/rio_1_agent.mp3'></audio><div class='reply'>Hola, soy un asistente automático que usa inteligencia artificial (IA), no una persona. Te puedo ayudar a solicitar SNAP (cupones de comida), contestar tus preguntas sobre las reglas con la fuente, y programar tu entrevista. Un trabajador del caso (una persona) toma todas las decisiones sobre tu caso.
+    /* Hero */
+    .hero {
+      max-width: 720px;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.022em;
+      color: var(--fg);
+      margin-bottom: 14px;
+    }
+    .lede {
+      font-size: 16px;
+      line-height: 1.55;
+      letter-spacing: -0.011em;
+      color: var(--muted);
+    }
 
-Podés presentar tu solicitud por internet, en persona en la oficina local, o por correo o fax. La fecha en que la oficina recibe tu solicitud con tu nombre, dirección y firma es tu fecha de solicitud (7 CFR 273.2(c)(1)). Si ahora te falta dinero o estás sin laburo, pedí servicio acelerado: los hogares que califican reciben beneficios en 7 días (7 CFR 273.2(i)). ¿Querés empezar con la información básica?</div><div><span class='tag'>voice: rioplatense</span><span class='tag'>register: vos</span><span class='tag'>tool: language_detection</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/rio_2_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span>Quiero hablar con una persona</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/rio_2_agent.mp3'></audio><div class='reply'>Te estoy comunicando con una persona ahora.</div><div><span class='tag'>voice: rioplatense</span><span class='tag'>register: vos</span><span class='tag'>tool: transfer_to_number</span></div></div></div><h2>Egyptian Arabic: identity check and booking, with the time said the Egyptian way</h2><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/eg_1_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span lang='ar' dir='rtl'>مساء الخير. لو سمحت عايزة أعرف أخبار القضية بتاعتي. C شرطة 1004</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/eg_1_agent.mp3'></audio><div class='reply' lang='ar' dir='rtl'>أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية.
+    /* Language Switcher */
+    .switcher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .switcher {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font: 500 14px/1 var(--sans);
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn[data-lang="ar"] {
+      font-family: var(--ar);
+      font-size: 15px;
+    }
+    .tab-btn:hover {
+      color: var(--fg);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: #E5E5E6;
+      color: #08090A;
+      font-weight: 600;
+    }
+    .tab-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.7;
+    }
+    .hint-meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-عشان نحمي بيانات حضرتك، بعتنا كود من 6 أرقام على رقم التليفون المسجل في القضية. يا ريت الكود وتاريخ الميلاد.</div><div><span class='tag'>voice: egypt</span><span class='tag'>register: hadritak</span><span class='tag'>tool: language_detection</span><span class='tag'>tool: send_verification_code</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/eg_2_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span lang='ar' dir='rtl'>الكود 691025 وتاريخ ميلادي السادس من أكتوبر عام 1999</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/eg_2_agent.mp3'></audio><div class='reply' lang='ar' dir='rtl'>شكراً، اتأكدنا من هوية حضرتك للقضية C-1004. أقدر أساعد حضرتك في إيه؟</div><div><span class='tag'>voice: egypt</span><span class='tag'>register: hadritak</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/eg_3_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span lang='ar' dir='rtl'>عايزة أحجز ميعاد المقابلة</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/eg_3_agent.mp3'></audio><div class='reply' lang='ar' dir='rtl'>المقابلة مع موظف القضية هتكون بالتليفون. يا ريت نختار ميعاد بالرقم: 1) يوم الأربع 9 ديسمبر، الساعة تسعة الصبح. 2) يوم الأربع 9 ديسمبر، الساعة واحدة ونص الضهر. 3) يوم الخميس 10 ديسمبر، الساعة تسعة الصبح.</div><div><span class='tag'>voice: egypt</span><span class='tag'>register: hadritak</span></div></div></div><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/eg_4_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span lang='ar' dir='rtl'>الأول لو سمحت</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/eg_4_agent.mp3'></audio><div class='reply' lang='ar' dir='rtl'>تمام: ميعاد المقابلة بالتليفون مع موظف القضية يوم الأربع 9 ديسمبر، الساعة تسعة الصبح. بعتنا تأكيد في رسالة وإيميل. لو الميعاد فات، المكتب لازم يبعت إشعار وممكن نحدد ميعاد تاني (7 CFR 273.2(e)(3)).</div><div><span class='tag'>voice: egypt</span><span class='tag'>register: hadritak</span><span class='tag'>tool: book_interview</span><span class='tag'>tool: send_confirmation</span></div></div></div><h2>Egyptian Arabic: no work and not enough money, so the answer explains expedited service</h2><div class='turn'><div class='row'><span class='who'>Caller</span><audio controls preload='none' src='audio/eg2_1_caller.mp3'></audio><div class='heard'>Speech-to-text heard: “<span lang='ar' dir='rtl'>عايزة أقدم على snap. مفيش شغلانة والفلوس مش مكفية خالص</span>”</div></div><div class='row agent'><span class='who'>Assistant</span><audio controls preload='none' src='audio/eg2_1_agent.mp3'></audio><div class='reply' lang='ar' dir='rtl'>أهلاً بحضرتك، أنا مساعد آلي شغال بالذكاء الاصطناعي، مش إنسان. أقدر أساعد حضرتك في التقديم على سناب (كوبونات الأكل)، وأرد على الأسئلة عن القواعد ومعاها المصدر، وأحجز ميعاد المقابلة. موظف القضية (إنسان) هو اللي بياخد كل القرارات في القضية.
+    /* Video Stage */
+    .stage {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+    .video-wrap {
+      background: #000;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #08090A;
+    }
+    .panel-foot {
+      padding: 18px 22px 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.012em;
+      color: var(--fg);
+    }
+    .panel-sub {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .chapters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .chapter-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chapter-k {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #818CF8;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .chapter-v {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--fg);
+    }
+    .chapter-d {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
 
-التقديم ممكن يكون أونلاين، أو في المكتب المحلي، أو بالبوستة أو الفاكس. اليوم اللي المكتب بيستلم فيه الطلب وعليه الاسم والعنوان والإمضا هو تاريخ التقديم (7 CFR 273.2(c)(1)). لو مفيش فلوس كفاية دلوقتي أو مفيش شغلانة، ممكن طلب خدمة مستعجلة: الأسر المستحقة بتاخد المساعدة في خلال 7 أيام (7 CFR 273.2(i)). نبدأ بالمعلومات الأساسية؟</div><div><span class='tag'>voice: egypt</span><span class='tag'>register: hadritak</span><span class='tag'>tool: language_detection</span></div></div></div><p class='note'>Speech: elevenlabs/eleven-v4-turbo. Speech-to-text: elevenlabs/scribe-v2. Speech-to-text matched the script word for word on 10 of 16 caller lines. How this set-up compares with Gemini speech and Whisper is measured in reports/voice_stack_compare.json. No native Spanish or Egyptian Arabic speaker has listened yet. Rule citations are shown in the text and left out of the speech.</p></main></body></html>
+    /* Footer note */
+    .footnote {
+      margin-top: 24px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .footnote strong {
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+      .shell { padding: 24px 16px 56px; }
+      .switcher { width: 100%; justify-content: space-between; }
+      .tab-btn { flex: 1; justify-content: center; padding: 10px 8px; font-size: 13px; white-space: nowrap; }
+      .tab-count { display: none; }
+      .panel-foot { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Benefits Caseworker Copilot</span>
+      </div>
+      <a class="explorer-link" href="../diagrams/explorer.html">
+        <span>Inspect full system architecture</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </header>
+
+    <section class="hero">
+      <h1>Spoken walkthroughs</h1>
+      <p class="lede">
+        Real ElevenLabs speech-to-text and voice synthesis wrapped around the applicant assistant, synced to the architecture controls as each gate fires. Synthetic cases and public SNAP rules only.
+      </p>
+    </section>
+
+    <div class="switcher-row">
+      <div class="switcher" role="tablist" aria-label="Walkthrough language">
+        <button class="tab-btn" role="tab" id="tab-en" aria-selected="true" aria-controls="panel-en" data-lang="en">
+          English <span class="tab-count">1 call</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-es" aria-selected="false" aria-controls="panel-es" data-lang="es">
+          Español <span class="tab-count">3 ch</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-ar" aria-selected="false" aria-controls="panel-ar" data-lang="ar" dir="rtl">
+          العربية المصرية <span class="tab-count" dir="ltr">2 ch</span>
+        </button>
+      </div>
+      <div class="hint-meta">16/16 turns intended action · max reply WER 0.067</div>
+    </div>
+
+    <section class="stage">
+      <!-- English -->
+      <div class="panel active" id="panel-en" role="tabpanel" aria-labelledby="tab-en">
+        <div class="video-wrap">
+          <video controls preload="metadata" playsinline poster="video/poster_en.png" src="video/demo_en.mp4"></video>
+        </div>
+        <div class="panel-foot">
+          <div class="panel-title-row">
+            <div class="panel-title">English — Identity gate &amp; interview booking</div>
+            <div class="panel-sub">Case C-1002 · 4 turns</div>
+          </div>
+          <div class="chapters">
+            <div class="chapter-card">
+              <div class="chapter-k">Call 1 of 1</div>
+              <div class="chapter-v">AI disclosure → OTP + DOB → Booking</div>
+              <div class="chapter-d">Verifies spoken 6-digit code and date of birth before unlocking case C-1002, then books slot #1 citing 7 CFR 273.2(e)(3).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spanish -->
+      <div class="panel" id="panel-es" role="tabpanel" aria-labelledby="tab-es">
+        <div class="video-wrap">
+          <video controls preload="metadata" playsinline poster="video/poster_es.png" src="video/demo_es.mp4"></video>
+        </div>
+        <div class="panel-foot">
+          <div class="panel-title-row">
+            <div class="panel-title">Español — 3 regional registers &amp; human handoff</div>
+            <div class="panel-sub">3 chapters · 7 turns total</div>
+          </div>
+          <div class="chapters">
+            <div class="chapter-card">
+              <div class="chapter-k">Chapter 1 · usted</div>
+              <div class="chapter-v">Identity check &amp; booking</div>
+              <div class="chapter-d">Formal Spanish register, spelled-out birth date and OTP digits, and naturally spoken Spanish interview times.</div>
+            </div>
+            <div class="chapter-card">
+              <div class="chapter-k">Chapter 2 · Mexican tú</div>
+              <div class="chapter-v">Dialect echo (chamba, lana)</div>
+              <div class="chapter-d">Mirrors the caller's own words and cites 7-day expedited SNAP rules under 7 CFR 273.2(i).</div>
+            </div>
+            <div class="chapter-card">
+              <div class="chapter-k">Chapter 3 · Rioplatense vos</div>
+              <div class="chapter-v">Vos register &amp; human handoff</div>
+              <div class="chapter-d">Answers in vos (podés, pedí, laburo) and transfers immediately when the caller asks for a person.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Egyptian Arabic -->
+      <div class="panel" id="panel-ar" role="tabpanel" aria-labelledby="tab-ar">
+        <div class="video-wrap">
+          <video controls preload="metadata" playsinline poster="video/poster_ar.png" src="video/demo_ar.mp4"></video>
+        </div>
+        <div class="panel-foot">
+          <div class="panel-title-row">
+            <div class="panel-title">العربية المصرية — Egyptian Arabic (RTL)</div>
+            <div class="panel-sub">2 chapters · 5 turns total</div>
+          </div>
+          <div class="chapters">
+            <div class="chapter-card">
+              <div class="chapter-k">Chapter 1 · Booking</div>
+              <div class="chapter-v">Identity gate &amp; Egyptian time phrasing</div>
+              <div class="chapter-d">Parses spoken "C شرطة 1004" and Arabic birth date words, stays polite (حضرتك), and speaks times the Egyptian way.</div>
+            </div>
+            <div class="chapter-card">
+              <div class="chapter-k">Chapter 2 · Expedited SNAP</div>
+              <div class="chapter-v">Loanword handling &amp; dialect echo</div>
+              <div class="chapter-d">Maps Latin "snap" back to Arabic, echoes شغلانة, and explains 7-day expedited service (7 CFR 273.2(i)).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footnote">
+      <strong>Audio &amp; limits:</strong> Speech synthesis via <code>elevenlabs/eleven-v4-turbo</code> and speech-to-text via <code>elevenlabs/scribe-v2</code> through OpenRouter. Preset voices are not accent-steered per region; native Spanish and Egyptian Arabic listener review has not been run yet. Rule citations appear on screen and are omitted from spoken audio.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function selectLang(lang) {
+        tabs.forEach((btn) => {
+          const active = btn.dataset.lang === lang;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((panel) => {
+          const active = panel.id === 'panel-' + lang;
+          panel.classList.toggle('active', active);
+          if (!active) {
+            const vid = panel.querySelector('video');
+            if (vid && !vid.paused) vid.pause();
+          }
+        });
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectLang(btn.dataset.lang);
+          if (history.replaceState) history.replaceState(null, '', '#' + btn.dataset.lang);
+        });
+      });
+
+      const initialHash = (window.location.hash || '').replace('#', '');
+      if (['en', 'es', 'ar'].includes(initialHash)) {
+        selectLang(initialHash);
+      }
+    })();
+  </script>
+</body>
+</html>

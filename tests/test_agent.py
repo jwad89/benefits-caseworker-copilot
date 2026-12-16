@@ -187,7 +187,12 @@ def test_spoken_slot_choices_are_understood():
     assert slot_choice("La primera, por favor.") == 0
     assert slot_choice("el dos") == 1
     assert slot_choice("Quiero la tercera opción") == 2
+    assert slot_choice("Not the first one. The second.") == 1
     assert slot_choice("I have 2 kids and need help") is None      # a number in a sentence is not a choice
+    assert slot_choice("I have the 2 kids with me today") is None
+    assert slot_choice("The first thing I need is help for my 2 kids") is None
+    assert slot_choice("My number one worry is my kids") is None
+    assert slot_choice("Is the first one on Tuesday or Wednesday?") is None
     assert slot_choice("What's the status of case C-1002?") is None
 
 

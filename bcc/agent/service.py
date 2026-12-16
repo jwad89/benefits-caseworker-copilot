@@ -546,17 +546,47 @@ def slot_label(slot: str, lang: str) -> str:
     return f"{_DAYS_ES[day]} {dom} de {_MONTHS_ES[month]}, {hhmm} {'a. m.' if half == 'AM' else 'p. m.'}"
 
 
+_NEGATED_CHOICE = re.compile(
+    r"\b(?:not|no)\s+(?:the\s+|el\s+|la\s+|lo\s+)?(?:option\s+|number\s+|numero\s+|opcion\s+|slot\s+)?"
+    r"(?:first|second|third|one|two|three|1st|2nd|3rd|primera|primero|segunda|segundo|"
+    r"tercera|tercero|uno|una|dos|tres|[1-9])(?:\s+(?:one|option|opcion|slot|opcion))?\b"
+)
+_CHOICE_WRAPPER = re.compile(
+    r"\b(?:please|por\s+favor|thanks|thank\s+you|gracias|"
+    r"i\s+will\s+take|ill\s+take|i\s+want|id\s+like|i\s+would\s+like|lets\s+do|let\s+us\s+do|"
+    r"give\s+me|book|choose|pick|select|quiero|prefiero|dame|elijo|tomo|"
+    r"works\s+for\s+me|works|sounds\s+good|is\s+good|is\s+fine|that\s+works|"
+    r"me\s+queda\s+bien|esta\s+bien|ese|esa)\b"
+)
+_CHOICE_ONLY = re.compile(
+    r"^(?:the\s+|el\s+|la\s+|lo\s+)?"
+    r"(?:option\s+|number\s+|numero\s+|opcion\s+|slot\s+)?(?:number\s+)?"
+    r"(first|second|third|one|two|three|1st|2nd|3rd|primera|primero|segunda|segundo|"
+    r"tercera|tercero|uno|una|dos|tres|[1-9])"
+    r"(?:\s+(?:one|option|opcion|slot|time|appointment|cita|horario))?$"
+)
+
+
 def slot_choice(text: str) -> int | None:
     """Which offered slot the person picked (0-based), from '2', 'the first one', 'number two',
-    'la primera' or 'el dos'. A number inside an ordinary sentence ('I have 2 kids') is not a choice."""
+    'la primera' or 'el dos'. A question, negated option, or number inside an ordinary sentence
+    ('I have the 2 kids with me today') is not a choice."""
+    if "?" in text or "؟" in text:
+        return None
     t = fold(text).strip(" .!?,،؟")
     if re.search("[\u0600-\u06ff]", t):   # Arabic: the whole message must be the choice
         t = " ".join(_AR_FILLER.sub(" ", t).replace("،", " ").split())
-    if re.fullmatch(r"[1-9]", t):
-        return int(t) - 1
-    if t in _CHOICE_WORDS:
-        return _CHOICE_WORDS[t]
-    m = _CHOICE.search(t)
+        if re.fullmatch(r"[1-9]", t):
+            return int(t) - 1
+        return _CHOICE_WORDS.get(t)
+    cleaned = _NEGATED_CHOICE.sub(" ", t)
+    cleaned = _CHOICE_WRAPPER.sub(" ", cleaned)
+    cleaned = " ".join(re.sub(r"[.,!;:]", " ", cleaned).split())
+    if re.fullmatch(r"[1-9]", cleaned):
+        return int(cleaned) - 1
+    if cleaned in _CHOICE_WORDS:
+        return _CHOICE_WORDS[cleaned]
+    m = _CHOICE_ONLY.fullmatch(cleaned)
     if not m:
         return None
     w = m.group(1)
